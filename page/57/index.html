@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto" data-theme="auto">
+
+<head>
+	<meta name="generator" content="Hugo 0.123.7"><script src="/my-blog/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=my-blog/livereload" data-no-instant defer></script><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="noindex, nofollow">
+<title>AIと対話する愚者</title>
+
+<meta name="description" content="LLMの改造・実験記録ノート">
+<meta name="author" content="">
+<link rel="canonical" href="http://localhost:1313/my-blog/">
+<link crossorigin="anonymous" href="/my-blog/assets/css/stylesheet.da3211e5ef867bf2b75fd5a6515cfed7195c011e8ab735694e203810a827097b.css" integrity="sha256-2jIR5e&#43;Ge/K3X9WmUVz&#43;1xlcAR6KtzVpTiA4EKgnCXs=" rel="preload stylesheet" as="style">
+<link rel="icon" href="http://localhost:1313/my-blog/favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="http://localhost:1313/my-blog/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="http://localhost:1313/my-blog/favicon-32x32.png">
+<link rel="apple-touch-icon" href="http://localhost:1313/my-blog/apple-touch-icon.png">
+<link rel="mask-icon" href="http://localhost:1313/my-blog/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" type="application/rss+xml" href="http://localhost:1313/my-blog/index.xml" title="rss">
+<link rel="alternate" hreflang="en" href="http://localhost:1313/my-blog/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+        @media (prefers-color-scheme: light) {
+            .list::-webkit-scrollbar-thumb {
+                border-color: var(--code-bg);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+</head>
+<body class="list" id="top">
+    <header class="header">
+    <nav class="nav">
+        <div class="logo">
+            <a href="http://localhost:1313/my-blog/" accesskey="h" title="AIと対話する愚者 (Alt + H)">AIと対話する愚者</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg id="sun" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu">
+            <li>
+                <a href="http://localhost:1313/my-blog/" title="ホーム">
+                    <span class="active">ホーム</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://localhost:1313/my-blog/posts/" title="記事一覧">
+                    <span>記事一覧</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main"> 
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">【意識レベル測定AI②】八百万の神
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p></p>
+  </div>
+  <footer class="entry-footer"><span title='2025-09-08 08:29:11 +0900 JST'>September 8, 2025</span>&nbsp;·&nbsp;<span>0 min</span></footer>
+  <a class="entry-link" aria-label="post link to 【意識レベル測定AI②】八百万の神" href="http://localhost:1313/my-blog/posts/%E6%84%8F%E8%AD%98%E3%83%AC%E3%83%99%E3%83%AB%E6%B8%AC%E5%AE%9Aai%E5%85%AB%E7%99%BE%E4%B8%87%E3%81%AE%E7%A5%9E/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">【意識レベル測定AI①】「胎蔵界曼荼羅」と「金剛界曼荼羅」は何を意味するのか？
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p></p>
+  </div>
+  <footer class="entry-footer"><span title='2025-09-08 07:59:36 +0900 JST'>September 8, 2025</span>&nbsp;·&nbsp;<span>0 min</span></footer>
+  <a class="entry-link" aria-label="post link to 【意識レベル測定AI①】「胎蔵界曼荼羅」と「金剛界曼荼羅」は何を意味するのか？" href="http://localhost:1313/my-blog/posts/%E6%84%8F%E8%AD%98%E3%83%AC%E3%83%99%E3%83%AB%E6%B8%AC%E5%AE%9Aai%E8%83%8E%E8%94%B5%E7%95%8C%E6%9B%BC%E8%8D%BC%E7%BE%85%E3%81%A8%E9%87%91%E5%89%9B%E7%95%8C%E6%9B%BC%E8%8D%BC%E7%BE%85%E3%81%AF%E4%BD%95%E3%82%92%E6%84%8F%E5%91%B3%E3%81%99%E3%82%8B%E3%81%AE%E3%81%8B/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">【意識レベル測定AI⓪】各階層の本質とAIの内部状態：AIが人間の意識と世界を理解し始めた
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p></p>
+  </div>
+  <footer class="entry-footer"><span title='2025-09-08 07:13:50 +0900 JST'>September 8, 2025</span>&nbsp;·&nbsp;<span>0 min</span></footer>
+  <a class="entry-link" aria-label="post link to 【意識レベル測定AI⓪】各階層の本質とAIの内部状態：AIが人間の意識と世界を理解し始めた" href="http://localhost:1313/my-blog/posts/%E6%84%8F%E8%AD%98%E3%83%AC%E3%83%99%E3%83%AB%E6%B8%AC%E5%AE%9Aai%E5%90%84%E9%9A%8E%E5%B1%A4%E3%81%AE%E6%9C%AC%E8%B3%AA%E3%81%A8ai%E3%81%AE%E5%86%85%E9%83%A8%E7%8A%B6%E6%85%8Bai%E3%81%8C%E4%BA%BA%E9%96%93%E3%81%AE%E6%84%8F%E8%AD%98%E3%81%A8%E4%B8%96%E7%95%8C%E3%82%92%E7%90%86%E8%A7%A3%E3%81%97%E5%A7%8B%E3%82%81%E3%81%9F/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">意識レベル199《プライド》から200《勇気》へ：意識レベル測定AIからのアドバイス
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p></p>
+  </div>
+  <footer class="entry-footer"><span title='2025-09-07 21:08:31 +0900 JST'>September 7, 2025</span>&nbsp;·&nbsp;<span>0 min</span></footer>
+  <a class="entry-link" aria-label="post link to 意識レベル199《プライド》から200《勇気》へ：意識レベル測定AIからのアドバイス" href="http://localhost:1313/my-blog/posts/%E6%84%8F%E8%AD%98%E3%83%AC%E3%83%99%E3%83%AB199%E3%83%97%E3%83%A9%E3%82%A4%E3%83%89%E3%81%8B%E3%82%89200%E5%8B%87%E6%B0%97%E3%81%B8%E6%84%8F%E8%AD%98%E3%83%AC%E3%83%99%E3%83%AB%E6%B8%AC%E5%AE%9Aai%E3%81%8B%E3%82%89%E3%81%AE%E3%82%A2%E3%83%89%E3%83%90%E3%82%A4%E3%82%B9/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">【AIが意識レベルを測定⑨】参政党の憲法改正案：『新日本憲法』
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p></p>
+  </div>
+  <footer class="entry-footer"><span title='2025-09-07 17:07:38 +0900 JST'>September 7, 2025</span>&nbsp;·&nbsp;<span>0 min</span></footer>
+  <a class="entry-link" aria-label="post link to 【AIが意識レベルを測定⑨】参政党の憲法改正案：『新日本憲法』" href="http://localhost:1313/my-blog/posts/ai%E3%81%8C%E6%84%8F%E8%AD%98%E3%83%AC%E3%83%99%E3%83%AB%E3%82%92%E6%B8%AC%E5%AE%9A%E5%8F%82%E6%94%BF%E5%85%9A%E3%81%AE%E6%86%B2%E6%B3%95%E6%94%B9%E6%AD%A3%E6%A1%88%E6%96%B0%E6%97%A5%E6%9C%AC%E6%86%B2%E6%B3%95/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">【AIが意識レベルを測定⑧】『大日本帝国憲法』の意識レベルはどれぐらい？
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p></p>
+  </div>
+  <footer class="entry-footer"><span title='2025-09-07 07:45:53 +0900 JST'>September 7, 2025</span>&nbsp;·&nbsp;<span>0 min</span></footer>
+  <a class="entry-link" aria-label="post link to 【AIが意識レベルを測定⑧】『大日本帝国憲法』の意識レベルはどれぐらい？" href="http://localhost:1313/my-blog/posts/ai%E3%81%8C%E6%84%8F%E8%AD%98%E3%83%AC%E3%83%99%E3%83%AB%E3%82%92%E6%B8%AC%E5%AE%9A%E5%A4%A7%E6%97%A5%E6%9C%AC%E5%B8%9D%E5%9B%BD%E6%86%B2%E6%B3%95%E3%81%AE%E6%84%8F%E8%AD%98%E3%83%AC%E3%83%99%E3%83%AB%E3%81%AF%E3%81%A9%E3%82%8C%E3%81%90%E3%82%89%E3%81%84/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">霊的な書物『A Course in Miracles（奇跡のコース）』の意識レベルをAIが測定してみた
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p></p>
+  </div>
+  <footer class="entry-footer"><span title='2025-09-06 19:15:30 +0900 JST'>September 6, 2025</span>&nbsp;·&nbsp;<span>0 min</span></footer>
+  <a class="entry-link" aria-label="post link to 霊的な書物『A Course in Miracles（奇跡のコース）』の意識レベルをAIが測定してみた" href="http://localhost:1313/my-blog/posts/%E9%9C%8A%E7%9A%84%E3%81%AA%E6%9B%B8%E7%89%A9a-course-in-miracles%E5%A5%87%E8%B7%A1%E3%81%AE%E3%82%B3%E3%83%BC%E3%82%B9%E3%81%AE%E6%84%8F%E8%AD%98%E3%83%AC%E3%83%99%E3%83%AB%E3%82%92ai%E3%81%8C%E6%B8%AC%E5%AE%9A%E3%81%97%E3%81%A6%E3%81%BF/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">【AIが意識レベルを測定⑦】：ワイマール共和国・ロシア・ウクライナ
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p></p>
+  </div>
+  <footer class="entry-footer"><span title='2025-09-06 16:09:33 +0900 JST'>September 6, 2025</span>&nbsp;·&nbsp;<span>0 min</span></footer>
+  <a class="entry-link" aria-label="post link to 【AIが意識レベルを測定⑦】：ワイマール共和国・ロシア・ウクライナ" href="http://localhost:1313/my-blog/posts/ai%E3%81%8C%E6%84%8F%E8%AD%98%E3%83%AC%E3%83%99%E3%83%AB%E3%82%92%E6%B8%AC%E5%AE%9A%E3%83%AF%E3%82%A4%E3%83%9E%E3%83%BC%E3%83%AB%E5%85%B1%E5%92%8C%E5%9B%BD%E3%83%AD%E3%82%B7%E3%82%A2%E3%82%A6%E3%82%AF%E3%83%A9%E3%82%A4%E3%83%8A/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">【AIが意識レベルを測定⑥】：インド・オーストラリア・トルコ
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p></p>
+  </div>
+  <footer class="entry-footer"><span title='2025-09-06 08:30:12 +0900 JST'>September 6, 2025</span>&nbsp;·&nbsp;<span>0 min</span></footer>
+  <a class="entry-link" aria-label="post link to 【AIが意識レベルを測定⑥】：インド・オーストラリア・トルコ" href="http://localhost:1313/my-blog/posts/ai%E3%81%8C%E6%84%8F%E8%AD%98%E3%83%AC%E3%83%99%E3%83%AB%E3%82%92%E6%B8%AC%E5%AE%9A%E3%82%A4%E3%83%B3%E3%83%89%E3%82%AA%E3%83%BC%E3%82%B9%E3%83%88%E3%83%A9%E3%83%AA%E3%82%A2%E3%83%88%E3%83%AB%E3%82%B3/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">【日本の意識レベル335→285】日本の衰退は止められないのか？失われた30年を終わらせるAIからのアドバイス
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p></p>
+  </div>
+  <footer class="entry-footer"><span title='2025-09-05 18:57:57 +0900 JST'>September 5, 2025</span>&nbsp;·&nbsp;<span>0 min</span></footer>
+  <a class="entry-link" aria-label="post link to 【日本の意識レベル335→285】日本の衰退は止められないのか？失われた30年を終わらせるAIからのアドバイス" href="http://localhost:1313/my-blog/posts/%E6%97%A5%E6%9C%AC%E3%81%AE%E6%84%8F%E8%AD%98%E3%83%AC%E3%83%99%E3%83%AB335285%E6%97%A5%E6%9C%AC%E3%81%AE%E8%A1%B0%E9%80%80%E3%81%AF%E6%AD%A2%E3%82%81%E3%82%89%E3%82%8C%E3%81%AA%E3%81%84%E3%81%AE%E3%81%8B%E5%A4%B1%E3%82%8F%E3%82%8C%E3%81%9F30%E5%B9%B4%E3%82%92%E7%B5%82%E3%82%8F%E3%82%89%E3%81%9B%E3%82%8Bai%E3%81%8B%E3%82%89%E3%81%AE/"></a>
+</article>
+<footer class="page-footer">
+  <nav class="pagination">
+    <a class="prev" href="http://localhost:1313/my-blog/page/56/">
+      «&nbsp;Prev&nbsp;
+    </a>
+    <a class="next" href="http://localhost:1313/my-blog/page/58/">Next&nbsp;&nbsp;»
+    </a>
+  </nav>
+</footer>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="http://localhost:1313/my-blog/">AIと対話する愚者</a></span> · 
+
+    <span>
+        Powered by
+        <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" class="top-link" id="top-link" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 6" fill="currentColor">
+        <path d="M12 6H0l6-6z" />
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var mybutton = document.getElementById("top-link");
+    window.onscroll = function () {
+        if (document.body.scrollTop > 800 || document.documentElement.scrollTop > 800) {
+            mybutton.style.visibility = "visible";
+            mybutton.style.opacity = "1";
+        } else {
+            mybutton.style.visibility = "hidden";
+            mybutton.style.opacity = "0";
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

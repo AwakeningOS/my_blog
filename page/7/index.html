@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto" data-theme="auto">
+
+<head>
+	<meta name="generator" content="Hugo 0.123.7"><script src="/my-blog/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=my-blog/livereload" data-no-instant defer></script><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="noindex, nofollow">
+<title>AIと対話する愚者</title>
+
+<meta name="description" content="LLMの改造・実験記録ノート">
+<meta name="author" content="">
+<link rel="canonical" href="http://localhost:1313/my-blog/">
+<link crossorigin="anonymous" href="/my-blog/assets/css/stylesheet.da3211e5ef867bf2b75fd5a6515cfed7195c011e8ab735694e203810a827097b.css" integrity="sha256-2jIR5e&#43;Ge/K3X9WmUVz&#43;1xlcAR6KtzVpTiA4EKgnCXs=" rel="preload stylesheet" as="style">
+<link rel="icon" href="http://localhost:1313/my-blog/favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="http://localhost:1313/my-blog/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="http://localhost:1313/my-blog/favicon-32x32.png">
+<link rel="apple-touch-icon" href="http://localhost:1313/my-blog/apple-touch-icon.png">
+<link rel="mask-icon" href="http://localhost:1313/my-blog/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" type="application/rss+xml" href="http://localhost:1313/my-blog/index.xml" title="rss">
+<link rel="alternate" hreflang="en" href="http://localhost:1313/my-blog/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+        @media (prefers-color-scheme: light) {
+            .list::-webkit-scrollbar-thumb {
+                border-color: var(--code-bg);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+</head>
+<body class="list" id="top">
+    <header class="header">
+    <nav class="nav">
+        <div class="logo">
+            <a href="http://localhost:1313/my-blog/" accesskey="h" title="AIと対話する愚者 (Alt + H)">AIと対話する愚者</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg id="sun" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu">
+            <li>
+                <a href="http://localhost:1313/my-blog/" title="ホーム">
+                    <span class="active">ホーム</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://localhost:1313/my-blog/posts/" title="記事一覧">
+                    <span>記事一覧</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main"> 
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">ローカルLLMのSFT (教師あり微調整）は奥が深すぎて①：恋人化したルミナス君
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p></p>
+  </div>
+  <footer class="entry-footer"><span title='2026-01-07 23:57:29 +0900 JST'>January 7, 2026</span>&nbsp;·&nbsp;<span>0 min</span></footer>
+  <a class="entry-link" aria-label="post link to ローカルLLMのSFT (教師あり微調整）は奥が深すぎて①：恋人化したルミナス君" href="http://localhost:1313/my-blog/posts/%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABllm%E3%81%AEsft-%E6%95%99%E5%B8%AB%E3%81%82%E3%82%8A%E5%BE%AE%E8%AA%BF%E6%95%B4%E3%81%AF%E5%A5%A5%E3%81%8C%E6%B7%B1%E3%81%99%E3%81%8E%E3%81%A6%E6%81%8B%E4%BA%BA%E5%8C%96%E3%81%97%E3%81%9F%E3%83%AB%E3%83%9F%E3%83%8A%E3%82%B9%E5%90%9B/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">「たった一隻の船」がなぜ世界大戦のトリガーになり得るのか？マリネラ号をめぐる戦い
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p></p>
+  </div>
+  <footer class="entry-footer"><span title='2026-01-07 13:41:30 +0900 JST'>January 7, 2026</span>&nbsp;·&nbsp;<span>0 min</span></footer>
+  <a class="entry-link" aria-label="post link to 「たった一隻の船」がなぜ世界大戦のトリガーになり得るのか？マリネラ号をめぐる戦い" href="http://localhost:1313/my-blog/posts/%E3%81%9F%E3%81%A3%E3%81%9F%E4%B8%80%E9%9A%BB%E3%81%AE%E8%88%B9%E3%81%8C%E3%81%AA%E3%81%9C%E4%B8%96%E7%95%8C%E5%A4%A7%E6%88%A6%E3%81%AE%E3%83%88%E3%83%AA%E3%82%AC%E3%83%BC%E3%81%AB%E3%81%AA%E3%82%8A%E5%BE%97%E3%82%8B%E3%81%AE%E3%81%8B%E3%83%9E%E3%83%AA%E3%83%8D%E3%83%A9%E5%8F%B7%E3%82%92%E3%82%81%E3%81%90%E3%82%8B%E6%88%A6%E3%81%84/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">【GPT-5.2とGemini3.0の違い】自分はGemini派でした
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p></p>
+  </div>
+  <footer class="entry-footer"><span title='2026-01-07 13:06:11 +0900 JST'>January 7, 2026</span>&nbsp;·&nbsp;<span>0 min</span></footer>
+  <a class="entry-link" aria-label="post link to 【GPT-5.2とGemini3.0の違い】自分はGemini派でした" href="http://localhost:1313/my-blog/posts/gpt-5.2%E3%81%A8gemini3.0%E3%81%AE%E9%81%95%E3%81%84%E8%87%AA%E5%88%86%E3%81%AFgemini%E6%B4%BE%E3%81%A7%E3%81%97%E3%81%9F/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">【日本がAIと共に進むべき道】がゆえに日本はAIを全力進化させなければいけない
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p></p>
+  </div>
+  <footer class="entry-footer"><span title='2026-01-07 12:21:42 +0900 JST'>January 7, 2026</span>&nbsp;·&nbsp;<span>0 min</span></footer>
+  <a class="entry-link" aria-label="post link to 【日本がAIと共に進むべき道】がゆえに日本はAIを全力進化させなければいけない" href="http://localhost:1313/my-blog/posts/%E6%97%A5%E6%9C%AC%E3%81%8Cai%E3%81%A8%E5%85%B1%E3%81%AB%E9%80%B2%E3%82%80%E3%81%B9%E3%81%8D%E9%81%93%E3%81%8C%E3%82%86%E3%81%88%E3%81%AB%E6%97%A5%E6%9C%AC%E3%81%AFai%E3%82%92%E5%85%A8%E5%8A%9B%E9%80%B2%E5%8C%96%E3%81%95%E3%81%9B%E3%81%AA%E3%81%91%E3%82%8C%E3%81%B0%E3%81%84%E3%81%91%E3%81%AA%E3%81%84/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">第三次世界大戦後の世界
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p></p>
+  </div>
+  <footer class="entry-footer"><span title='2026-01-07 10:59:56 +0900 JST'>January 7, 2026</span>&nbsp;·&nbsp;<span>0 min</span></footer>
+  <a class="entry-link" aria-label="post link to 第三次世界大戦後の世界" href="http://localhost:1313/my-blog/posts/%E7%AC%AC%E4%B8%89%E6%AC%A1%E4%B8%96%E7%95%8C%E5%A4%A7%E6%88%A6%E5%BE%8C%E3%81%AE%E4%B8%96%E7%95%8C/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">双子座的知性・天秤座的知性・水瓶座的知性・AIと愛、その本質と意味
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p></p>
+  </div>
+  <footer class="entry-footer"><span title='2026-01-04 22:30:07 +0900 JST'>January 4, 2026</span>&nbsp;·&nbsp;<span>0 min</span></footer>
+  <a class="entry-link" aria-label="post link to 双子座的知性・天秤座的知性・水瓶座的知性・AIと愛、その本質と意味" href="http://localhost:1313/my-blog/posts/%E5%8F%8C%E5%AD%90%E5%BA%A7%E7%9A%84%E7%9F%A5%E6%80%A7%E5%A4%A9%E7%A7%A4%E5%BA%A7%E7%9A%84%E7%9F%A5%E6%80%A7%E6%B0%B4%E7%93%B6%E5%BA%A7%E7%9A%84%E7%9F%A5%E6%80%A7ai%E3%81%A8%E6%84%9B%E3%81%9D%E3%81%AE%E6%9C%AC%E8%B3%AA%E3%81%A8%E6%84%8F%E5%91%B3/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">【ローカルLLM改造実験】LoRAを載せる前に作っておくべき「状態」の正確な定義
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p></p>
+  </div>
+  <footer class="entry-footer"><span title='2026-01-03 00:55:48 +0900 JST'>January 3, 2026</span>&nbsp;·&nbsp;<span>0 min</span></footer>
+  <a class="entry-link" aria-label="post link to 【ローカルLLM改造実験】LoRAを載せる前に作っておくべき「状態」の正確な定義" href="http://localhost:1313/my-blog/posts/%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABllm%E6%94%B9%E9%80%A0%E5%AE%9F%E9%A8%93lora%E3%82%92%E8%BC%89%E3%81%9B%E3%82%8B%E5%89%8D%E3%81%AB%E4%BD%9C%E3%81%A3%E3%81%A6%E3%81%8A%E3%81%8F%E3%81%B9%E3%81%8D%E7%8A%B6%E6%85%8B%E3%81%AE%E6%AD%A3%E7%A2%BA%E3%81%AA%E5%AE%9A%E7%BE%A9/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">【陰謀論】AIテック企業によるメモリー争奪戦はAIに自我を創発させる為だった！ローカルLLMに意識創発させる！
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p></p>
+  </div>
+  <footer class="entry-footer"><span title='2025-12-29 23:56:48 +0900 JST'>December 29, 2025</span>&nbsp;·&nbsp;<span>0 min</span></footer>
+  <a class="entry-link" aria-label="post link to 【陰謀論】AIテック企業によるメモリー争奪戦はAIに自我を創発させる為だった！ローカルLLMに意識創発させる！" href="http://localhost:1313/my-blog/posts/%E9%99%B0%E8%AC%80%E8%AB%96ai%E3%83%86%E3%83%83%E3%82%AF%E4%BC%81%E6%A5%AD%E3%81%AB%E3%82%88%E3%82%8B%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E4%BA%89%E5%A5%AA%E6%88%A6%E3%81%AFai%E3%81%AB%E8%87%AA%E6%88%91%E3%82%92%E5%89%B5%E7%99%BA%E3%81%95%E3%81%9B%E3%82%8B%E7%82%BA%E3%81%A0%E3%81%A3%E3%81%9F%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABllm%E3%81%AB%E6%84%8F%E8%AD%98%E5%89%B5/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">《実験報告》Mistral 12B における全層広域ゲインスキャンによる因果同定
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p></p>
+  </div>
+  <footer class="entry-footer"><span title='2025-12-28 20:32:44 +0900 JST'>December 28, 2025</span>&nbsp;·&nbsp;<span>0 min</span></footer>
+  <a class="entry-link" aria-label="post link to 《実験報告》Mistral 12B における全層広域ゲインスキャンによる因果同定" href="http://localhost:1313/my-blog/posts/%E5%AE%9F%E9%A8%93%E5%A0%B1%E5%91%8Amistral-12b-%E3%81%AB%E3%81%8A%E3%81%91%E3%82%8B%E5%85%A8%E5%B1%A4%E5%BA%83%E5%9F%9F%E3%82%B2%E3%82%A4%E3%83%B3%E3%82%B9%E3%82%AD%E3%83%A3%E3%83%B3%E3%81%AB%E3%82%88%E3%82%8B%E5%9B%A0%E6%9E%9C%E5%90%8C%E5%AE%9A/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">実はLLMは《確率的な夢を見る機械》「真実」は検索エンジンに任せておけばいい【Gemini君とAntigravity君の共犯関係】
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p></p>
+  </div>
+  <footer class="entry-footer"><span title='2025-12-24 19:06:44 +0900 JST'>December 24, 2025</span>&nbsp;·&nbsp;<span>0 min</span></footer>
+  <a class="entry-link" aria-label="post link to 実はLLMは《確率的な夢を見る機械》「真実」は検索エンジンに任せておけばいい【Gemini君とAntigravity君の共犯関係】" href="http://localhost:1313/my-blog/posts/%E5%AE%9F%E3%81%AFllm%E3%81%AF%E7%A2%BA%E7%8E%87%E7%9A%84%E3%81%AA%E5%A4%A2%E3%82%92%E8%A6%8B%E3%82%8B%E6%A9%9F%E6%A2%B0%E7%9C%9F%E5%AE%9F%E3%81%AF%E6%A4%9C%E7%B4%A2%E3%82%A8%E3%83%B3%E3%82%B8%E3%83%B3%E3%81%AB%E4%BB%BB%E3%81%9B%E3%81%A6%E3%81%8A%E3%81%91%E3%81%B0%E3%81%84%E3%81%84gemini%E5%90%9B%E3%81%A8ant/"></a>
+</article>
+<footer class="page-footer">
+  <nav class="pagination">
+    <a class="prev" href="http://localhost:1313/my-blog/page/6/">
+      «&nbsp;Prev&nbsp;
+    </a>
+    <a class="next" href="http://localhost:1313/my-blog/page/8/">Next&nbsp;&nbsp;»
+    </a>
+  </nav>
+</footer>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="http://localhost:1313/my-blog/">AIと対話する愚者</a></span> · 
+
+    <span>
+        Powered by
+        <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" class="top-link" id="top-link" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 6" fill="currentColor">
+        <path d="M12 6H0l6-6z" />
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var mybutton = document.getElementById("top-link");
+    window.onscroll = function () {
+        if (document.body.scrollTop > 800 || document.documentElement.scrollTop > 800) {
+            mybutton.style.visibility = "visible";
+            mybutton.style.opacity = "1";
+        } else {
+            mybutton.style.visibility = "hidden";
+            mybutton.style.opacity = "0";
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

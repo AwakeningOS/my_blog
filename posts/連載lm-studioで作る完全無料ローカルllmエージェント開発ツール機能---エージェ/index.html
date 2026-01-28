@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    
+    <title>【連載④】LM Studioで作る！完全無料ローカルLLMエージェント開発：ツール機能 - エージェントにWindowsを操作させる | AIと対話する愚者</title>
+    <meta name="viewport" content="width=device-width,minimum-scale=1">
+    <meta name="description" content="
+**
+https://note.com/jazzy_dill8804/n/n5c133cf74caa
+はじめに
+前回、LLMと対話できるエージェントを作りました。会話もできるし、短期記憶もある。
+でも、まだ「ただ話すだけ」です。
+今回は、エージェントに**「行動する能力」**を与えます。具体的には：
+
+
+🎵 Spotifyアプリを起動する
+
+
+🌐 ブラウザでURLを開く
+
+
+💻 PowerShellコマンドを実行する
+
+
+LLMが「考えて」「行動する」、本当の意味でのエージェントに進化させましょう。
+
+エージェントの仕組み
+従来のチャットボット
+ユーザー: Spotifyを開いて
+AI: Spotifyを開くことはできません。申し訳ありません。
+ツールを持つエージェント
+ユーザー: Spotifyを開いて
+AI: {&ldquo;tool&rdquo;: &ldquo;spotify_open&rdquo;, &ldquo;args&rdquo;: {}}
+[システムがSpotifyを起動]
+AI: Spotifyを開きました！
+違いは明確です。エージェントは「ツール」を呼び出すことで、実際に行動できます。
+
+設計方針：シンプルなアプローチ
+ツール呼び出しの実装には、大きく2つのアプローチがあります：
+
+Function Calling（OpenAI方式）
+
+tools = [{&ldquo;type&rdquo;: &ldquo;function&rdquo;, &ldquo;function&rdquo;: {&hellip;}}]
+response = client.chat.completions.create(tools=tools, &hellip;)
+OpenAIやClaudeが提供する正式な方式。モデルの対応が必要。
+
+プロンプトエンジニアリング方式
+
+システムプロンプトでJSON形式を指定
+→ LLMがJSONを出力
+→ パースして実行
+モデルを選ばない。ローカルLLMでも動く。
+今回は方式2を採用します。理由は：
+
+
+LM Studioのモデルで確実に動く
+
+
+仕組みが理解しやすい
+
+
+カスタマイズが自由
+
+
+
+Step 1: ツールを定義する
+まず、エージェントに「どんなツールが使えるか」を教えます。
+SYSTEM_PROMPT = &ldquo;&ldquo;&ldquo;あなたは親切なアシスタントです。日本語で回答してください。
+あなたは以下のツールを使用できます：
+
+spotify_open: Spotifyアプリを開く
+browser_open: ブラウザでURLを開く（引数: url）
+run_command: PowerShellコマンドを実行（引数: command）
+
+ツールを使いたい場合は、以下のJSON形式で回答してください：
+{&ldquo;tool&rdquo;: &ldquo;ツール名&rdquo;, &ldquo;args&rdquo;: {&ldquo;引数名&rdquo;: &ldquo;値&rdquo;}}">
+    <meta name="generator" content="Hugo 0.147.0">
+    
+    
+    
+      <meta name="robots" content="index, follow">
+    
+    
+
+    
+<link rel="stylesheet" href="/my-blog/ananke/css/main.min.d05fb5f317fcf33b3a52936399bdf6f47dc776516e1692e412ec7d76f4a5faa2.css" >
+
+
+
+
+    
+
+
+    
+      
+
+    
+
+    
+
+    
+      <link rel="canonical" href="https://example.github.io/my-blog/posts/%E9%80%A3%E8%BC%89lm-studio%E3%81%A7%E4%BD%9C%E3%82%8B%E5%AE%8C%E5%85%A8%E7%84%A1%E6%96%99%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABllm%E3%82%A8%E3%83%BC%E3%82%B8%E3%82%A7%E3%83%B3%E3%83%88%E9%96%8B%E7%99%BA%E3%83%84%E3%83%BC%E3%83%AB%E6%A9%9F%E8%83%BD---%E3%82%A8%E3%83%BC%E3%82%B8%E3%82%A7/">
+    
+
+    
+    
+    <meta property="og:url" content="https://example.github.io/my-blog/posts/%E9%80%A3%E8%BC%89lm-studio%E3%81%A7%E4%BD%9C%E3%82%8B%E5%AE%8C%E5%85%A8%E7%84%A1%E6%96%99%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABllm%E3%82%A8%E3%83%BC%E3%82%B8%E3%82%A7%E3%83%B3%E3%83%88%E9%96%8B%E7%99%BA%E3%83%84%E3%83%BC%E3%83%AB%E6%A9%9F%E8%83%BD---%E3%82%A8%E3%83%BC%E3%82%B8%E3%82%A7/">
+  <meta property="og:site_name" content="AIと対話する愚者">
+  <meta property="og:title" content="【連載④】LM Studioで作る！完全無料ローカルLLMエージェント開発：ツール機能 - エージェントにWindowsを操作させる">
+  <meta property="og:description" content="** https://note.com/jazzy_dill8804/n/n5c133cf74caa
+はじめに 前回、LLMと対話できるエージェントを作りました。会話もできるし、短期記憶もある。
+でも、まだ「ただ話すだけ」です。
+今回は、エージェントに**「行動する能力」**を与えます。具体的には：
+🎵 Spotifyアプリを起動する
+🌐 ブラウザでURLを開く
+💻 PowerShellコマンドを実行する
+LLMが「考えて」「行動する」、本当の意味でのエージェントに進化させましょう。
+エージェントの仕組み 従来のチャットボット
+ユーザー: Spotifyを開いて AI: Spotifyを開くことはできません。申し訳ありません。 ツールを持つエージェント
+ユーザー: Spotifyを開いて AI: {“tool”: “spotify_open”, “args”: {}} [システムがSpotifyを起動] AI: Spotifyを開きました！ 違いは明確です。エージェントは「ツール」を呼び出すことで、実際に行動できます。
+設計方針：シンプルなアプローチ ツール呼び出しの実装には、大きく2つのアプローチがあります：
+Function Calling（OpenAI方式） tools = [{“type”: “function”, “function”: {…}}] response = client.chat.completions.create(tools=tools, …) OpenAIやClaudeが提供する正式な方式。モデルの対応が必要。
+プロンプトエンジニアリング方式 システムプロンプトでJSON形式を指定 → LLMがJSONを出力 → パースして実行 モデルを選ばない。ローカルLLMでも動く。
+今回は方式2を採用します。理由は：
+LM Studioのモデルで確実に動く
+仕組みが理解しやすい
+カスタマイズが自由
+Step 1: ツールを定義する まず、エージェントに「どんなツールが使えるか」を教えます。
+SYSTEM_PROMPT = “““あなたは親切なアシスタントです。日本語で回答してください。
+あなたは以下のツールを使用できます：
+spotify_open: Spotifyアプリを開く browser_open: ブラウザでURLを開く（引数: url） run_command: PowerShellコマンドを実行（引数: command） ツールを使いたい場合は、以下のJSON形式で回答してください： {“tool”: “ツール名”, “args”: {“引数名”: “値”}}">
+  <meta property="og:locale" content="ja">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2026-01-27T13:14:34+09:00">
+    <meta property="article:modified_time" content="2026-01-27T13:14:34+09:00">
+
+  <meta itemprop="name" content="【連載④】LM Studioで作る！完全無料ローカルLLMエージェント開発：ツール機能 - エージェントにWindowsを操作させる">
+  <meta itemprop="description" content="** https://note.com/jazzy_dill8804/n/n5c133cf74caa
+はじめに 前回、LLMと対話できるエージェントを作りました。会話もできるし、短期記憶もある。
+でも、まだ「ただ話すだけ」です。
+今回は、エージェントに**「行動する能力」**を与えます。具体的には：
+🎵 Spotifyアプリを起動する
+🌐 ブラウザでURLを開く
+💻 PowerShellコマンドを実行する
+LLMが「考えて」「行動する」、本当の意味でのエージェントに進化させましょう。
+エージェントの仕組み 従来のチャットボット
+ユーザー: Spotifyを開いて AI: Spotifyを開くことはできません。申し訳ありません。 ツールを持つエージェント
+ユーザー: Spotifyを開いて AI: {“tool”: “spotify_open”, “args”: {}} [システムがSpotifyを起動] AI: Spotifyを開きました！ 違いは明確です。エージェントは「ツール」を呼び出すことで、実際に行動できます。
+設計方針：シンプルなアプローチ ツール呼び出しの実装には、大きく2つのアプローチがあります：
+Function Calling（OpenAI方式） tools = [{“type”: “function”, “function”: {…}}] response = client.chat.completions.create(tools=tools, …) OpenAIやClaudeが提供する正式な方式。モデルの対応が必要。
+プロンプトエンジニアリング方式 システムプロンプトでJSON形式を指定 → LLMがJSONを出力 → パースして実行 モデルを選ばない。ローカルLLMでも動く。
+今回は方式2を採用します。理由は：
+LM Studioのモデルで確実に動く
+仕組みが理解しやすい
+カスタマイズが自由
+Step 1: ツールを定義する まず、エージェントに「どんなツールが使えるか」を教えます。
+SYSTEM_PROMPT = “““あなたは親切なアシスタントです。日本語で回答してください。
+あなたは以下のツールを使用できます：
+spotify_open: Spotifyアプリを開く browser_open: ブラウザでURLを開く（引数: url） run_command: PowerShellコマンドを実行（引数: command） ツールを使いたい場合は、以下のJSON形式で回答してください： {“tool”: “ツール名”, “args”: {“引数名”: “値”}}">
+  <meta itemprop="datePublished" content="2026-01-27T13:14:34+09:00">
+  <meta itemprop="dateModified" content="2026-01-27T13:14:34+09:00">
+  <meta itemprop="wordCount" content="723">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="【連載④】LM Studioで作る！完全無料ローカルLLMエージェント開発：ツール機能 - エージェントにWindowsを操作させる">
+  <meta name="twitter:description" content="** https://note.com/jazzy_dill8804/n/n5c133cf74caa
+はじめに 前回、LLMと対話できるエージェントを作りました。会話もできるし、短期記憶もある。
+でも、まだ「ただ話すだけ」です。
+今回は、エージェントに**「行動する能力」**を与えます。具体的には：
+🎵 Spotifyアプリを起動する
+🌐 ブラウザでURLを開く
+💻 PowerShellコマンドを実行する
+LLMが「考えて」「行動する」、本当の意味でのエージェントに進化させましょう。
+エージェントの仕組み 従来のチャットボット
+ユーザー: Spotifyを開いて AI: Spotifyを開くことはできません。申し訳ありません。 ツールを持つエージェント
+ユーザー: Spotifyを開いて AI: {“tool”: “spotify_open”, “args”: {}} [システムがSpotifyを起動] AI: Spotifyを開きました！ 違いは明確です。エージェントは「ツール」を呼び出すことで、実際に行動できます。
+設計方針：シンプルなアプローチ ツール呼び出しの実装には、大きく2つのアプローチがあります：
+Function Calling（OpenAI方式） tools = [{“type”: “function”, “function”: {…}}] response = client.chat.completions.create(tools=tools, …) OpenAIやClaudeが提供する正式な方式。モデルの対応が必要。
+プロンプトエンジニアリング方式 システムプロンプトでJSON形式を指定 → LLMがJSONを出力 → パースして実行 モデルを選ばない。ローカルLLMでも動く。
+今回は方式2を採用します。理由は：
+LM Studioのモデルで確実に動く
+仕組みが理解しやすい
+カスタマイズが自由
+Step 1: ツールを定義する まず、エージェントに「どんなツールが使えるか」を教えます。
+SYSTEM_PROMPT = “““あなたは親切なアシスタントです。日本語で回答してください。
+あなたは以下のツールを使用できます：
+spotify_open: Spotifyアプリを開く browser_open: ブラウザでURLを開く（引数: url） run_command: PowerShellコマンドを実行（引数: command） ツールを使いたい場合は、以下のJSON形式で回答してください： {“tool”: “ツール名”, “args”: {“引数名”: “値”}}">
+
+      
+      
+    
+	
+  </head><body class="ma0 avenir bg-near-white production is-page is-page page-【連載④】lm-studioで作る！完全無料ローカルllmエージェント開発：ツール機能---エージェ">
+    
+   
+  
+
+  <header>
+    <div class="bg-black">
+      <nav class="pv3 ph3 ph4-ns" role="navigation">
+  <div class="flex-l center items-center justify-between">
+    <a href="/my-blog/" class="f3 fw2 hover-white white-90 dib no-underline">
+      
+        AIと対話する愚者
+      
+    </a>
+    <div class="flex-l items-center">
+      
+
+      
+        <ul class="pl0 mr3">
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/" title="ホーム page">
+              ホーム
+            </a>
+          </li>
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/posts/" title="記事一覧 page">
+              記事一覧
+            </a>
+          </li>
+          
+        </ul>
+      
+      <div class="ananke-socials"></div>
+
+    </div>
+  </div>
+</nav>
+
+    </div>
+  </header>
+
+
+
+    <main class="pb7" role="main">
+      
+  
+
+  <article class="page-【連載④】lm-studioで作る！完全無料ローカルllmエージェント開発：ツール機能---エージェ flex-l mw7 center ph3 flex-wrap justify-between">
+    <header class="mt4 w-100">
+      <aside class="instapaper_ignoref b helvetica tracked ttu">
+          
+        Posts
+      </aside><div id="sharing" class="mt3 ananke-socials"></div>
+<h1 class="f1 athelas mt3 mb1">【連載④】LM Studioで作る！完全無料ローカルLLMエージェント開発：ツール機能 - エージェントにWindowsを操作させる</h1>
+      
+      
+      
+      <time class="f6 mv4 dib tracked" datetime="2026-01-27T13:14:34+09:00">January 27, 2026</time>
+      
+
+      
+      
+    </header>
+    <div class="nested-copy-line-height lh-copy serif f4 nested-links mid-gray pr4-l w-100-l"><p><img src="/assets/n836ac3e629e0_87b3184ff34b79e7a1ce06d17c71cb0b.png" alt="">
+**
+<a href="https://note.com/jazzy_dill8804/n/n5c133cf74caa">https://note.com/jazzy_dill8804/n/n5c133cf74caa</a></p>
+<h3 id="はじめに">はじめに</h3>
+<p>前回、LLMと対話できるエージェントを作りました。会話もできるし、短期記憶もある。</p>
+<p>でも、まだ「ただ話すだけ」です。</p>
+<p>今回は、エージェントに**「行動する能力」**を与えます。具体的には：</p>
+<ul>
+<li>
+<p>🎵 Spotifyアプリを起動する</p>
+</li>
+<li>
+<p>🌐 ブラウザでURLを開く</p>
+</li>
+<li>
+<p>💻 PowerShellコマンドを実行する</p>
+</li>
+</ul>
+<p>LLMが「考えて」「行動する」、本当の意味でのエージェントに進化させましょう。</p>
+<hr>
+<h3 id="エージェントの仕組み">エージェントの仕組み</h3>
+<p>従来のチャットボット</p>
+<p>ユーザー: Spotifyを開いて
+AI: Spotifyを開くことはできません。申し訳ありません。
+ツールを持つエージェント</p>
+<p>ユーザー: Spotifyを開いて
+AI: {&ldquo;tool&rdquo;: &ldquo;spotify_open&rdquo;, &ldquo;args&rdquo;: {}}
+[システムがSpotifyを起動]
+AI: Spotifyを開きました！
+違いは明確です。エージェントは「ツール」を呼び出すことで、実際に行動できます。</p>
+<hr>
+<h3 id="設計方針シンプルなアプローチ">設計方針：シンプルなアプローチ</h3>
+<p>ツール呼び出しの実装には、大きく2つのアプローチがあります：</p>
+<ol>
+<li>Function Calling（OpenAI方式）</li>
+</ol>
+<p>tools = [{&ldquo;type&rdquo;: &ldquo;function&rdquo;, &ldquo;function&rdquo;: {&hellip;}}]
+response = client.chat.completions.create(tools=tools, &hellip;)
+OpenAIやClaudeが提供する正式な方式。モデルの対応が必要。</p>
+<ol start="2">
+<li>プロンプトエンジニアリング方式</li>
+</ol>
+<p>システムプロンプトでJSON形式を指定
+→ LLMがJSONを出力
+→ パースして実行
+モデルを選ばない。ローカルLLMでも動く。</p>
+<p>今回は<strong>方式2</strong>を採用します。理由は：</p>
+<ul>
+<li>
+<p>LM Studioのモデルで確実に動く</p>
+</li>
+<li>
+<p>仕組みが理解しやすい</p>
+</li>
+<li>
+<p>カスタマイズが自由</p>
+</li>
+</ul>
+<hr>
+<h3 id="step-1-ツールを定義する">Step 1: ツールを定義する</h3>
+<p>まず、エージェントに「どんなツールが使えるか」を教えます。</p>
+<p>SYSTEM_PROMPT = &ldquo;&ldquo;&ldquo;あなたは親切なアシスタントです。日本語で回答してください。</p>
+<p>あなたは以下のツールを使用できます：</p>
+<ul>
+<li>spotify_open: Spotifyアプリを開く</li>
+<li>browser_open: ブラウザでURLを開く（引数: url）</li>
+<li>run_command: PowerShellコマンドを実行（引数: command）</li>
+</ul>
+<p>ツールを使いたい場合は、以下のJSON形式で回答してください：
+{&ldquo;tool&rdquo;: &ldquo;ツール名&rdquo;, &ldquo;args&rdquo;: {&ldquo;引数名&rdquo;: &ldquo;値&rdquo;}}</p>
+<p>例：</p>
+<ul>
+<li>Spotifyを開く場合: {&ldquo;tool&rdquo;: &ldquo;spotify_open&rdquo;, &ldquo;args&rdquo;: {}}</li>
+<li>YouTubeを開く場合: {&ldquo;tool&rdquo;: &ldquo;browser_open&rdquo;, &ldquo;args&rdquo;: {&ldquo;url&rdquo;: &ldquo;<a href="https://youtube.com">https://youtube.com</a>&rdquo;}}</li>
+<li>コマンド実行: {&ldquo;tool&rdquo;: &ldquo;run_command&rdquo;, &ldquo;args&rdquo;: {&ldquo;command&rdquo;: &ldquo;Get-Date&rdquo;}}</li>
+</ul>
+<p>ツールを使わない通常の会話の場合は、普通に日本語で回答してください。
+&quot;&rdquo;&rdquo;
+ポイント：</p>
+<ul>
+<li>
+<p>ツールの名前と説明を明記</p>
+</li>
+<li>
+<p>使い方の例を具体的に示す</p>
+</li>
+<li>
+<p>「普通の会話」と「ツール呼び出し」の切り分けを明示</p>
+</li>
+</ul>
+<hr>
+<h3 id="step-2-ツールを実装する">Step 2: ツールを実装する</h3>
+<p>次に、実際にツールを実行する関数を作ります。</p>
+<p>import subprocess</p>
+<p>def execute_tool(tool_name, args):
+&ldquo;&ldquo;&ldquo;ツールを実行する&rdquo;&rdquo;&rdquo;
+try:
+if tool_name == &ldquo;spotify_open&rdquo;:
+subprocess.run([&ldquo;powershell.exe&rdquo;, &ldquo;Start-Process&rdquo;, &ldquo;spotify:&rdquo;], check=True)
+return &ldquo;Spotifyを開きました！&rdquo;</p>
+<pre><code>    elif tool_name == &quot;browser_open&quot;:
+        url = args.get(&quot;url&quot;, &quot;https://google.com&quot;)
+        subprocess.run([&quot;powershell.exe&quot;, &quot;Start-Process&quot;, url], check=True)
+        return f&quot;{url} を開きました！&quot;
+    
+    elif tool_name == &quot;run_command&quot;:
+        cmd = args.get(&quot;command&quot;, &quot;echo Hello&quot;)
+        result = subprocess.run(
+            [&quot;powershell.exe&quot;, &quot;-Command&quot;, cmd],
+            capture_output=True
+        )
+        # 日本語Windows対応（複数のエンコーディングを試す）
+        output = result.stdout or result.stderr
+        for encoding in ['utf-8', 'cp932', 'shift-jis', 'latin-1']:
+            try:
+                decoded = output.decode(encoding)
+                return f&quot;実行結果:\n{decoded}&quot;
+            except:
+                continue
+        return f&quot;実行結果:\n{output.decode('utf-8', errors='replace')}&quot;
+    
+    else:
+        return f&quot;不明なツール: {tool_name}&quot;
+
+except Exception as e:
+    return f&quot;ツール実行エラー: {e}&quot;
+</code></pre>
+<p>WSL2からWindowsを操作するポイント</p>
+<p>WSL2はLinux環境ですが、powershell.exeを呼び出すことでWindows側を操作できます。</p>
+<h1 id="wsl2からwindowsのpowershellを実行">WSL2からWindowsのPowerShellを実行</h1>
+<p>subprocess.run([&ldquo;powershell.exe&rdquo;, &ldquo;Start-Process&rdquo;, &ldquo;spotify:&rdquo;])
+これが、WSL2でエージェントを開発する大きなメリットです。</p>
+<p>日本語Windowsのエンコーディング問題</p>
+<p>PowerShellの出力は、日本語Windowsでは**Shift-JIS（cp932）**でエンコードされています。</p>
+<h1 id="複数のエンコーディングを試す">複数のエンコーディングを試す</h1>
+<p>for encoding in [&lsquo;utf-8&rsquo;, &lsquo;cp932&rsquo;, &lsquo;shift-jis&rsquo;, &rsquo;latin-1&rsquo;]:
+try:
+decoded = output.decode(encoding)
+return decoded
+except:
+continue
+これで、文字化けを防げます。</p>
+<hr>
+<h3 id="step-3-ツール呼び出しを検出する">Step 3: ツール呼び出しを検出する</h3>
+<p>LLMの応答からJSON形式のツール呼び出しを検出します。</p>
+<p>import json</p>
+<p>def parse_tool_call(response):
+&ldquo;&ldquo;&ldquo;レスポンスからツール呼び出しを解析&rdquo;&rdquo;&rdquo;
+try:
+# JSON部分を探す
+if &ldquo;{&rdquo; in response and &ldquo;}&rdquo; in response:
+start = response.index(&rdquo;{&quot;)
+end = response.rindex(&quot;}&quot;) + 1
+json_str = response[start:end]
+data = json.loads(json_str)
+if &ldquo;tool&rdquo; in data:
+return data
+except:
+pass
+return None
+この関数は：</p>
+<ul>
+<li>
+<p>応答に {&hellip;} があるか確認</p>
+</li>
+<li>
+<p>JSONとしてパース</p>
+</li>
+<li>
+<p>toolキーがあればツール呼び出しと判断</p>
+</li>
+</ul>
+<hr>
+<h3 id="step-4-完成版コード">Step 4: 完成版コード</h3>
+<p>すべてを組み合わせた完成版です：</p>
+<h1 id="agentpy">agent.py</h1>
+<p>import openai
+import subprocess
+import json</p>
+<h1 id="lm-studio接続設定">LM Studio接続設定</h1>
+<p>client = openai.OpenAI(
+base_url=&ldquo;http://172.27.112.1:1234/v1&rdquo;,  # あなたのIPアドレスに変更
+api_key=&ldquo;lm-studio&rdquo;
+)</p>
+<p>SYSTEM_PROMPT = &ldquo;&ldquo;&ldquo;あなたは親切なアシスタントです。日本語で回答してください。</p>
+<p>あなたは以下のツールを使用できます：</p>
+<ul>
+<li>spotify_open: Spotifyアプリを開く</li>
+<li>browser_open: ブラウザでURLを開く（引数: url）</li>
+<li>run_command: PowerShellコマンドを実行（引数: command）</li>
+</ul>
+<p>ツールを使いたい場合は、以下のJSON形式で回答してください：
+{&ldquo;tool&rdquo;: &ldquo;ツール名&rdquo;, &ldquo;args&rdquo;: {&ldquo;引数名&rdquo;: &ldquo;値&rdquo;}}</p>
+<p>例：</p>
+<ul>
+<li>Spotifyを開く場合: {&ldquo;tool&rdquo;: &ldquo;spotify_open&rdquo;, &ldquo;args&rdquo;: {}}</li>
+<li>YouTubeを開く場合: {&ldquo;tool&rdquo;: &ldquo;browser_open&rdquo;, &ldquo;args&rdquo;: {&ldquo;url&rdquo;: &ldquo;<a href="https://youtube.com">https://youtube.com</a>&rdquo;}}</li>
+<li>コマンド実行: {&ldquo;tool&rdquo;: &ldquo;run_command&rdquo;, &ldquo;args&rdquo;: {&ldquo;command&rdquo;: &ldquo;Get-Date&rdquo;}}</li>
+</ul>
+<p>ツールを使わない通常の会話の場合は、普通に日本語で回答してください。
+&quot;&rdquo;&rdquo;</p>
+<p>def sanitize_text(text):
+&ldquo;&ldquo;&ldquo;不正なUnicode文字を除去&rdquo;&rdquo;&rdquo;
+return text.encode(&lsquo;utf-8&rsquo;, errors=&lsquo;ignore&rsquo;).decode(&lsquo;utf-8&rsquo;)</p>
+<p>def execute_tool(tool_name, args):
+&ldquo;&ldquo;&ldquo;ツールを実行&rdquo;&rdquo;&rdquo;
+try:
+if tool_name == &ldquo;spotify_open&rdquo;:
+subprocess.run([&ldquo;powershell.exe&rdquo;, &ldquo;Start-Process&rdquo;, &ldquo;spotify:&rdquo;], check=True)
+return &ldquo;Spotifyを開きました！&rdquo;</p>
+<pre><code>    elif tool_name == &quot;browser_open&quot;:
+        url = args.get(&quot;url&quot;, &quot;https://google.com&quot;)
+        subprocess.run([&quot;powershell.exe&quot;, &quot;Start-Process&quot;, url], check=True)
+        return f&quot;{url} を開きました！&quot;
+    
+    elif tool_name == &quot;run_command&quot;:
+        cmd = args.get(&quot;command&quot;, &quot;echo Hello&quot;)
+        result = subprocess.run(
+            [&quot;powershell.exe&quot;, &quot;-Command&quot;, cmd],
+            capture_output=True
+        )
+        output = result.stdout or result.stderr
+        for encoding in ['utf-8', 'cp932', 'shift-jis', 'latin-1']:
+            try:
+                decoded = output.decode(encoding)
+                return f&quot;実行結果:\n{decoded}&quot;
+            except:
+                continue
+        return f&quot;実行結果:\n{output.decode('utf-8', errors='replace')}&quot;
+    
+    else:
+        return f&quot;不明なツール: {tool_name}&quot;
+
+except Exception as e:
+    return f&quot;ツール実行エラー: {e}&quot;
+</code></pre>
+<p>def parse_tool_call(response):
+&ldquo;&ldquo;&ldquo;レスポンスからツール呼び出しを解析&rdquo;&rdquo;&rdquo;
+try:
+if &ldquo;{&rdquo; in response and &ldquo;}&rdquo; in response:
+start = response.index(&rdquo;{&quot;)
+end = response.rindex(&quot;}&quot;) + 1
+json_str = response[start:end]
+data = json.loads(json_str)
+if &ldquo;tool&rdquo; in data:
+return data
+except:
+pass
+return None</p>
+<p>def chat(user_message, history=[]):
+&ldquo;&ldquo;&ldquo;LLMと対話する&rdquo;&rdquo;&rdquo;
+user_message = sanitize_text(user_message)</p>
+<pre><code>messages = [{&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: SYSTEM_PROMPT}]
+
+for msg in history:
+    messages.append({
+        &quot;role&quot;: msg[&quot;role&quot;],
+        &quot;content&quot;: sanitize_text(msg[&quot;content&quot;])
+    })
+
+messages.append({&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: user_message})
+
+try:
+    response = client.chat.completions.create(
+        model=&quot;qwen3-vl-8b&quot;,
+        messages=messages,
+        temperature=0.7
+    )
+    return sanitize_text(response.choices[0].message.content)
+except Exception as e:
+    return f&quot;エラー: {e}&quot;
+</code></pre>
+<p>def main():
+print(&ldquo;My Agent 起動！ (終了: quit)&rdquo;)
+print(&ldquo;ツール: spotify_open, browser_open, run_command&rdquo;)
+print(&quot;-&quot; * 40)</p>
+<pre><code>history = []
+
+while True:
+    try:
+        user_input = input(&quot;\nあなた: &quot;).strip()
+    except (EOFError, KeyboardInterrupt):
+        print(&quot;\nさようなら！&quot;)
+        break
+    
+    if user_input.lower() in [&quot;quit&quot;, &quot;exit&quot;, &quot;終了&quot;]:
+        print(&quot;さようなら！&quot;)
+        break
+    
+    if not user_input:
+        continue
+    
+    response = chat(user_input, history)
+    
+    # ツール呼び出しをチェック
+    tool_call = parse_tool_call(response)
+    
+    if tool_call:
+        print(f&quot;\n[ツール実行: {tool_call['tool']}]&quot;)
+        result = execute_tool(tool_call[&quot;tool&quot;], tool_call.get(&quot;args&quot;, {}))
+        print(f&quot;[結果: {result}]&quot;)
+        response = f&quot;ツールを実行しました。{result}&quot;
+    
+    print(f&quot;\nAI: {response}&quot;)
+    
+    history.append({&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: user_input})
+    history.append({&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: response})
+    
+    if len(history) &gt; 20:
+        history = history[-20:]
+</code></pre>
+<p>if <strong>name</strong> == &ldquo;<strong>main</strong>&rdquo;:
+main()</p>
+<hr>
+<h3 id="step-5-動作確認">Step 5: 動作確認</h3>
+<p>cd ~/my-agent
+source venv/bin/activate
+python agent.py
+テスト1: Spotifyを開く</p>
+<p>あなた: Spotifyを開いて</p>
+<p>[ツール実行: spotify_open]
+[結果: Spotifyを開きました！]</p>
+<p>AI: ツールを実行しました。Spotifyを開きました！
+<strong>→ Spotifyアプリが起動する！</strong></p>
+<p>テスト2: YouTubeを開く</p>
+<p>あなた: YouTubeを開いて</p>
+<p>[ツール実行: browser_open]
+[結果: https://youtube.com を開きました！]</p>
+<p>AI: ツールを実行しました。https://youtube.com を開きました！
+<strong>→ ブラウザでYouTubeが開く！</strong></p>
+<p>テスト3: 日付を取得</p>
+<p>あなた: 今日の日付を教えて（PowerShellで）</p>
+<p>[ツール実行: run_command]
+[結果: 実行結果:
+2026年1月27日 11:11:26
+]</p>
+<p>AI: ツールを実行しました。実行結果:
+2026年1月27日 11:11:26
+<strong>→ PowerShellが実行され、結果が返ってくる！</strong></p>
+<hr>
+<h3 id="ツール追加のヒント">ツール追加のヒント</h3>
+<p>この設計なら、ツールの追加は簡単です。</p>
+<p>例：メモ帳を開くツール</p>
+<h1 id="system_promptに追加">SYSTEM_PROMPTに追加</h1>
+<h1 id="--notepad_open-メモ帳を開く">- notepad_open: メモ帳を開く</h1>
+<h1 id="execute_tool関数に追加">execute_tool関数に追加</h1>
+<p>elif tool_name == &ldquo;notepad_open&rdquo;:
+subprocess.run([&ldquo;powershell.exe&rdquo;, &ldquo;Start-Process&rdquo;, &ldquo;notepad&rdquo;], check=True)
+return &ldquo;メモ帳を開きました！&rdquo;
+例：天気を取得するツール</p>
+<h1 id="system_promptに追加-1">SYSTEM_PROMPTに追加</h1>
+<h1 id="--weather-天気を取得引数-city">- weather: 天気を取得（引数: city）</h1>
+<h1 id="execute_tool関数に追加-1">execute_tool関数に追加</h1>
+<p>elif tool_name == &ldquo;weather&rdquo;:
+city = args.get(&ldquo;city&rdquo;, &ldquo;Tokyo&rdquo;)
+result = subprocess.run(
+[&ldquo;curl&rdquo;, f&quot;wttr.in/{city}?format=3&quot;],
+capture_output=True, text=True
+)
+return result.stdout</p>
+<hr>
+<h3 id="現在のエージェントの能力">現在のエージェントの能力</h3>
+<p><img src="/assets/n836ac3e629e0_1769486733-wIi6ZFDGCV4Mpd9u1LnjaYes.png" alt="">
+**</p>
+<hr>
+<h3 id="まとめ">まとめ</h3>
+<p>今回学んだこと：</p>
+<p><img src="/assets/n836ac3e629e0_1769486756-A8DuoPfgq61zFl02SHRKnikb.png" alt="">
+**
+LLMが「考えて」「行動する」エージェントができました！</p>
+<hr>
+<h3 id="次回予告">次回予告</h3>
+<p><strong>第5回：長期記憶システムの実装</strong></p>
+<ul>
+<li>
+<p>短期記憶 vs 長期記憶</p>
+</li>
+<li>
+<p>SQLiteでの永続化</p>
+</li>
+<li>
+<p>ユーザープロファイルの学習</p>
+</li>
+<li>
+<p>「忘れないAI」を作る</p>
+</li>
+</ul>
+<p>お楽しみに！</p>
+<hr>
+<h3 id="付録ツール拡張アイデア">付録：ツール拡張アイデア</h3>
+<h1 id="音量調整">音量調整</h1>
+<p>&ldquo;volume_set&rdquo;: &ldquo;音量を設定（引数: level 0-100）&rdquo;
+subprocess.run([&ldquo;powershell.exe&rdquo;, &ldquo;(New-Object -ComObject WScript.Shell).SendKeys([char]174)&rdquo;])</p>
+<h1 id="スクリーンショット">スクリーンショット</h1>
+<p>&ldquo;screenshot&rdquo;: &ldquo;スクリーンショットを撮る&rdquo;
+subprocess.run([&ldquo;powershell.exe&rdquo;, &ldquo;Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.Screen]::PrimaryScreen | &hellip;&rdquo;])</p>
+<h1 id="ファイル一覧">ファイル一覧</h1>
+<p>&ldquo;list_files&rdquo;: &ldquo;フォルダ内のファイル一覧（引数: path）&rdquo;
+subprocess.run([&ldquo;powershell.exe&rdquo;, f&quot;Get-ChildItem {path}&quot;])
+自分だけのツールを追加して、エージェントをカスタマイズしてみてください！</p>
+<hr>
+<p>次回、エージェントに「長期記憶」を与えます！</p>
+<p><a href="https://note.com/jazzy_dill8804/n/n562740e1fe1f">https://note.com/jazzy_dill8804/n/n562740e1fe1f</a></p>
+<p><a href="https://amzn.to/4kbk4NB">https://amzn.to/4kbk4NB</a></p>
+<p><a href="https://amzn.to/49GzdTw">https://amzn.to/49GzdTw</a></p>
+<ul class="pa0">
+  
+</ul>
+
+      
+    </div></article>
+
+    </main>
+    <footer class="bg-black bottom-0 w-100 pa3" role="contentinfo">
+  <div class="flex justify-between">
+  <a class="f4 fw4 hover-white white-70 dn dib-ns pv2 ph3 no-underline" href="https://example.github.io/my-blog/" >
+    &copy;  AIと対話する愚者 2026 
+  </a>
+    <div><div class="ananke-socials"></div>
+</div>
+  </div>
+</footer>
+
+  </body>
+</html>

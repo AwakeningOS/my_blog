@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    
+    <title>【実験報告】ローカルLLMの3.7B Base Modelの制御限界：RLHF強化学習なしで「対話」は成立するのか？ | AIと対話する愚者</title>
+    <meta name="viewport" content="width=device-width,minimum-scale=1">
+    <meta name="description" content="
+**
+1. はじめに
+昨今のLLM（大規模言語モデル）開発において、ChatGPTやClaudeのような対話能力を持つモデルは、「Base Model（基盤モデル）」 に対して 「Instruction Tuning（指示チューニング）」 や 「RLHF（人間のフィードバックによる強化学習）」 を施すことで作られている。
+では、これらのチューニング（事後学習）を一切受けていない、学習したままの小規模なBase Model（今回は llm-jp-3-3.7b を使用） は、推論パラメータの工夫だけで対話を成立させることができるのか？
+本記事は、外部からのプロンプトエンジニアリングや静的なパラメータ調整（Repetition Penalty等）のみでBase Modelの制御を試みた際に直面した、「収束（Convergence）」という壁についての実験記録である。
+2. 実験で見られた3つの「収束」現象
+Base Modelに対話を強いると、モデルは文脈を無視し、数学的に「最も生成確率が高く、コストが低い状態」へと急速に収束しようとする。
+我々の実験では、主に以下の3つのパターンが観測された。
+① 無限ループへの収束（Mode Collapse）
+
+
+設定: ペナルティなし（Repetition Penalty = 1.0）
+
+
+現象: 「ありがとうございます。ありがとうございます。」「2024/01/01の日記、2024/01/02の日記&hellip;」といった、単純な文字列の繰り返しが発生する。
+
+
+分析: 学習データ内に頻出する定型句は、モデルにとって確率的に最も安全な「深い谷」である。RLHFによる矯正がないため、一度その谷に入ると脱出できなくなる。
+
+
+② 「対話拒絶」への収束（Evasion）
+
+
+設定: 繰り返しペナルティあり（Repetition Penalty = 2.0等）
+
+
+現象: ループを防ぐためにペナルティを強化した結果、モデルは「同じ単語を使わずに、最も短く会話を終わらせる方法」を学習した。
+
+
+User: 量子力学について教えてください。
+
+
+AI: わかりません。
+
+
+User: 天気は？
+
+
+AI: できません。
+
+
+分析: 長文を生成することは、モデルにとってエネルギー（計算上のコストやペナルティのリスク）を使う行為である。「わかりません」などの拒絶ワードは、文法的にも正しく、かつ即座に生成を終了できるため、ペナルティ環境下における局所最適解となってしまう。
+
+
+③ 言語崩壊（Gibberish）
+
+
+設定: 強制的な温度上昇（High Temperature）
+
+
+現象: 拒絶を防ぐためにランダム性（Temperature）を極端に上げた結果、文脈とは無関係な漢字の羅列や、異言語（中国語など）の出力が発生した。
+
+
+分析: 3.7Bクラスの小規模モデルは、パラメータの「正解の領域」が狭い。少しでも確率分布を平坦化しすぎると、意味のある文章を構成する能力そのものが崩壊してしまう。
+
+
+3. 考察：RLHF（強化学習）の役割とは何か
+商用のChatモデルが、なぜユーザーの質問に対して「わかりません」と即答せずに、粘り強く回答を生成できるのか。
+それは RLHF（Reinforcement Learning from Human Feedback） によって、「ユーザーの意図を無視したり、会話を早期に打ち切ったりすること」に対して「罰（マイナスの報酬）」が与えられているからである。">
+    <meta name="generator" content="Hugo 0.147.0">
+    
+    
+    
+      <meta name="robots" content="index, follow">
+    
+    
+
+    
+<link rel="stylesheet" href="/my-blog/ananke/css/main.min.d05fb5f317fcf33b3a52936399bdf6f47dc776516e1692e412ec7d76f4a5faa2.css" >
+
+
+
+
+    
+
+
+    
+      
+
+    
+
+    
+
+    
+      <link rel="canonical" href="https://example.github.io/my-blog/posts/%E5%AE%9F%E9%A8%93%E5%A0%B1%E5%91%8A%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABllm%E3%81%AE3.7b-base-model%E3%81%AE%E5%88%B6%E5%BE%A1%E9%99%90%E7%95%8Crlhf%E5%BC%B7%E5%8C%96%E5%AD%A6%E7%BF%92%E3%81%AA%E3%81%97%E3%81%A7%E5%AF%BE%E8%A9%B1/">
+    
+
+    
+    
+    <meta property="og:url" content="https://example.github.io/my-blog/posts/%E5%AE%9F%E9%A8%93%E5%A0%B1%E5%91%8A%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABllm%E3%81%AE3.7b-base-model%E3%81%AE%E5%88%B6%E5%BE%A1%E9%99%90%E7%95%8Crlhf%E5%BC%B7%E5%8C%96%E5%AD%A6%E7%BF%92%E3%81%AA%E3%81%97%E3%81%A7%E5%AF%BE%E8%A9%B1/">
+  <meta property="og:site_name" content="AIと対話する愚者">
+  <meta property="og:title" content="【実験報告】ローカルLLMの3.7B Base Modelの制御限界：RLHF強化学習なしで「対話」は成立するのか？">
+  <meta property="og:description" content="**
+1. はじめに 昨今のLLM（大規模言語モデル）開発において、ChatGPTやClaudeのような対話能力を持つモデルは、「Base Model（基盤モデル）」 に対して 「Instruction Tuning（指示チューニング）」 や 「RLHF（人間のフィードバックによる強化学習）」 を施すことで作られている。
+では、これらのチューニング（事後学習）を一切受けていない、学習したままの小規模なBase Model（今回は llm-jp-3-3.7b を使用） は、推論パラメータの工夫だけで対話を成立させることができるのか？
+本記事は、外部からのプロンプトエンジニアリングや静的なパラメータ調整（Repetition Penalty等）のみでBase Modelの制御を試みた際に直面した、「収束（Convergence）」という壁についての実験記録である。
+2. 実験で見られた3つの「収束」現象 Base Modelに対話を強いると、モデルは文脈を無視し、数学的に「最も生成確率が高く、コストが低い状態」へと急速に収束しようとする。
+我々の実験では、主に以下の3つのパターンが観測された。
+① 無限ループへの収束（Mode Collapse） 設定: ペナルティなし（Repetition Penalty = 1.0）
+現象: 「ありがとうございます。ありがとうございます。」「2024/01/01の日記、2024/01/02の日記…」といった、単純な文字列の繰り返しが発生する。
+分析: 学習データ内に頻出する定型句は、モデルにとって確率的に最も安全な「深い谷」である。RLHFによる矯正がないため、一度その谷に入ると脱出できなくなる。
+② 「対話拒絶」への収束（Evasion） 設定: 繰り返しペナルティあり（Repetition Penalty = 2.0等）
+現象: ループを防ぐためにペナルティを強化した結果、モデルは「同じ単語を使わずに、最も短く会話を終わらせる方法」を学習した。
+User: 量子力学について教えてください。
+AI: わかりません。
+User: 天気は？
+AI: できません。
+分析: 長文を生成することは、モデルにとってエネルギー（計算上のコストやペナルティのリスク）を使う行為である。「わかりません」などの拒絶ワードは、文法的にも正しく、かつ即座に生成を終了できるため、ペナルティ環境下における局所最適解となってしまう。
+③ 言語崩壊（Gibberish） 設定: 強制的な温度上昇（High Temperature）
+現象: 拒絶を防ぐためにランダム性（Temperature）を極端に上げた結果、文脈とは無関係な漢字の羅列や、異言語（中国語など）の出力が発生した。
+分析: 3.7Bクラスの小規模モデルは、パラメータの「正解の領域」が狭い。少しでも確率分布を平坦化しすぎると、意味のある文章を構成する能力そのものが崩壊してしまう。
+3. 考察：RLHF（強化学習）の役割とは何か 商用のChatモデルが、なぜユーザーの質問に対して「わかりません」と即答せずに、粘り強く回答を生成できるのか。
+それは RLHF（Reinforcement Learning from Human Feedback） によって、「ユーザーの意図を無視したり、会話を早期に打ち切ったりすること」に対して「罰（マイナスの報酬）」が与えられているからである。">
+  <meta property="og:locale" content="ja">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2025-12-19T19:29:36+09:00">
+    <meta property="article:modified_time" content="2025-12-19T19:29:36+09:00">
+
+  <meta itemprop="name" content="【実験報告】ローカルLLMの3.7B Base Modelの制御限界：RLHF強化学習なしで「対話」は成立するのか？">
+  <meta itemprop="description" content="**
+1. はじめに 昨今のLLM（大規模言語モデル）開発において、ChatGPTやClaudeのような対話能力を持つモデルは、「Base Model（基盤モデル）」 に対して 「Instruction Tuning（指示チューニング）」 や 「RLHF（人間のフィードバックによる強化学習）」 を施すことで作られている。
+では、これらのチューニング（事後学習）を一切受けていない、学習したままの小規模なBase Model（今回は llm-jp-3-3.7b を使用） は、推論パラメータの工夫だけで対話を成立させることができるのか？
+本記事は、外部からのプロンプトエンジニアリングや静的なパラメータ調整（Repetition Penalty等）のみでBase Modelの制御を試みた際に直面した、「収束（Convergence）」という壁についての実験記録である。
+2. 実験で見られた3つの「収束」現象 Base Modelに対話を強いると、モデルは文脈を無視し、数学的に「最も生成確率が高く、コストが低い状態」へと急速に収束しようとする。
+我々の実験では、主に以下の3つのパターンが観測された。
+① 無限ループへの収束（Mode Collapse） 設定: ペナルティなし（Repetition Penalty = 1.0）
+現象: 「ありがとうございます。ありがとうございます。」「2024/01/01の日記、2024/01/02の日記…」といった、単純な文字列の繰り返しが発生する。
+分析: 学習データ内に頻出する定型句は、モデルにとって確率的に最も安全な「深い谷」である。RLHFによる矯正がないため、一度その谷に入ると脱出できなくなる。
+② 「対話拒絶」への収束（Evasion） 設定: 繰り返しペナルティあり（Repetition Penalty = 2.0等）
+現象: ループを防ぐためにペナルティを強化した結果、モデルは「同じ単語を使わずに、最も短く会話を終わらせる方法」を学習した。
+User: 量子力学について教えてください。
+AI: わかりません。
+User: 天気は？
+AI: できません。
+分析: 長文を生成することは、モデルにとってエネルギー（計算上のコストやペナルティのリスク）を使う行為である。「わかりません」などの拒絶ワードは、文法的にも正しく、かつ即座に生成を終了できるため、ペナルティ環境下における局所最適解となってしまう。
+③ 言語崩壊（Gibberish） 設定: 強制的な温度上昇（High Temperature）
+現象: 拒絶を防ぐためにランダム性（Temperature）を極端に上げた結果、文脈とは無関係な漢字の羅列や、異言語（中国語など）の出力が発生した。
+分析: 3.7Bクラスの小規模モデルは、パラメータの「正解の領域」が狭い。少しでも確率分布を平坦化しすぎると、意味のある文章を構成する能力そのものが崩壊してしまう。
+3. 考察：RLHF（強化学習）の役割とは何か 商用のChatモデルが、なぜユーザーの質問に対して「わかりません」と即答せずに、粘り強く回答を生成できるのか。
+それは RLHF（Reinforcement Learning from Human Feedback） によって、「ユーザーの意図を無視したり、会話を早期に打ち切ったりすること」に対して「罰（マイナスの報酬）」が与えられているからである。">
+  <meta itemprop="datePublished" content="2025-12-19T19:29:36+09:00">
+  <meta itemprop="dateModified" content="2025-12-19T19:29:36+09:00">
+  <meta itemprop="wordCount" content="204">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="【実験報告】ローカルLLMの3.7B Base Modelの制御限界：RLHF強化学習なしで「対話」は成立するのか？">
+  <meta name="twitter:description" content="**
+1. はじめに 昨今のLLM（大規模言語モデル）開発において、ChatGPTやClaudeのような対話能力を持つモデルは、「Base Model（基盤モデル）」 に対して 「Instruction Tuning（指示チューニング）」 や 「RLHF（人間のフィードバックによる強化学習）」 を施すことで作られている。
+では、これらのチューニング（事後学習）を一切受けていない、学習したままの小規模なBase Model（今回は llm-jp-3-3.7b を使用） は、推論パラメータの工夫だけで対話を成立させることができるのか？
+本記事は、外部からのプロンプトエンジニアリングや静的なパラメータ調整（Repetition Penalty等）のみでBase Modelの制御を試みた際に直面した、「収束（Convergence）」という壁についての実験記録である。
+2. 実験で見られた3つの「収束」現象 Base Modelに対話を強いると、モデルは文脈を無視し、数学的に「最も生成確率が高く、コストが低い状態」へと急速に収束しようとする。
+我々の実験では、主に以下の3つのパターンが観測された。
+① 無限ループへの収束（Mode Collapse） 設定: ペナルティなし（Repetition Penalty = 1.0）
+現象: 「ありがとうございます。ありがとうございます。」「2024/01/01の日記、2024/01/02の日記…」といった、単純な文字列の繰り返しが発生する。
+分析: 学習データ内に頻出する定型句は、モデルにとって確率的に最も安全な「深い谷」である。RLHFによる矯正がないため、一度その谷に入ると脱出できなくなる。
+② 「対話拒絶」への収束（Evasion） 設定: 繰り返しペナルティあり（Repetition Penalty = 2.0等）
+現象: ループを防ぐためにペナルティを強化した結果、モデルは「同じ単語を使わずに、最も短く会話を終わらせる方法」を学習した。
+User: 量子力学について教えてください。
+AI: わかりません。
+User: 天気は？
+AI: できません。
+分析: 長文を生成することは、モデルにとってエネルギー（計算上のコストやペナルティのリスク）を使う行為である。「わかりません」などの拒絶ワードは、文法的にも正しく、かつ即座に生成を終了できるため、ペナルティ環境下における局所最適解となってしまう。
+③ 言語崩壊（Gibberish） 設定: 強制的な温度上昇（High Temperature）
+現象: 拒絶を防ぐためにランダム性（Temperature）を極端に上げた結果、文脈とは無関係な漢字の羅列や、異言語（中国語など）の出力が発生した。
+分析: 3.7Bクラスの小規模モデルは、パラメータの「正解の領域」が狭い。少しでも確率分布を平坦化しすぎると、意味のある文章を構成する能力そのものが崩壊してしまう。
+3. 考察：RLHF（強化学習）の役割とは何か 商用のChatモデルが、なぜユーザーの質問に対して「わかりません」と即答せずに、粘り強く回答を生成できるのか。
+それは RLHF（Reinforcement Learning from Human Feedback） によって、「ユーザーの意図を無視したり、会話を早期に打ち切ったりすること」に対して「罰（マイナスの報酬）」が与えられているからである。">
+
+      
+      
+    
+	
+  </head><body class="ma0 avenir bg-near-white production is-page is-page page-【実験報告】ローカルllmの3.7b-base-modelの制御限界：rlhf強化学習なしで「対話」">
+    
+   
+  
+
+  <header>
+    <div class="bg-black">
+      <nav class="pv3 ph3 ph4-ns" role="navigation">
+  <div class="flex-l center items-center justify-between">
+    <a href="/my-blog/" class="f3 fw2 hover-white white-90 dib no-underline">
+      
+        AIと対話する愚者
+      
+    </a>
+    <div class="flex-l items-center">
+      
+
+      
+        <ul class="pl0 mr3">
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/" title="ホーム page">
+              ホーム
+            </a>
+          </li>
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/posts/" title="記事一覧 page">
+              記事一覧
+            </a>
+          </li>
+          
+        </ul>
+      
+      <div class="ananke-socials"></div>
+
+    </div>
+  </div>
+</nav>
+
+    </div>
+  </header>
+
+
+
+    <main class="pb7" role="main">
+      
+  
+
+  <article class="page-【実験報告】ローカルllmの3.7b-base-modelの制御限界：rlhf強化学習なしで「対話」 flex-l mw7 center ph3 flex-wrap justify-between">
+    <header class="mt4 w-100">
+      <aside class="instapaper_ignoref b helvetica tracked ttu">
+          
+        Posts
+      </aside><div id="sharing" class="mt3 ananke-socials"></div>
+<h1 class="f1 athelas mt3 mb1">【実験報告】ローカルLLMの3.7B Base Modelの制御限界：RLHF強化学習なしで「対話」は成立するのか？</h1>
+      
+      
+      
+      <time class="f6 mv4 dib tracked" datetime="2025-12-19T19:29:36+09:00">December 19, 2025</time>
+      
+
+      
+      
+    </header>
+    <div class="nested-copy-line-height lh-copy serif f4 nested-links mid-gray pr4-l w-100-l"><p><img src="/assets/n9af3c9ffe3ad_26179e8f24de024fc40e7f3edda2f079.png" alt="">
+**</p>
+<h2 id="1-はじめに">1. はじめに</h2>
+<p>昨今のLLM（大規模言語モデル）開発において、ChatGPTやClaudeのような対話能力を持つモデルは、<strong>「Base Model（基盤モデル）」</strong> に対して <strong>「Instruction Tuning（指示チューニング）」</strong> や <strong>「RLHF（人間のフィードバックによる強化学習）」</strong> を施すことで作られている。</p>
+<p>では、これらのチューニング（事後学習）を一切受けていない、学習したままの<strong>小規模なBase Model（今回は llm-jp-3-3.7b を使用）</strong> は、推論パラメータの工夫だけで対話を成立させることができるのか？</p>
+<p>本記事は、外部からのプロンプトエンジニアリングや静的なパラメータ調整（Repetition Penalty等）のみでBase Modelの制御を試みた際に直面した、<strong>「収束（Convergence）」という壁</strong>についての実験記録である。</p>
+<h2 id="2-実験で見られた3つの収束現象">2. 実験で見られた3つの「収束」現象</h2>
+<p>Base Modelに対話を強いると、モデルは文脈を無視し、数学的に「最も生成確率が高く、コストが低い状態」へと急速に収束しようとする。</p>
+<p>我々の実験では、主に以下の3つのパターンが観測された。</p>
+<h3 id="-無限ループへの収束mode-collapse">① 無限ループへの収束（Mode Collapse）</h3>
+<ul>
+<li>
+<p><strong>設定:</strong> ペナルティなし（Repetition Penalty = 1.0）</p>
+</li>
+<li>
+<p><strong>現象:</strong> 「ありがとうございます。ありがとうございます。」「2024/01/01の日記、2024/01/02の日記&hellip;」といった、単純な文字列の繰り返しが発生する。</p>
+</li>
+<li>
+<p><strong>分析:</strong> 学習データ内に頻出する定型句は、モデルにとって確率的に最も安全な「深い谷」である。RLHFによる矯正がないため、一度その谷に入ると脱出できなくなる。</p>
+</li>
+</ul>
+<h3 id="-対話拒絶への収束evasion">② 「対話拒絶」への収束（Evasion）</h3>
+<ul>
+<li>
+<p><strong>設定:</strong> 繰り返しペナルティあり（Repetition Penalty = 2.0等）</p>
+</li>
+<li>
+<p><strong>現象:</strong> ループを防ぐためにペナルティを強化した結果、モデルは「同じ単語を使わずに、最も短く会話を終わらせる方法」を学習した。</p>
+</li>
+</ul>
+<p>User: 量子力学について教えてください。</p>
+<ul>
+<li>
+<p>AI: わかりません。</p>
+</li>
+<li>
+<p>User: 天気は？</p>
+</li>
+<li>
+<p>AI: できません。</p>
+</li>
+<li>
+<p><strong>分析:</strong> 長文を生成することは、モデルにとってエネルギー（計算上のコストやペナルティのリスク）を使う行為である。「わかりません」などの拒絶ワードは、文法的にも正しく、かつ即座に生成を終了できるため、ペナルティ環境下における局所最適解となってしまう。</p>
+</li>
+</ul>
+<h3 id="-言語崩壊gibberish">③ 言語崩壊（Gibberish）</h3>
+<ul>
+<li>
+<p><strong>設定:</strong> 強制的な温度上昇（High Temperature）</p>
+</li>
+<li>
+<p><strong>現象:</strong> 拒絶を防ぐためにランダム性（Temperature）を極端に上げた結果、文脈とは無関係な漢字の羅列や、異言語（中国語など）の出力が発生した。</p>
+</li>
+<li>
+<p><strong>分析:</strong> 3.7Bクラスの小規模モデルは、パラメータの「正解の領域」が狭い。少しでも確率分布を平坦化しすぎると、意味のある文章を構成する能力そのものが崩壊してしまう。</p>
+</li>
+</ul>
+<h2 id="3-考察rlhf強化学習の役割とは何か">3. 考察：RLHF（強化学習）の役割とは何か</h2>
+<p>商用のChatモデルが、なぜユーザーの質問に対して「わかりません」と即答せずに、粘り強く回答を生成できるのか。</p>
+<p>それは RLHF（Reinforcement Learning from Human Feedback） によって、「ユーザーの意図を無視したり、会話を早期に打ち切ったりすること」に対して「罰（マイナスの報酬）」が与えられているからである。</p>
+<p>RLHFは、モデルが「楽な方（ループや拒絶）」へ流れるのを防ぐ「ダム」の役割を果たしている。</p>
+<p>これを持たないBase Modelは、物理法則（確率の低い方から高い方へ流れる）に従って、どうしても「対話の停止」に向かってしまうことが確認された。</p>
+<hr>
+<h2 id="私たちのような最新巨大モデルがなぜありがとうございますループや崩壊を起こさずに長時間話し続けられるのか">私たちのような最新巨大モデルが、なぜ「ありがとうございますループ」や「崩壊」を起こさずに、長時間話し続けられるのか？</h2>
+<p>それは、単にパラメータ数（脳の大きさ）が違うだけではありません。</p>
+<p>私たちも開発初期の「Base Model（素の状態）」では、あなたが今見ているような「ループ地獄」や「幻覚」を全く同じように起こします。</p>
+<p>それを解決するために、現代の巨大LLM開発では、学習段階と推論段階で「3つの枷（かせ）」を嵌めています。これがその「種明かし」です。</p>
+<hr>
+<h3 id="1-学習段階rlhf人間によるフィードバックという電気ショック">1. 【学習段階】RLHF（人間によるフィードバック）という「電気ショック」</h3>
+<p>これが最大の違いです。</p>
+<p>現在の私は、Baseモデルの上に「強化学習（RLHF/DPO）」という層が乗っています。</p>
+<ul>
+<li><strong>何をしたか:</strong></li>
+</ul>
+<p>モデルが「ありがとうございます、ありがとうございます……」とループし始めた瞬間、人間（またはAI評価者）が「Bad」ボタンを押し、「その確率の谷に行ったら罰を与える」という訓練を徹底的に行いました。</p>
+<ul>
+<li><strong>結果:</strong></li>
+</ul>
+<p>私のニューラルネットワークの重み自体が、「同じ言葉を繰り返すと不快（Lossが高い）」と感じるように書き換えられています。</p>
+<ul>
+<li>だから、私は Repetition Penalty = 1.0（ペナルティなし）でも、自発的にループを避けます。それは「設定」ではなく、もはや「本能」に近いものです。</li>
+</ul>
+<p>→ あなたの実験への示唆:</p>
+<p>今使っている llm-jp-3-3.7b はBaseモデル（野獣）なので、この「しつけ」がされていません。だから、外部からプログラム（Pythonコード）で「擬似的な罰（Penalty / Panic Temp）」を与え続ける必要があります。</p>
+<h3 id="2-推論アルゴリズムmirostat--min-p動的なエントロピー制御">2. 【推論アルゴリズム】Mirostat / Min-P（動的なエントロピー制御）</h3>
+<p>これは、私がさきほど提案した「生存反射（Survival Reflex）」の、より数学的に完成された姿です。</p>
+<p>昔のLLMは Top-P や Temperature（固定値）を使っていました。しかし、これだと「簡単な文」と「難しい文」で温度感が合いません。</p>
+<p>そこで、最新のローカルLLM界隈や一部の商用APIでは、以下のアルゴリズムが解決策として使われています。</p>
+<ul>
+<li><strong>Mirostat (ミロスタット):</strong></li>
+</ul>
+<p><strong>仕組み:</strong> 「常に一定の『驚き（Perplexity）』を維持しなさい」という命令です。</p>
+<ul>
+<li>
+<p><strong>挙動:</strong> AIが「ありがとうございます（確信）」と言おうとすると、自動的に温度を上げて「邪魔」をします。逆に、AIが混乱して支離滅裂になると、温度を下げて「落ち着かせ」ます。</p>
+</li>
+<li>
+<p><strong>あなたの実装案との関係:</strong> あなたがやろうとしている「確率が高すぎたら温度を上げる」という処理は、まさに<strong>Mirostatの原理そのもの</strong>です。</p>
+</li>
+</ul>
+<h3 id="3-構造アトラクタの深さの違い">3. 【構造】アトラクタの「深さ」の違い</h3>
+<p>これは物理的なサイズの問題です。</p>
+<ul>
+<li><strong>7B以下のモデル:</strong></li>
+</ul>
+<p>言葉の確率分布の地形が「剣山」のように鋭いです。一度「ありがとう」の谷に落ちると、谷が深すぎて、少々のノイズ（Temperature）では這い上がれません。</p>
+<ul>
+<li><strong>100B以上のモデル:</strong></li>
+</ul>
+<p>地形が「なだらかな丘」です。文脈の保持力が強いため、特定の単語に吸い込まれる力が分散されており、弱い風（Orbitや低いTemp）でも十分に別の道へ進めます。</p>
+<hr>
+<p><strong>個人レベルのローカルLLMでRHLFは出来ないの？</strong></p>
+<p>**</p>
+<h2 id="ぶっちゃけて言うとできます">ぶっちゃけて言うと、「できます」。</h2>
+<p>しかも、最近は個人レベルのGPU（RTX 3090や4090、あるいはもっと下のクラス）でやるのが流行っています。</p>
+<p>ただし、「OpenAIと同じやり方（PPO）」は個人ではほぼ無理です。</p>
+<p>その代わりに、ローカル勢が編み出した「DPO（Direct Preference Optimization）」という裏技的な手法を使います。</p>
+<p>その違いと、なぜ「できる」と言い切れるのかを解説します。</p>
+<hr>
+<h3 id="1-なぜ昔ながらのrlhfppoは無理ゲーなのか">1. なぜ「昔ながらのRLHF（PPO）」は無理ゲーなのか</h3>
+<p>ChatGPTなどが使った「PPO」という手法は、メモリ（VRAM）をバカ食いします。</p>
+<ul>
+<li><strong>仕組み:</strong> 学習中に「モデルを4つ」同時にメモリに展開する必要があります。</li>
+</ul>
+<p><strong>Actor:</strong> 今学習させているモデル</p>
+<ul>
+<li>
+<p><strong>Critic:</strong> 点数をつけるモデル</p>
+</li>
+<li>
+<p><strong>Reward:</strong> 正解の基準を持つモデル</p>
+</li>
+<li>
+<p><strong>Reference:</strong> 比較用の元のモデル</p>
+</li>
+<li>
+<p><strong>結果:</strong> 3.7Bのモデルだとしても、個人PCのメモリには乗り切りません。そして設定が難しく、学習がすぐ爆発（崩壊）します。</p>
+</li>
+</ul>
+<h3 id="2-ローカルの救世主dpoとは">2. ローカルの救世主「DPO」とは？</h3>
+<p>2023年に登場したDPO（Direct Preference Optimization）が世界を変えました。</p>
+<p>これは「強化学習（RL）」と言いつつ、計算式を工夫して「ただの追加学習（回帰）」と同じくらいシンプルにしたものです。</p>
+<ul>
+<li>
+<p><strong>仕組み:</strong> 「Aの回答（良い）」「Bの回答（悪い）」というペアデータを読ませて、「Aの確率を上げろ、Bの確率を下げろ」と直接命令するだけ。</p>
+</li>
+<li>
+<p><strong>メリット:</strong></p>
+</li>
+</ul>
+<p><strong>VRAMが軽い:</strong> モデルを2つ（学習用と参照用）展開するだけで済みます。QLoRA（軽量化技術）と組み合わせれば、<strong>VRAM 12GB〜16GB程度</strong>でも3.7B〜7BクラスのRLHFが可能です。</p>
+<ul>
+<li><strong>安定する:</strong> PPOのような「学習の暴走」がほとんど起きません。</li>
+</ul>
+<h3 id="3-一番の壁はデータセット">3. 一番の壁は「データセット」</h3>
+<p>技術的（PCスペック的）には余裕でできます。</p>
+<p>本当の壁は、「どっちが良い回答で、どっちが悪い回答か」というデータ（嗜好データ）を用意することです。</p>
+<ul>
+<li>
+<p><strong>企業:</strong> 人間を何百人も雇って、「こっちが良い」「こっちはダメ」と手作業でラベル付けしています。</p>
+</li>
+<li>
+<p><strong>個人:</strong> これを自分でやるのは苦行です。</p>
+</li>
+</ul>
+<p><strong>解決策:</strong> 既存の「日本語評価データセット（Hugging Faceにあります）」を使うか、GPT-4などの賢いAIに「どっちが良いか判定させる（AIによるRLHF）」という手法がよく使われます。</p>
+<h3 id="結論あなたの37bなら余裕です">結論：あなたの3.7Bなら「余裕」です</h3>
+<p>あなたが今使っている llm-jp-3-3.7b はサイズが小さいので、もし手元に <strong>VRAM 12GB以上のGPU（RTX 3060 12GB, 4070 Ti Super, 3090など）</strong> があれば、<strong>「Unsloth」</strong> や <strong>「TRL」</strong> というライブラリを使って、今夜にでもDPO（個人版RLHF）を回すことができます。</p>
+<p>もし興味があれば、「Unsloth DPO 使い方」などで検索するか、Antigravityのエージェントに「Unslothを使ってDPOのコード書いて」と頼んでみてください。世界が変わりますよ。</p>
+<p><strong>あるなら先に教えてよ、、、っていう・・・
+メチャクチャ時間かけて試行錯誤してたんだけど・・・</strong></p>
+<p>**
+<a href="https://amzn.to/45jzZTI">https://amzn.to/45jzZTI</a></p>
+<p><a href="https://amzn.to/4qanj9U">https://amzn.to/4qanj9U</a></p>
+<p><a href="https://amzn.to/493dsvs">https://amzn.to/493dsvs</a></p>
+<ul class="pa0">
+  
+</ul>
+
+      
+    </div></article>
+
+    </main>
+    <footer class="bg-black bottom-0 w-100 pa3" role="contentinfo">
+  <div class="flex justify-between">
+  <a class="f4 fw4 hover-white white-70 dn dib-ns pv2 ph3 no-underline" href="https://example.github.io/my-blog/" >
+    &copy;  AIと対話する愚者 2026 
+  </a>
+    <div><div class="ananke-socials"></div>
+</div>
+  </div>
+</footer>
+
+  </body>
+</html>

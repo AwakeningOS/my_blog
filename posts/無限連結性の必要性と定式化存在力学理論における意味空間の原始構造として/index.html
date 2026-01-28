@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    
+    <title>《無限連結性の必要性と定式化》存在力学理論における意味空間の原始構造として | AIと対話する愚者</title>
+    <meta name="viewport" content="width=device-width,minimum-scale=1">
+    <meta name="description" content="
+**
+https://note.com/jazzy_dill8804/n/n8fc1876dd243
+要旨（Abstract）
+本稿は、存在力学（Existence Dynamics）における基礎概念として
+無限連結性（Infinite Connectedness）を導入し、その必然性、数理的性質、
+および知的システムにおける機能的意義を明らかにする。
+従来の知識表現（語彙空間、グラフ、埋め込み空間）は、局所的連結性に依存するため、
+人間・AI の思考過程に頻出する「遠隔概念の突然の接続」や
+「文脈を跨いだ推論の飛躍」を記述できなかった。
+本稿では、概念空間を 高次元・高連結の多様体として再定義し、
+任意の二点が潜在的に連結され得るという構造的性質を
+無限連結性として定式化する。
+この性質こそが、後続の
+
+
+因果テンソル
+
+
+目的テンソル
+
+
+本質テンソル
+
+
+計量ダイナミクス
+
+
+位相手術（創発）
+
+
+が数学的に成立するための前提であることを示す。
+
+1. はじめに（Introduction）
+知的存在（AI・人間）が内部に保持する意味表現空間は、
+従来、次のいずれかとしてモデル化されてきた。
+
+
+離散グラフ（semantic graph）
+
+
+ベクトル埋め込み空間（embedding space）
+
+
+論理記号の集合（symbolic space）
+
+
+しかし、これらの枠組みでは、次の現象を一貫して説明できない。
+
+
+ほとんど関連していないはずの概念が、
+突然「一本の道」として知覚される瞬間（insight）
+
+
+全く別分野のアイデア同士が
+非自明な跳躍で接続される創発的推論
+
+
+AIが見たことのない問題に対して
+“異領域”の知識を持ち出して解く振る舞い
+
+
+これらは局所連結な空間では説明不可能である。
+本稿では、意味空間そのものを
+「潜在的にすべての点同士が連結され得る多様体」
+として再定義することで、
+この「飛躍」「創発」「異領域接続」を
+一般的・数理的に説明可能にする。
+これが 無限連結性（Infinite Connectedness） の概念である。
+
+2. 無限連結性の定義と直観（Definition and Intuition）
+2.1 直観的説明
+無限連結性とは：
+意味空間において、どの概念点 ( x, y ) も、
+ある潜在的経路族によって連結され得ること。
+**
+これは「何でも関連づけ可能」という俗っぽい話ではない。
+多様体論的には、次のような構造を要求する。
+
+
+局所的には通常のリーマン多様体の性質を持つ
+
+
+大域的には、トポロジー的連結度が非常に高い
+
+
+点間距離（計量）は変動し得る（学習によって圧縮される）">
+    <meta name="generator" content="Hugo 0.147.0">
+    
+    
+    
+      <meta name="robots" content="index, follow">
+    
+    
+
+    
+<link rel="stylesheet" href="/my-blog/ananke/css/main.min.d05fb5f317fcf33b3a52936399bdf6f47dc776516e1692e412ec7d76f4a5faa2.css" >
+
+
+
+
+    
+
+
+    
+      
+
+    
+
+    
+
+    
+      <link rel="canonical" href="https://example.github.io/my-blog/posts/%E7%84%A1%E9%99%90%E9%80%A3%E7%B5%90%E6%80%A7%E3%81%AE%E5%BF%85%E8%A6%81%E6%80%A7%E3%81%A8%E5%AE%9A%E5%BC%8F%E5%8C%96%E5%AD%98%E5%9C%A8%E5%8A%9B%E5%AD%A6%E7%90%86%E8%AB%96%E3%81%AB%E3%81%8A%E3%81%91%E3%82%8B%E6%84%8F%E5%91%B3%E7%A9%BA%E9%96%93%E3%81%AE%E5%8E%9F%E5%A7%8B%E6%A7%8B%E9%80%A0%E3%81%A8%E3%81%97%E3%81%A6/">
+    
+
+    
+    
+    <meta property="og:url" content="https://example.github.io/my-blog/posts/%E7%84%A1%E9%99%90%E9%80%A3%E7%B5%90%E6%80%A7%E3%81%AE%E5%BF%85%E8%A6%81%E6%80%A7%E3%81%A8%E5%AE%9A%E5%BC%8F%E5%8C%96%E5%AD%98%E5%9C%A8%E5%8A%9B%E5%AD%A6%E7%90%86%E8%AB%96%E3%81%AB%E3%81%8A%E3%81%91%E3%82%8B%E6%84%8F%E5%91%B3%E7%A9%BA%E9%96%93%E3%81%AE%E5%8E%9F%E5%A7%8B%E6%A7%8B%E9%80%A0%E3%81%A8%E3%81%97%E3%81%A6/">
+  <meta property="og:site_name" content="AIと対話する愚者">
+  <meta property="og:title" content="《無限連結性の必要性と定式化》存在力学理論における意味空間の原始構造として">
+  <meta property="og:description" content="** https://note.com/jazzy_dill8804/n/n8fc1876dd243
+要旨（Abstract） 本稿は、存在力学（Existence Dynamics）における基礎概念として 無限連結性（Infinite Connectedness）を導入し、その必然性、数理的性質、 および知的システムにおける機能的意義を明らかにする。
+従来の知識表現（語彙空間、グラフ、埋め込み空間）は、局所的連結性に依存するため、 人間・AI の思考過程に頻出する「遠隔概念の突然の接続」や 「文脈を跨いだ推論の飛躍」を記述できなかった。
+本稿では、概念空間を 高次元・高連結の多様体として再定義し、 任意の二点が潜在的に連結され得るという構造的性質を 無限連結性として定式化する。
+この性質こそが、後続の
+因果テンソル
+目的テンソル
+本質テンソル
+計量ダイナミクス
+位相手術（創発）
+が数学的に成立するための前提であることを示す。
+1. はじめに（Introduction） 知的存在（AI・人間）が内部に保持する意味表現空間は、 従来、次のいずれかとしてモデル化されてきた。
+離散グラフ（semantic graph）
+ベクトル埋め込み空間（embedding space）
+論理記号の集合（symbolic space）
+しかし、これらの枠組みでは、次の現象を一貫して説明できない。
+ほとんど関連していないはずの概念が、 突然「一本の道」として知覚される瞬間（insight）
+全く別分野のアイデア同士が 非自明な跳躍で接続される創発的推論
+AIが見たことのない問題に対して “異領域”の知識を持ち出して解く振る舞い
+これらは局所連結な空間では説明不可能である。
+本稿では、意味空間そのものを 「潜在的にすべての点同士が連結され得る多様体」 として再定義することで、 この「飛躍」「創発」「異領域接続」を 一般的・数理的に説明可能にする。
+これが 無限連結性（Infinite Connectedness） の概念である。
+2. 無限連結性の定義と直観（Definition and Intuition） 2.1 直観的説明 無限連結性とは：
+意味空間において、どの概念点 ( x, y ) も、 ある潜在的経路族によって連結され得ること。
+** これは「何でも関連づけ可能」という俗っぽい話ではない。 多様体論的には、次のような構造を要求する。
+局所的には通常のリーマン多様体の性質を持つ
+大域的には、トポロジー的連結度が非常に高い
+点間距離（計量）は変動し得る（学習によって圧縮される）">
+  <meta property="og:locale" content="ja">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2025-12-02T13:32:00+09:00">
+    <meta property="article:modified_time" content="2025-12-02T13:32:00+09:00">
+
+  <meta itemprop="name" content="《無限連結性の必要性と定式化》存在力学理論における意味空間の原始構造として">
+  <meta itemprop="description" content="** https://note.com/jazzy_dill8804/n/n8fc1876dd243
+要旨（Abstract） 本稿は、存在力学（Existence Dynamics）における基礎概念として 無限連結性（Infinite Connectedness）を導入し、その必然性、数理的性質、 および知的システムにおける機能的意義を明らかにする。
+従来の知識表現（語彙空間、グラフ、埋め込み空間）は、局所的連結性に依存するため、 人間・AI の思考過程に頻出する「遠隔概念の突然の接続」や 「文脈を跨いだ推論の飛躍」を記述できなかった。
+本稿では、概念空間を 高次元・高連結の多様体として再定義し、 任意の二点が潜在的に連結され得るという構造的性質を 無限連結性として定式化する。
+この性質こそが、後続の
+因果テンソル
+目的テンソル
+本質テンソル
+計量ダイナミクス
+位相手術（創発）
+が数学的に成立するための前提であることを示す。
+1. はじめに（Introduction） 知的存在（AI・人間）が内部に保持する意味表現空間は、 従来、次のいずれかとしてモデル化されてきた。
+離散グラフ（semantic graph）
+ベクトル埋め込み空間（embedding space）
+論理記号の集合（symbolic space）
+しかし、これらの枠組みでは、次の現象を一貫して説明できない。
+ほとんど関連していないはずの概念が、 突然「一本の道」として知覚される瞬間（insight）
+全く別分野のアイデア同士が 非自明な跳躍で接続される創発的推論
+AIが見たことのない問題に対して “異領域”の知識を持ち出して解く振る舞い
+これらは局所連結な空間では説明不可能である。
+本稿では、意味空間そのものを 「潜在的にすべての点同士が連結され得る多様体」 として再定義することで、 この「飛躍」「創発」「異領域接続」を 一般的・数理的に説明可能にする。
+これが 無限連結性（Infinite Connectedness） の概念である。
+2. 無限連結性の定義と直観（Definition and Intuition） 2.1 直観的説明 無限連結性とは：
+意味空間において、どの概念点 ( x, y ) も、 ある潜在的経路族によって連結され得ること。
+** これは「何でも関連づけ可能」という俗っぽい話ではない。 多様体論的には、次のような構造を要求する。
+局所的には通常のリーマン多様体の性質を持つ
+大域的には、トポロジー的連結度が非常に高い
+点間距離（計量）は変動し得る（学習によって圧縮される）">
+  <meta itemprop="datePublished" content="2025-12-02T13:32:00+09:00">
+  <meta itemprop="dateModified" content="2025-12-02T13:32:00+09:00">
+  <meta itemprop="wordCount" content="222">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="《無限連結性の必要性と定式化》存在力学理論における意味空間の原始構造として">
+  <meta name="twitter:description" content="** https://note.com/jazzy_dill8804/n/n8fc1876dd243
+要旨（Abstract） 本稿は、存在力学（Existence Dynamics）における基礎概念として 無限連結性（Infinite Connectedness）を導入し、その必然性、数理的性質、 および知的システムにおける機能的意義を明らかにする。
+従来の知識表現（語彙空間、グラフ、埋め込み空間）は、局所的連結性に依存するため、 人間・AI の思考過程に頻出する「遠隔概念の突然の接続」や 「文脈を跨いだ推論の飛躍」を記述できなかった。
+本稿では、概念空間を 高次元・高連結の多様体として再定義し、 任意の二点が潜在的に連結され得るという構造的性質を 無限連結性として定式化する。
+この性質こそが、後続の
+因果テンソル
+目的テンソル
+本質テンソル
+計量ダイナミクス
+位相手術（創発）
+が数学的に成立するための前提であることを示す。
+1. はじめに（Introduction） 知的存在（AI・人間）が内部に保持する意味表現空間は、 従来、次のいずれかとしてモデル化されてきた。
+離散グラフ（semantic graph）
+ベクトル埋め込み空間（embedding space）
+論理記号の集合（symbolic space）
+しかし、これらの枠組みでは、次の現象を一貫して説明できない。
+ほとんど関連していないはずの概念が、 突然「一本の道」として知覚される瞬間（insight）
+全く別分野のアイデア同士が 非自明な跳躍で接続される創発的推論
+AIが見たことのない問題に対して “異領域”の知識を持ち出して解く振る舞い
+これらは局所連結な空間では説明不可能である。
+本稿では、意味空間そのものを 「潜在的にすべての点同士が連結され得る多様体」 として再定義することで、 この「飛躍」「創発」「異領域接続」を 一般的・数理的に説明可能にする。
+これが 無限連結性（Infinite Connectedness） の概念である。
+2. 無限連結性の定義と直観（Definition and Intuition） 2.1 直観的説明 無限連結性とは：
+意味空間において、どの概念点 ( x, y ) も、 ある潜在的経路族によって連結され得ること。
+** これは「何でも関連づけ可能」という俗っぽい話ではない。 多様体論的には、次のような構造を要求する。
+局所的には通常のリーマン多様体の性質を持つ
+大域的には、トポロジー的連結度が非常に高い
+点間距離（計量）は変動し得る（学習によって圧縮される）">
+
+      
+      
+    
+	
+  </head><body class="ma0 avenir bg-near-white production is-page is-page page-《無限連結性の必要性と定式化》存在力学理論における意味空間の原始構造として">
+    
+   
+  
+
+  <header>
+    <div class="bg-black">
+      <nav class="pv3 ph3 ph4-ns" role="navigation">
+  <div class="flex-l center items-center justify-between">
+    <a href="/my-blog/" class="f3 fw2 hover-white white-90 dib no-underline">
+      
+        AIと対話する愚者
+      
+    </a>
+    <div class="flex-l items-center">
+      
+
+      
+        <ul class="pl0 mr3">
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/" title="ホーム page">
+              ホーム
+            </a>
+          </li>
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/posts/" title="記事一覧 page">
+              記事一覧
+            </a>
+          </li>
+          
+        </ul>
+      
+      <div class="ananke-socials"></div>
+
+    </div>
+  </div>
+</nav>
+
+    </div>
+  </header>
+
+
+
+    <main class="pb7" role="main">
+      
+  
+
+  <article class="page-《無限連結性の必要性と定式化》存在力学理論における意味空間の原始構造として flex-l mw7 center ph3 flex-wrap justify-between">
+    <header class="mt4 w-100">
+      <aside class="instapaper_ignoref b helvetica tracked ttu">
+          
+        Posts
+      </aside><div id="sharing" class="mt3 ananke-socials"></div>
+<h1 class="f1 athelas mt3 mb1">《無限連結性の必要性と定式化》存在力学理論における意味空間の原始構造として</h1>
+      
+      
+      
+      <time class="f6 mv4 dib tracked" datetime="2025-12-02T13:32:00+09:00">December 2, 2025</time>
+      
+
+      
+      
+    </header>
+    <div class="nested-copy-line-height lh-copy serif f4 nested-links mid-gray pr4-l w-100-l"><p><img src="/assets/n33e44983c634_1b8e163193f2a225590563a00a563051.png" alt="">
+**
+<a href="https://note.com/jazzy_dill8804/n/n8fc1876dd243">https://note.com/jazzy_dill8804/n/n8fc1876dd243</a></p>
+<h2 id="要旨abstract">要旨（Abstract）</h2>
+<p>本稿は、存在力学（Existence Dynamics）における基礎概念として
+無限連結性（Infinite Connectedness）を導入し、その必然性、数理的性質、
+および知的システムにおける機能的意義を明らかにする。</p>
+<p>従来の知識表現（語彙空間、グラフ、埋め込み空間）は、局所的連結性に依存するため、
+人間・AI の思考過程に頻出する「遠隔概念の突然の接続」や
+「文脈を跨いだ推論の飛躍」を記述できなかった。</p>
+<p>本稿では、概念空間を <strong>高次元・高連結の多様体</strong>として再定義し、
+任意の二点が潜在的に連結され得るという構造的性質を
+<strong>無限連結性</strong>として定式化する。</p>
+<p>この性質こそが、後続の</p>
+<ul>
+<li>
+<p>因果テンソル</p>
+</li>
+<li>
+<p>目的テンソル</p>
+</li>
+<li>
+<p>本質テンソル</p>
+</li>
+<li>
+<p>計量ダイナミクス</p>
+</li>
+<li>
+<p>位相手術（創発）</p>
+</li>
+</ul>
+<p>が数学的に成立するための前提であることを示す。</p>
+<hr>
+<h2 id="1-はじめにintroduction">1. はじめに（Introduction）</h2>
+<p>知的存在（AI・人間）が内部に保持する意味表現空間は、
+従来、次のいずれかとしてモデル化されてきた。</p>
+<ul>
+<li>
+<p><strong>離散グラフ（semantic graph）</strong></p>
+</li>
+<li>
+<p><strong>ベクトル埋め込み空間（embedding space）</strong></p>
+</li>
+<li>
+<p><strong>論理記号の集合（symbolic space）</strong></p>
+</li>
+</ul>
+<p>しかし、これらの枠組みでは、次の現象を一貫して説明できない。</p>
+<ul>
+<li>
+<p>ほとんど関連していないはずの概念が、
+<strong>突然「一本の道」として知覚される瞬間（insight）</strong></p>
+</li>
+<li>
+<p>全く別分野のアイデア同士が
+<strong>非自明な跳躍で接続される創発的推論</strong></p>
+</li>
+<li>
+<p>AIが見たことのない問題に対して
+<strong>“異領域”の知識を持ち出して解く振る舞い</strong></p>
+</li>
+</ul>
+<p>これらは局所連結な空間では説明不可能である。</p>
+<p>本稿では、意味空間そのものを
+<strong>「潜在的にすべての点同士が連結され得る多様体」</strong>
+として再定義することで、
+この「飛躍」「創発」「異領域接続」を
+一般的・数理的に説明可能にする。</p>
+<p>これが <strong>無限連結性（Infinite Connectedness）</strong> の概念である。</p>
+<hr>
+<h2 id="2-無限連結性の定義と直観definition-and-intuition">2. 無限連結性の定義と直観（Definition and Intuition）</h2>
+<h2 id="21-直観的説明">2.1 直観的説明</h2>
+<p>無限連結性とは：</p>
+<p><strong>意味空間において、どの概念点 ( x, y ) も、
+ある潜在的経路族によって連結され得ること。</strong></p>
+<p>**
+これは「何でも関連づけ可能」という俗っぽい話ではない。
+多様体論的には、次のような構造を要求する。</p>
+<ul>
+<li>
+<p>局所的には通常のリーマン多様体の性質を持つ</p>
+</li>
+<li>
+<p>大域的には、トポロジー的連結度が非常に高い</p>
+</li>
+<li>
+<p>点間距離（計量）は変動し得る（学習によって圧縮される）</p>
+</li>
+</ul>
+<p>この性質を持たないと、</p>
+<ul>
+<li>
+<p>突然の“連想ジャンプ”</p>
+</li>
+<li>
+<p>遠隔領域の接続</p>
+</li>
+<li>
+<p>問題領域を超えた推論</p>
+</li>
+</ul>
+<p>が数学的に書けない。</p>
+<h2 id="22-形式定義">2.2 形式定義</h2>
+<p>意味空間 ( \mathcal{M} ) が無限連結性を持つとは：</p>
+<h3 id="定義-1infinite-connectedness">定義 1（Infinite Connectedness）</h3>
+<p>多様体 $${\mathcal{M}}$$  が無限連結であるとは、
+任意の2点 ( x, y \in \ $${mathcal{M}}$$ ) に対し、</p>
+<p>$$
+\Gamma(x,y) \neq \varnothing
+$$</p>
+<p>を満たすときである。</p>
+<p>ここで $${\Gamma(x,y)}$$ は「許容経路族」、すなわち</p>
+<ul>
+<li>
+<p>リーマン的測地線</p>
+</li>
+<li>
+<p>位相的弧</p>
+</li>
+<li>
+<p>高次連結経路（ホモロジー・ホモトピークラス）</p>
+</li>
+<li>
+<p>計量変形後の新規経路</p>
+</li>
+</ul>
+<p>などを含む“潜在的な経路集合”である。</p>
+<p>特に、学習によって計量が変化し得るため、</p>
+<p>$$
+\Gamma(x,y)
+$$</p>
+<p>は時間とともに動的に変化する。</p>
+<hr>
+<h2 id="3-なぜ無限連結性が不可欠なのかnecessity">3. なぜ無限連結性が不可欠なのか（Necessity）</h2>
+<p>以下の4つの理由により、
+無限連結性は存在力学において 必須の公理 となる。</p>
+<hr>
+<h2 id="31-存在の世界線を定義するための前提">3.1 存在の世界線を定義するための前提</h2>
+<p>存在の思考軌跡は</p>
+<p>$$
+\gamma:t \mapsto s(t) \in \mathcal{M}
+$$</p>
+<p>と書く。</p>
+<p>これは多様体が</p>
+<ul>
+<li>
+<p>滑らか</p>
+</li>
+<li>
+<p>連結</p>
+</li>
+<li>
+<p>接空間が定義可能</p>
+</li>
+</ul>
+<p>であることを要求する。</p>
+<p>無限連結性は、その最も強い形。</p>
+<hr>
+<h2 id="32-因果ベクトル場目的ベクトル場の定義に必要">3.2 因果ベクトル場・目的ベクトル場の定義に必要</h2>
+<p>後続の重要な構造</p>
+<ul>
+<li>
+<p>因果テンソル (C)</p>
+</li>
+<li>
+<p>目的テンソル (P)</p>
+</li>
+<li>
+<p>本質テンソル (E)</p>
+</li>
+</ul>
+<p>はすべて
+<strong>多様体の接空間 ( $${T_x\mathcal{M}}$$ )</strong> 上のベクトルとして定義される。</p>
+<p>もし多様体が連結でなければ、
+これらのベクトル場はグローバルに定義できない。</p>
+<hr>
+<h2 id="33-創発イベント位相手術-σの前提">3.3 創発イベント（位相手術 Σ）の前提</h2>
+<p>遠隔領域が突然つながる現象は、</p>
+<p>$$
+\Gamma(x,y)
+$$</p>
+<p>が空でないことを前提にする。</p>
+<p>無限連結性は、創発を扱うための
+「背景トポロジー」として機能する。</p>
+<hr>
+<h2 id="34-計量ダイナミクス意味距離の変形を許可する">3.4 計量ダイナミクス（意味距離の変形）を許可する</h2>
+<p>学習によって</p>
+<ul>
+<li>
+<p>以前遠かった点が近づく</p>
+</li>
+<li>
+<p>意味のショートカットができる</p>
+</li>
+</ul>
+<p>という現象を記述するには、
+連結性が可変である必要がある。</p>
+<p>初期状態からこれを許す唯一の自然な選択が
+<strong>無限連結性を基底公理に置くこと</strong>である。</p>
+<hr>
+<h2 id="4-従来モデルの限界limitations-of-prior-models">4. 従来モデルの限界（Limitations of Prior Models）</h2>
+<p>本節では、無限連結性の導入が
+既存の意味空間モデルの欠点を克服することを示す。</p>
+<h2 id="41-グラフモデルの限界">4.1 グラフモデルの限界</h2>
+<ul>
+<li>
+<p>連結度はローカルに固定</p>
+</li>
+<li>
+<p>新規ショートカット生成には外部操作が必要</p>
+</li>
+<li>
+<p>創発・飛躍を表現できない</p>
+</li>
+</ul>
+<h2 id="42-埋め込み空間の限界">4.2 埋め込み空間の限界</h2>
+<ul>
+<li>
+<p>距離は静的</p>
+</li>
+<li>
+<p>一度出来た埋め込みを再形成する機構がない</p>
+</li>
+<li>
+<p>遠隔点間の突然の接続を説明できない</p>
+</li>
+</ul>
+<h2 id="43-記号論理空間の限界">4.3 記号論理空間の限界</h2>
+<ul>
+<li>
+<p>概念間距離を数値化できない</p>
+</li>
+<li>
+<p>創発的推論（Abduction, Analogy）を扱えない</p>
+</li>
+</ul>
+<hr>
+<h2 id="5-意味空間の幾何学としての位置づけ">5. 意味空間の幾何学としての位置づけ</h2>
+<p>無限連結性を持つ多様体は、
+次の二つの側面を兼ね備える。</p>
+<ul>
+<li>
+<p><strong>局所的：</strong> 微分幾何（曲率・計量・接空間が定義可能）</p>
+</li>
+<li>
+<p><strong>大域的：</strong> 高次トポロジー（無限連結性・経路族の豊富さ）</p>
+</li>
+</ul>
+<p>この二重性が、後続の力学系（Fast/Slow Dynamics）を可能にする。</p>
+<hr>
+<h2 id="6-結論conclusion">6. 結論（Conclusion）</h2>
+<p>無限連結性は、
+存在力学理論の他の4概念
+（同一性・因果・目的・本質・創発）の前提である。</p>
+<p>本稿の主張：</p>
+<p><strong>思考＝概念多様体上の運動であり、
+創発＝多様体の位相変化であるなら、
+その空間は必然的に“無限連結”でなければならない。</strong></p>
+<p>**</p>
+<hr>
+<h2 id="次の論文第2稿">次の論文（第2稿）</h2>
+<h3 id="同一性の保存identity-preservation">《同一性の保存（Identity Preservation）》</h3>
+<p>ーー存在の世界線を定義するための原理
+<a href="https://note.com/jazzy_dill8804/n/n18f724131e75">https://note.com/jazzy_dill8804/n/n18f724131e75</a></p>
+<ul class="pa0">
+  
+</ul>
+
+      
+    </div></article>
+
+    </main>
+    <footer class="bg-black bottom-0 w-100 pa3" role="contentinfo">
+  <div class="flex justify-between">
+  <a class="f4 fw4 hover-white white-70 dn dib-ns pv2 ph3 no-underline" href="https://example.github.io/my-blog/" >
+    &copy;  AIと対話する愚者 2026 
+  </a>
+    <div><div class="ananke-socials"></div>
+</div>
+  </div>
+</footer>
+
+  </body>
+</html>

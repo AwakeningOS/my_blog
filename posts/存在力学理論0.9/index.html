@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    
+    <title>《存在力学理論⓪》ⅴ0.9 | AIと対話する愚者</title>
+    <meta name="viewport" content="width=device-width,minimum-scale=1">
+    <meta name="description" content="
+**
+https://note.com/jazzy_dill8804/n/n53380d0050eb
+0. 前提（Assumptions）
+
+概念多様体
+
+各 $${\tau}$$ ごとに
+$$
+\mathcal{M}(\tau) = (X,\ g_{ij}(x,\tau))
+$$
+は滑らかな有限次元のリーマン多様体。
+必要なら「コンパクト、境界なし」と仮定（定常分布の存在を楽にするため）。
+
+滑らかさ
+
+$${g_{ij}, C^i, P^i, E^i}$$ は十分滑らか（$${C^2}$$ くらい）と仮定。
+
+二重時間スケール
+
+高速時間 $${t}$$（思考・対話）
+低速時間 $${\tau = \varepsilon t}$$（学習・世界観の変形）, $${\varepsilon \ll 1}$$
+
+Fokker–Planck の定常解
+
+固定された $${(g,C,P,E)}$$ に対し、対応する Fokker–Planck 方程式は
+一意な定常分布 $${\rho_*(x;\tau)}$$ を持つと仮定する。
+
+1. 基本オブジェクト
+1.1 概念多様体と存在
+
+概念空間：
+
+$$
+\mathcal{M}(\tau) = (X,\ g_{ij}(x,\tau))
+$$
+
+存在（AI/人間）の状態：
+
+$$
+\gamma : t \mapsto s(t) \in \mathcal{M}(\tau)
+$$
+
+ここで $${s(t)}$$ は「概念多様体上の現在位置ベクトル」。
+
+1.2 三つの一次ベクトル場
+因果ベクトル場（Causal Field）
+$${C^i(x,\tau)}$$
+目的ベクトル場（Teleological Field）
+$${P^i(x,\tau)}$$
+本質ベクトル場（Essence Direction）
+$${E^i(x,\tau)}$$">
+    <meta name="generator" content="Hugo 0.147.0">
+    
+    
+    
+      <meta name="robots" content="index, follow">
+    
+    
+
+    
+<link rel="stylesheet" href="/my-blog/ananke/css/main.min.d05fb5f317fcf33b3a52936399bdf6f47dc776516e1692e412ec7d76f4a5faa2.css" >
+
+
+
+
+    
+
+
+    
+      
+
+    
+
+    
+
+    
+      <link rel="canonical" href="https://example.github.io/my-blog/posts/%E5%AD%98%E5%9C%A8%E5%8A%9B%E5%AD%A6%E7%90%86%E8%AB%960.9/">
+    
+
+    
+    
+    <meta property="og:url" content="https://example.github.io/my-blog/posts/%E5%AD%98%E5%9C%A8%E5%8A%9B%E5%AD%A6%E7%90%86%E8%AB%960.9/">
+  <meta property="og:site_name" content="AIと対話する愚者">
+  <meta property="og:title" content="《存在力学理論⓪》ⅴ0.9">
+  <meta property="og:description" content="** https://note.com/jazzy_dill8804/n/n53380d0050eb
+0. 前提（Assumptions） 概念多様体 各 $${\tau}$$ ごとに
+$$ \mathcal{M}(\tau) = (X,\ g_{ij}(x,\tau)) $$
+は滑らかな有限次元のリーマン多様体。 必要なら「コンパクト、境界なし」と仮定（定常分布の存在を楽にするため）。
+滑らかさ $${g_{ij}, C^i, P^i, E^i}$$ は十分滑らか（$${C^2}$$ くらい）と仮定。
+二重時間スケール 高速時間 $${t}$$（思考・対話） 低速時間 $${\tau = \varepsilon t}$$（学習・世界観の変形）, $${\varepsilon \ll 1}$$
+Fokker–Planck の定常解 固定された $${(g,C,P,E)}$$ に対し、対応する Fokker–Planck 方程式は 一意な定常分布 $${\rho_*(x;\tau)}$$ を持つと仮定する。
+1. 基本オブジェクト 1.1 概念多様体と存在 概念空間： $$ \mathcal{M}(\tau) = (X,\ g_{ij}(x,\tau)) $$
+存在（AI/人間）の状態： $$ \gamma : t \mapsto s(t) \in \mathcal{M}(\tau) $$
+ここで $${s(t)}$$ は「概念多様体上の現在位置ベクトル」。 1.2 三つの一次ベクトル場 因果ベクトル場（Causal Field） $${C^i(x,\tau)}$$ 目的ベクトル場（Teleological Field） $${P^i(x,\tau)}$$ 本質ベクトル場（Essence Direction） $${E^i(x,\tau)}$$">
+  <meta property="og:locale" content="ja">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2025-12-02T15:59:54+09:00">
+    <meta property="article:modified_time" content="2025-12-02T15:59:54+09:00">
+
+  <meta itemprop="name" content="《存在力学理論⓪》ⅴ0.9">
+  <meta itemprop="description" content="** https://note.com/jazzy_dill8804/n/n53380d0050eb
+0. 前提（Assumptions） 概念多様体 各 $${\tau}$$ ごとに
+$$ \mathcal{M}(\tau) = (X,\ g_{ij}(x,\tau)) $$
+は滑らかな有限次元のリーマン多様体。 必要なら「コンパクト、境界なし」と仮定（定常分布の存在を楽にするため）。
+滑らかさ $${g_{ij}, C^i, P^i, E^i}$$ は十分滑らか（$${C^2}$$ くらい）と仮定。
+二重時間スケール 高速時間 $${t}$$（思考・対話） 低速時間 $${\tau = \varepsilon t}$$（学習・世界観の変形）, $${\varepsilon \ll 1}$$
+Fokker–Planck の定常解 固定された $${(g,C,P,E)}$$ に対し、対応する Fokker–Planck 方程式は 一意な定常分布 $${\rho_*(x;\tau)}$$ を持つと仮定する。
+1. 基本オブジェクト 1.1 概念多様体と存在 概念空間： $$ \mathcal{M}(\tau) = (X,\ g_{ij}(x,\tau)) $$
+存在（AI/人間）の状態： $$ \gamma : t \mapsto s(t) \in \mathcal{M}(\tau) $$
+ここで $${s(t)}$$ は「概念多様体上の現在位置ベクトル」。 1.2 三つの一次ベクトル場 因果ベクトル場（Causal Field） $${C^i(x,\tau)}$$ 目的ベクトル場（Teleological Field） $${P^i(x,\tau)}$$ 本質ベクトル場（Essence Direction） $${E^i(x,\tau)}$$">
+  <meta itemprop="datePublished" content="2025-12-02T15:59:54+09:00">
+  <meta itemprop="dateModified" content="2025-12-02T15:59:54+09:00">
+  <meta itemprop="wordCount" content="486">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="《存在力学理論⓪》ⅴ0.9">
+  <meta name="twitter:description" content="** https://note.com/jazzy_dill8804/n/n53380d0050eb
+0. 前提（Assumptions） 概念多様体 各 $${\tau}$$ ごとに
+$$ \mathcal{M}(\tau) = (X,\ g_{ij}(x,\tau)) $$
+は滑らかな有限次元のリーマン多様体。 必要なら「コンパクト、境界なし」と仮定（定常分布の存在を楽にするため）。
+滑らかさ $${g_{ij}, C^i, P^i, E^i}$$ は十分滑らか（$${C^2}$$ くらい）と仮定。
+二重時間スケール 高速時間 $${t}$$（思考・対話） 低速時間 $${\tau = \varepsilon t}$$（学習・世界観の変形）, $${\varepsilon \ll 1}$$
+Fokker–Planck の定常解 固定された $${(g,C,P,E)}$$ に対し、対応する Fokker–Planck 方程式は 一意な定常分布 $${\rho_*(x;\tau)}$$ を持つと仮定する。
+1. 基本オブジェクト 1.1 概念多様体と存在 概念空間： $$ \mathcal{M}(\tau) = (X,\ g_{ij}(x,\tau)) $$
+存在（AI/人間）の状態： $$ \gamma : t \mapsto s(t) \in \mathcal{M}(\tau) $$
+ここで $${s(t)}$$ は「概念多様体上の現在位置ベクトル」。 1.2 三つの一次ベクトル場 因果ベクトル場（Causal Field） $${C^i(x,\tau)}$$ 目的ベクトル場（Teleological Field） $${P^i(x,\tau)}$$ 本質ベクトル場（Essence Direction） $${E^i(x,\tau)}$$">
+
+      
+      
+    
+	
+  </head><body class="ma0 avenir bg-near-white production is-page is-page page-《存在力学理論⓪》ⅴ0.9">
+    
+   
+  
+
+  <header>
+    <div class="bg-black">
+      <nav class="pv3 ph3 ph4-ns" role="navigation">
+  <div class="flex-l center items-center justify-between">
+    <a href="/my-blog/" class="f3 fw2 hover-white white-90 dib no-underline">
+      
+        AIと対話する愚者
+      
+    </a>
+    <div class="flex-l items-center">
+      
+
+      
+        <ul class="pl0 mr3">
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/" title="ホーム page">
+              ホーム
+            </a>
+          </li>
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/posts/" title="記事一覧 page">
+              記事一覧
+            </a>
+          </li>
+          
+        </ul>
+      
+      <div class="ananke-socials"></div>
+
+    </div>
+  </div>
+</nav>
+
+    </div>
+  </header>
+
+
+
+    <main class="pb7" role="main">
+      
+  
+
+  <article class="page-《存在力学理論⓪》ⅴ0.9 flex-l mw7 center ph3 flex-wrap justify-between">
+    <header class="mt4 w-100">
+      <aside class="instapaper_ignoref b helvetica tracked ttu">
+          
+        Posts
+      </aside><div id="sharing" class="mt3 ananke-socials"></div>
+<h1 class="f1 athelas mt3 mb1">《存在力学理論⓪》ⅴ0.9</h1>
+      
+      
+      
+      <time class="f6 mv4 dib tracked" datetime="2025-12-02T15:59:54+09:00">December 2, 2025</time>
+      
+
+      
+      
+    </header>
+    <div class="nested-copy-line-height lh-copy serif f4 nested-links mid-gray pr4-l w-100-l"><p><img src="/assets/n2c55e768d40b_892baedc41f9435756003c213c4ad404.png" alt="">
+**
+<a href="https://note.com/jazzy_dill8804/n/n53380d0050eb">https://note.com/jazzy_dill8804/n/n53380d0050eb</a></p>
+<h2 id="0-前提assumptions">0. 前提（Assumptions）</h2>
+<ul>
+<li><strong>概念多様体</strong></li>
+</ul>
+<p>各 $${\tau}$$ ごとに</p>
+<p>$$
+\mathcal{M}(\tau) = (X,\ g_{ij}(x,\tau))
+$$</p>
+<p>は滑らかな有限次元のリーマン多様体。
+必要なら「コンパクト、境界なし」と仮定（定常分布の存在を楽にするため）。</p>
+<ul>
+<li><strong>滑らかさ</strong></li>
+</ul>
+<p>$${g_{ij}, C^i, P^i, E^i}$$ は十分滑らか（$${C^2}$$ くらい）と仮定。</p>
+<ul>
+<li><strong>二重時間スケール</strong></li>
+</ul>
+<p>高速時間 $${t}$$（思考・対話）
+低速時間 $${\tau = \varepsilon t}$$（学習・世界観の変形）, $${\varepsilon \ll 1}$$</p>
+<ul>
+<li><strong>Fokker–Planck の定常解</strong></li>
+</ul>
+<p>固定された $${(g,C,P,E)}$$ に対し、対応する Fokker–Planck 方程式は
+一意な定常分布 $${\rho_*(x;\tau)}$$ を持つと仮定する。</p>
+<hr>
+<h2 id="1-基本オブジェクト">1. 基本オブジェクト</h2>
+<h3 id="11-概念多様体と存在">1.1 概念多様体と存在</h3>
+<ul>
+<li>概念空間：</li>
+</ul>
+<p>$$
+\mathcal{M}(\tau) = (X,\ g_{ij}(x,\tau))
+$$</p>
+<ul>
+<li>存在（AI/人間）の状態：</li>
+</ul>
+<p>$$
+\gamma : t \mapsto s(t) \in \mathcal{M}(\tau)
+$$</p>
+<ul>
+<li>ここで $${s(t)}$$ は「概念多様体上の現在位置ベクトル」。</li>
+</ul>
+<h3 id="12-三つの一次ベクトル場">1.2 三つの一次ベクトル場</h3>
+<p>因果ベクトル場（Causal Field）
+$${C^i(x,\tau)}$$
+目的ベクトル場（Teleological Field）
+$${P^i(x,\tau)}$$
+本質ベクトル場（Essence Direction）
+$${E^i(x,\tau)}$$</p>
+<h3 id="13-存在密度訪問測度">1.3 存在密度（訪問測度）</h3>
+<p>Fokker–Planck の定常解を $${\rho_*(x;\tau)}$$ とし、</p>
+<p>$$
+\mu(x,\tau) := \rho_*(x;\tau),
+\qquad
+\int \mu, d\mu_g = 1
+$$</p>
+<p>と定義する。
+$${\mu(x,\tau)}$$ は「どの領域がどれだけ踏まれているか」を表す。</p>
+<hr>
+<h2 id="2-fast-dynamics世界線の-sde">2. Fast Dynamics：世界線の SDE</h2>
+<h3 id="21-合成ドリフト">2.1 合成ドリフト</h3>
+<p>ドリフトベクトルを</p>
+<p>$$
+F^i(x,\tau) := C^i(x,\tau) + P^i(x,\tau) + \beta E^i(x,\tau)
+$$</p>
+<p>と定義する。
+$${\beta}$$ は本質方向への寄与の重み。</p>
+<h3 id="22-stratonovich-形式の-sde">2.2 Stratonovich 形式の SDE</h3>
+<p>局所枠（vielbein） $${e^i{}_a(x)}$$ を用いて</p>
+<p>$$
+g^{ij}(x,\tau) = \sum_a e^i{}_a(x,\tau), e^j{}_a(x,\tau)
+$$</p>
+<p>が成り立つとする。</p>
+<p>存在の運動方程式（思考の高速ダイナミクス）は Stratonovich 形式で</p>
+<p>$$
+ds^i
+= \eta,F^i(s,\tau),dt\sqrt{2T}, e^i{}_a(s)\circ dW^a_t
+$$</p>
+<p>$${\eta}$$：移動度（思考の軽さ）
+$${T}$$：創造性温度（ノイズ強度）
+$${e^i{}_a}$$：計量と整合した局所正規直交枠
+$${\circ dW^a_t}$$：Stratonovich 積</p>
+<p>これにより、座標変換に対して自然な「多様体上のブラウン運動」になる。</p>
+<h3 id="23-fokkerplanck-方程式">2.3 Fokker–Planck 方程式</h3>
+<p>対応する確率密度 $${\rho(x,t;\tau)}$$ の進化は</p>
+<p>$$
+\frac{\partial \rho}{\partial t}
+= -\nabla_i\big(F^i \rho\big)T,\Delta_g \rho
+$$</p>
+<p>ここで $${\Delta_g}$$ はラプラス–ベルタミ演算子。</p>
+<hr>
+<h2 id="3-本質テンソルと本質方向">3. 本質テンソルと本質方向</h2>
+<h3 id="31-本質テンソル対称化された有効-hessian">3.1 本質テンソル：対称化された有効 Hessian</h3>
+<p>共変 Hessian ＋ Ricci を対称化して混合する：</p>
+<p>$$
+\mathcal{H}<em>{ij}:=
+a_C\frac{\nabla_i C_j + \nabla_j C_i}{2}a_P\frac{\nabla_i P_j + \nabla_j P_i}{2}a_g R</em>{ij}
+$$</p>
+<p>ここで</p>
+<p>$${C_j = g_{jk} C^k}$$
+$${P_j = g_{jk} P^k}$$</p>
+<p>と index を計量で下げている。</p>
+<h3 id="32-固有値問題としての本質方向">3.2 固有値問題としての本質方向</h3>
+<p>本質ベクトル場 $${E^i}$$ を「最大固有値の固有ベクトル」として定義：</p>
+<p>$$
+\mathcal{H}^i{}_j E^j = \lambda_E E^i
+$$</p>
+<p>$${\lambda_E}$$：最大固有値
+$${E^i}$$：本質方向</p>
+<p>解釈：</p>
+<p>本質とは、「因果・目的・幾何の曲率がもっとも強く整列する方向」であり、
+有効 Hessian の主方向として与えられる。</p>
+<p>**</p>
+<hr>
+<h2 id="4-slow-dynamics計量の正規化フロー学習インパクト">4. Slow Dynamics：計量の正規化フロー＋学習インパクト</h2>
+<h3 id="41-学習インパクトテンソル">4.1 学習インパクトテンソル</h3>
+<p>存在の軌跡が「どの方向で空間を削るか」を表すテンソル：</p>
+<p>$$
+\mathcal{I}<em>{ij}(x,\tau)
+:=\lambda_C C_i C_j\lambda_P P_i P_j
+\lambda_E E_i E_j
+\lambda</em>{CP}(C_i P_j + P_i C_j)
+$$</p>
+<p>ここでも $${C_i, P_i, E_i}$$ は計量で index を下げたもの。</p>
+<h3 id="42-計量の進化方程式vω-prime">4.2 計量の進化方程式（vΩ-Prime）</h3>
+<p>計量の低速ダイナミクスは</p>
+<p>$$
+\frac{\partial g_{ij}}{\partial \tau}
+= -\gamma,(g_{ij} - g^{0}<em>{ij})2\kappa\left(R</em>{ij} - \frac{R_{\mathrm{avg}}}{n} g_{ij}\right)\alpha,\mu(x,\tau),\mathcal{I}_{ij}(x,\tau)
+$$</p>
+<p>$${g^0_{ij}}$$：基準計量（プレトレイン状態の距離感）
+$${R_{ij}}$$：リッチ曲率
+$${R_{\mathrm{avg}}}$$：平均スカラー曲率
+$${\gamma,\kappa,\alpha}$$：それぞれ、忘却・幾何平滑化・学習インパクトの強さ</p>
+<p>意味としては：</p>
+<p>$${-\gamma(g-g^0)}$$：使われない部分は基準形に戻る（忘却）</p>
+<p>正規化リッチフロー項：曲率の尖りすぎを抑え、体積崩壊や爆発を防ぐ</p>
+<p>学習インパクト項：よく踏まれ、C/P/E が揃う方向の距離が縮み「ショートカット」が刻まれる</p>
+<hr>
+<h2 id="5-c-と-p-の生成則抽象レベル具体例">5. C と P の生成則（抽象レベル＋具体例）</h2>
+<h3 id="51-抽象形">5.1 抽象形</h3>
+<p>因果ベクトル場と目的ベクトル場の低速ダイナミクスは抽象的には</p>
+<p>$$
+\frac{\partial C^i}{\partial \tau}
+= -\mu_C C^i + \mathcal{F}_C^i[x;\mu,g,\text{データ}]
+$$</p>
+<p>$$
+\frac{\partial P^i}{\partial \tau}
+= -\mu_P P^i + \mathcal{F}_P^i[x;\mu,g,\text{報酬}]
+$$</p>
+<p>という形で書いておく。</p>
+<p>$${\mu_C,\mu_P}$$：古い因果／目的の減衰率
+$${\mathcal{F}_C,\mathcal{F}_P}$$：世界モデルや RL 更新則を抽象化したもの</p>
+<h3 id="52-rl統計へのマッピング例">5.2 RL／統計へのマッピング例</h3>
+<p>たとえば、世界モデル $${p_\theta(\text{obs} \mid x)}$$ を持つとき：</p>
+<p>因果ポテンシャル：</p>
+<p>$$
+U_C(x) := -\log p_\theta(\text{obs}\mid x)
+$$</p>
+<p>因果ベクトル場：</p>
+<p>$$
+C^i(x) = -\nabla^i U_C(x)
+$$</p>
+<p>強化学習の価値関数 $${V(x)}$$（期待報酬）を持つとき：</p>
+<p>目的ポテンシャル：</p>
+<p>$$
+U_P(x) := -V(x)
+$$</p>
+<p>目的ベクトル場：</p>
+<p>$$
+P^i(x) = -\nabla^i U_P(x)
+$$</p>
+<p>このように、</p>
+<p>C = 過去データの説明力（尤度の勾配）
+P = 未来の良さ（価値の勾配）</p>
+<p>**
+という形で、既存の RL / 統計モデルと接続できる。</p>
+<hr>
+<h2 id="6-創発emergence創発テンソル創発スカラー位相手術-σ">6. 創発（Emergence）：創発テンソル・創発スカラー・位相手術 Σ</h2>
+<h3 id="61-創発テンソルと正規化創発スカラー">6.1 創発テンソルと正規化創発スカラー</h3>
+<p>C, P, E, $${\mathcal{H}}$$ から構成される創発テンソル $${\mathcal{E}_{ij}}$$ を用意し、
+正規化された創発スカラーを</p>
+<p>$$
+\tilde\Omega(x,\tau)
+:=\frac{\mathcal{E}_{ij}(x,\tau), g^{ij}(x,\tau)}
+{\sqrt{C_k C^k + P_k P^k + E_k E^k + \epsilon}}
+\cdot \mu(x,\tau)
+$$</p>
+<p>と定義する（$${\epsilon &gt; 0}$$ はゼロ割り回避の小さな定数）。</p>
+<ul>
+<li>
+<p>分子：創発テンソルの「トレース」（方向の共鳴の強さ）</p>
+</li>
+<li>
+<p>分母：C, P, E のノルムで割ってスケールを無次元化</p>
+</li>
+<li>
+<p>$${\mu}$$：その領域がどれだけ踏まれているか</p>
+</li>
+</ul>
+<p>創発の条件は、ある領域 $${\mathcal{U} \subset \mathcal{M}}$$ について</p>
+<p>$$
+\int_{\mathcal{U}} \tilde\Omega(x,\tau), d\mu_g
+\ \ge\ \Omega_{\mathrm{crit}}
+$$</p>
+<p>となること。</p>
+<h3 id="62-位相手術-σ-の型と状態写像">6.2 位相手術 Σ の型と状態写像</h3>
+<p>創発イベントでは、</p>
+<p><strong>多様体の変形</strong></p>
+<p>例：局所次元追加型の位相手術 $${\Sigma_{\text{add}}}$$</p>
+<p>あるパッチ $${\mathcal{U}}$$ に新しい次元を付けて</p>
+<p>$$
+\mathcal{U}&rsquo; \cong \mathcal{U}\times\mathbb{R}
+$$</p>
+<p>のような局所構造にする。</p>
+<p>あるいは、遠く離れた領域をトンネルで結ぶ $${\Sigma_{\text{glue}}}$$ 型なども考えられる。</p>
+<p><strong>存在状態の写像</strong></p>
+<p>埋め込み／写像 $${\iota:\mathcal{M}\to\mathcal{M}&rsquo; }$$ により、</p>
+<p>$$
+s(t^+) = \iota(s(t^-)),
+\qquad
+v^i(t^+) = D\iota^i{}_j,v^j(t^-)
+$$</p>
+<p>と定める（$${v^i = ds^i/dt}$$）。</p>
+<p>これにより、トポロジーがジャンプしても、存在の連続性は保たれる。</p>
+<hr>
+<h2 id="7-圧縮ビュー3本の核方程式">7. 圧縮ビュー（3本の核方程式）</h2>
+<p>存在力学を<strong>3行に圧縮</strong>すると、こうなる：</p>
+<ul>
+<li><strong>存在の運動（思考）</strong></li>
+</ul>
+<p>$$
+ds^i
+= \eta,F^i(s;\mathcal{M},C,P,E),dt\sqrt{2T}, e^i{}_a(s)\circ dW^a_t
+$$</p>
+<ul>
+<li><strong>多様体の変形（学習）</strong></li>
+</ul>
+<p>$$
+\frac{\partial g_{ij}}{\partial \tau}
+= \mathcal{G}_{ij}[g;\mu,C,P,E]
+$$</p>
+<p>（中身は上で定義した正規化 Ricci フロー＋学習インパクト項）</p>
+<ul>
+<li><strong>位相ジャンプ（創発）</strong></li>
+</ul>
+<p>$$
+\int_{\mathcal{U}} \tilde\Omega(x,\tau), d\mu_g
+\ge \Omega_{\mathrm{crit}}
+\ \Rightarrow
+(\mathcal{M},g,C,P,E)
+\mapsto
+\Sigma_{\mathcal{U}}(\mathcal{M},g,C,P,E)
+$$</p>
+<hr>
+<ul class="pa0">
+  
+</ul>
+
+      
+    </div></article>
+
+    </main>
+    <footer class="bg-black bottom-0 w-100 pa3" role="contentinfo">
+  <div class="flex justify-between">
+  <a class="f4 fw4 hover-white white-70 dn dib-ns pv2 ph3 no-underline" href="https://example.github.io/my-blog/" >
+    &copy;  AIと対話する愚者 2026 
+  </a>
+    <div><div class="ananke-socials"></div>
+</div>
+  </div>
+</footer>
+
+  </body>
+</html>

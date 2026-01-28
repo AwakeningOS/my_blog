@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    
+    <title>【連載①】LM Studio APIで作る！完全無料ローカルLLMエージェント開発 | AIと対話する愚者</title>
+    <meta name="viewport" content="width=device-width,minimum-scale=1">
+    <meta name="description" content="
+**
+https://note.com/jazzy_dill8804/n/n99c7ed82587c
+第1回：なぜ今、ローカルLLMエージェントなのか
+
+はじめに
+「AIアシスタントに、自分のPCを操作させたい」
+Spotifyで音楽を再生させたり、ブラウザでYouTubeを開かせたり、ファイルを整理させたり。そんな夢のような環境を、完全無料で構築できる時代が来ています。
+この連載では、LM StudioとローカルLLMを使って、自分だけのAIエージェントを一から作っていきます。
+
+クラウドAPIの課題
+ChatGPTやClaudeは素晴らしいAIです。でも、エージェントとして使おうとすると、いくつかの壁にぶつかります。
+💸 月額料金がかかる
+
+**
+エージェントは頻繁にAPIを呼び出します。ツールを使うたびに、記憶を検索するたびに、トークンが消費されていく。気づいたら請求額が膨れ上がっている&hellip;そんな経験をした人も多いのではないでしょうか。
+🔒 プライバシーの懸念
+エージェントには、PCの中身を見せることになります。ファイル一覧、ブラウザ履歴、個人的なメモ&hellip;これらがすべてクラウドに送信されることに、抵抗を感じる人もいるでしょう。
+⏱️ レート制限
+APIには利用制限があります。1分間に何回、1日に何回、という制限に引っかかると、エージェントが途中で止まってしまいます。
+
+話題のClawdbotを試してみた
+最近、Twitter(X)で話題になっているClawdbotを知っていますか？
+オープンソースの自律型AIエージェントで、WhatsApp、Telegram、Discordなど様々なチャネルと連携できる、非常に高機能なプロジェクトです。
+「これは面白そうだ」と思い、実際にセットアップしてみました。
+セットアップの道のり
+WSL2インストール → Node.js 22 → Clawdbot → オンボーディング&hellip;
+正直、セットアップは大変でした。Twitterでも「難しい」という声が多かったのも納得です。でも、なんとか動かすことができました。
+動いた！でも&hellip;
+Clawdbotは確かにすごかった。
+
+
+✅ 天気を調べてくれる
+
+
+✅ YouTubeで検索してくれる
+
+
+✅ Spotifyアプリを起動してくれる
+
+
+✅ PowerShellコマンドを実行してくれる
+
+
+でも、一つ大きな問題がありました。
+ローカルLLMが動かない
+ClawdbotはLM StudioやOllamaといったローカルLLMにも対応している&hellip;はずでした。
+しかし、実際に試してみると：
+Error: Unhandled API in mapOptionsForApi: undefined
+このエラーが出て、動きません。GitHubのIssueを見ると、同じ問題が報告されていました（Issue #1695）。
+結局、Gemini 3 Flash（Google AI Studio）の無料枠を使って動かすことはできましたが、すぐに1日の利用制限に達してしまいました。
+学んだこと
+Clawdbotを触って、多くのことを学びました：
+
+
+サンドボックス設計の重要性
+
+
+ツール定義のパターン
+
+
+記憶システム（MEMORY.md）の実装
+
+
+WSL2からWindowsを操作する方法
+
+
+これらの知見は、自作エージェントに活かせます。">
+    <meta name="generator" content="Hugo 0.147.0">
+    
+    
+    
+      <meta name="robots" content="index, follow">
+    
+    
+
+    
+<link rel="stylesheet" href="/my-blog/ananke/css/main.min.d05fb5f317fcf33b3a52936399bdf6f47dc776516e1692e412ec7d76f4a5faa2.css" >
+
+
+
+
+    
+
+
+    
+      
+
+    
+
+    
+
+    
+      <link rel="canonical" href="https://example.github.io/my-blog/posts/%E9%80%A3%E8%BC%89lm-studio-api%E3%81%A7%E4%BD%9C%E3%82%8B%E5%AE%8C%E5%85%A8%E7%84%A1%E6%96%99%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABllm%E3%82%A8%E3%83%BC%E3%82%B8%E3%82%A7%E3%83%B3%E3%83%88%E9%96%8B%E7%99%BA/">
+    
+
+    
+    
+    <meta property="og:url" content="https://example.github.io/my-blog/posts/%E9%80%A3%E8%BC%89lm-studio-api%E3%81%A7%E4%BD%9C%E3%82%8B%E5%AE%8C%E5%85%A8%E7%84%A1%E6%96%99%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABllm%E3%82%A8%E3%83%BC%E3%82%B8%E3%82%A7%E3%83%B3%E3%83%88%E9%96%8B%E7%99%BA/">
+  <meta property="og:site_name" content="AIと対話する愚者">
+  <meta property="og:title" content="【連載①】LM Studio APIで作る！完全無料ローカルLLMエージェント開発">
+  <meta property="og:description" content="** https://note.com/jazzy_dill8804/n/n99c7ed82587c
+第1回：なぜ今、ローカルLLMエージェントなのか はじめに 「AIアシスタントに、自分のPCを操作させたい」
+Spotifyで音楽を再生させたり、ブラウザでYouTubeを開かせたり、ファイルを整理させたり。そんな夢のような環境を、完全無料で構築できる時代が来ています。
+この連載では、LM StudioとローカルLLMを使って、自分だけのAIエージェントを一から作っていきます。
+クラウドAPIの課題 ChatGPTやClaudeは素晴らしいAIです。でも、エージェントとして使おうとすると、いくつかの壁にぶつかります。
+💸 月額料金がかかる
+** エージェントは頻繁にAPIを呼び出します。ツールを使うたびに、記憶を検索するたびに、トークンが消費されていく。気づいたら請求額が膨れ上がっている…そんな経験をした人も多いのではないでしょうか。
+🔒 プライバシーの懸念
+エージェントには、PCの中身を見せることになります。ファイル一覧、ブラウザ履歴、個人的なメモ…これらがすべてクラウドに送信されることに、抵抗を感じる人もいるでしょう。
+⏱️ レート制限
+APIには利用制限があります。1分間に何回、1日に何回、という制限に引っかかると、エージェントが途中で止まってしまいます。
+話題のClawdbotを試してみた 最近、Twitter(X)で話題になっているClawdbotを知っていますか？
+オープンソースの自律型AIエージェントで、WhatsApp、Telegram、Discordなど様々なチャネルと連携できる、非常に高機能なプロジェクトです。
+「これは面白そうだ」と思い、実際にセットアップしてみました。
+セットアップの道のり
+WSL2インストール → Node.js 22 → Clawdbot → オンボーディング… 正直、セットアップは大変でした。Twitterでも「難しい」という声が多かったのも納得です。でも、なんとか動かすことができました。
+動いた！でも…
+Clawdbotは確かにすごかった。
+✅ 天気を調べてくれる
+✅ YouTubeで検索してくれる
+✅ Spotifyアプリを起動してくれる
+✅ PowerShellコマンドを実行してくれる
+でも、一つ大きな問題がありました。
+ローカルLLMが動かない
+ClawdbotはLM StudioやOllamaといったローカルLLMにも対応している…はずでした。
+しかし、実際に試してみると：
+Error: Unhandled API in mapOptionsForApi: undefined このエラーが出て、動きません。GitHubのIssueを見ると、同じ問題が報告されていました（Issue #1695）。
+結局、Gemini 3 Flash（Google AI Studio）の無料枠を使って動かすことはできましたが、すぐに1日の利用制限に達してしまいました。
+学んだこと
+Clawdbotを触って、多くのことを学びました：
+サンドボックス設計の重要性
+ツール定義のパターン
+記憶システム（MEMORY.md）の実装
+WSL2からWindowsを操作する方法
+これらの知見は、自作エージェントに活かせます。">
+  <meta property="og:locale" content="ja">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2026-01-27T11:46:13+09:00">
+    <meta property="article:modified_time" content="2026-01-27T11:46:13+09:00">
+
+  <meta itemprop="name" content="【連載①】LM Studio APIで作る！完全無料ローカルLLMエージェント開発">
+  <meta itemprop="description" content="** https://note.com/jazzy_dill8804/n/n99c7ed82587c
+第1回：なぜ今、ローカルLLMエージェントなのか はじめに 「AIアシスタントに、自分のPCを操作させたい」
+Spotifyで音楽を再生させたり、ブラウザでYouTubeを開かせたり、ファイルを整理させたり。そんな夢のような環境を、完全無料で構築できる時代が来ています。
+この連載では、LM StudioとローカルLLMを使って、自分だけのAIエージェントを一から作っていきます。
+クラウドAPIの課題 ChatGPTやClaudeは素晴らしいAIです。でも、エージェントとして使おうとすると、いくつかの壁にぶつかります。
+💸 月額料金がかかる
+** エージェントは頻繁にAPIを呼び出します。ツールを使うたびに、記憶を検索するたびに、トークンが消費されていく。気づいたら請求額が膨れ上がっている…そんな経験をした人も多いのではないでしょうか。
+🔒 プライバシーの懸念
+エージェントには、PCの中身を見せることになります。ファイル一覧、ブラウザ履歴、個人的なメモ…これらがすべてクラウドに送信されることに、抵抗を感じる人もいるでしょう。
+⏱️ レート制限
+APIには利用制限があります。1分間に何回、1日に何回、という制限に引っかかると、エージェントが途中で止まってしまいます。
+話題のClawdbotを試してみた 最近、Twitter(X)で話題になっているClawdbotを知っていますか？
+オープンソースの自律型AIエージェントで、WhatsApp、Telegram、Discordなど様々なチャネルと連携できる、非常に高機能なプロジェクトです。
+「これは面白そうだ」と思い、実際にセットアップしてみました。
+セットアップの道のり
+WSL2インストール → Node.js 22 → Clawdbot → オンボーディング… 正直、セットアップは大変でした。Twitterでも「難しい」という声が多かったのも納得です。でも、なんとか動かすことができました。
+動いた！でも…
+Clawdbotは確かにすごかった。
+✅ 天気を調べてくれる
+✅ YouTubeで検索してくれる
+✅ Spotifyアプリを起動してくれる
+✅ PowerShellコマンドを実行してくれる
+でも、一つ大きな問題がありました。
+ローカルLLMが動かない
+ClawdbotはLM StudioやOllamaといったローカルLLMにも対応している…はずでした。
+しかし、実際に試してみると：
+Error: Unhandled API in mapOptionsForApi: undefined このエラーが出て、動きません。GitHubのIssueを見ると、同じ問題が報告されていました（Issue #1695）。
+結局、Gemini 3 Flash（Google AI Studio）の無料枠を使って動かすことはできましたが、すぐに1日の利用制限に達してしまいました。
+学んだこと
+Clawdbotを触って、多くのことを学びました：
+サンドボックス設計の重要性
+ツール定義のパターン
+記憶システム（MEMORY.md）の実装
+WSL2からWindowsを操作する方法
+これらの知見は、自作エージェントに活かせます。">
+  <meta itemprop="datePublished" content="2026-01-27T11:46:13+09:00">
+  <meta itemprop="dateModified" content="2026-01-27T11:46:13+09:00">
+  <meta itemprop="wordCount" content="197">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="【連載①】LM Studio APIで作る！完全無料ローカルLLMエージェント開発">
+  <meta name="twitter:description" content="** https://note.com/jazzy_dill8804/n/n99c7ed82587c
+第1回：なぜ今、ローカルLLMエージェントなのか はじめに 「AIアシスタントに、自分のPCを操作させたい」
+Spotifyで音楽を再生させたり、ブラウザでYouTubeを開かせたり、ファイルを整理させたり。そんな夢のような環境を、完全無料で構築できる時代が来ています。
+この連載では、LM StudioとローカルLLMを使って、自分だけのAIエージェントを一から作っていきます。
+クラウドAPIの課題 ChatGPTやClaudeは素晴らしいAIです。でも、エージェントとして使おうとすると、いくつかの壁にぶつかります。
+💸 月額料金がかかる
+** エージェントは頻繁にAPIを呼び出します。ツールを使うたびに、記憶を検索するたびに、トークンが消費されていく。気づいたら請求額が膨れ上がっている…そんな経験をした人も多いのではないでしょうか。
+🔒 プライバシーの懸念
+エージェントには、PCの中身を見せることになります。ファイル一覧、ブラウザ履歴、個人的なメモ…これらがすべてクラウドに送信されることに、抵抗を感じる人もいるでしょう。
+⏱️ レート制限
+APIには利用制限があります。1分間に何回、1日に何回、という制限に引っかかると、エージェントが途中で止まってしまいます。
+話題のClawdbotを試してみた 最近、Twitter(X)で話題になっているClawdbotを知っていますか？
+オープンソースの自律型AIエージェントで、WhatsApp、Telegram、Discordなど様々なチャネルと連携できる、非常に高機能なプロジェクトです。
+「これは面白そうだ」と思い、実際にセットアップしてみました。
+セットアップの道のり
+WSL2インストール → Node.js 22 → Clawdbot → オンボーディング… 正直、セットアップは大変でした。Twitterでも「難しい」という声が多かったのも納得です。でも、なんとか動かすことができました。
+動いた！でも…
+Clawdbotは確かにすごかった。
+✅ 天気を調べてくれる
+✅ YouTubeで検索してくれる
+✅ Spotifyアプリを起動してくれる
+✅ PowerShellコマンドを実行してくれる
+でも、一つ大きな問題がありました。
+ローカルLLMが動かない
+ClawdbotはLM StudioやOllamaといったローカルLLMにも対応している…はずでした。
+しかし、実際に試してみると：
+Error: Unhandled API in mapOptionsForApi: undefined このエラーが出て、動きません。GitHubのIssueを見ると、同じ問題が報告されていました（Issue #1695）。
+結局、Gemini 3 Flash（Google AI Studio）の無料枠を使って動かすことはできましたが、すぐに1日の利用制限に達してしまいました。
+学んだこと
+Clawdbotを触って、多くのことを学びました：
+サンドボックス設計の重要性
+ツール定義のパターン
+記憶システム（MEMORY.md）の実装
+WSL2からWindowsを操作する方法
+これらの知見は、自作エージェントに活かせます。">
+
+      
+      
+    
+	
+  </head><body class="ma0 avenir bg-near-white production is-page is-page page-【連載①】lm-studio-apiで作る！完全無料ローカルllmエージェント開発">
+    
+   
+  
+
+  <header>
+    <div class="bg-black">
+      <nav class="pv3 ph3 ph4-ns" role="navigation">
+  <div class="flex-l center items-center justify-between">
+    <a href="/my-blog/" class="f3 fw2 hover-white white-90 dib no-underline">
+      
+        AIと対話する愚者
+      
+    </a>
+    <div class="flex-l items-center">
+      
+
+      
+        <ul class="pl0 mr3">
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/" title="ホーム page">
+              ホーム
+            </a>
+          </li>
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/posts/" title="記事一覧 page">
+              記事一覧
+            </a>
+          </li>
+          
+        </ul>
+      
+      <div class="ananke-socials"></div>
+
+    </div>
+  </div>
+</nav>
+
+    </div>
+  </header>
+
+
+
+    <main class="pb7" role="main">
+      
+  
+
+  <article class="page-【連載①】lm-studio-apiで作る！完全無料ローカルllmエージェント開発 flex-l mw7 center ph3 flex-wrap justify-between">
+    <header class="mt4 w-100">
+      <aside class="instapaper_ignoref b helvetica tracked ttu">
+          
+        Posts
+      </aside><div id="sharing" class="mt3 ananke-socials"></div>
+<h1 class="f1 athelas mt3 mb1">【連載①】LM Studio APIで作る！完全無料ローカルLLMエージェント開発</h1>
+      
+      
+      
+      <time class="f6 mv4 dib tracked" datetime="2026-01-27T11:46:13+09:00">January 27, 2026</time>
+      
+
+      
+      
+    </header>
+    <div class="nested-copy-line-height lh-copy serif f4 nested-links mid-gray pr4-l w-100-l"><p><img src="/assets/ncc0b8007b675_7e97e3c29f431a5cb1469419d76f97db.png" alt="">
+**
+<a href="https://note.com/jazzy_dill8804/n/n99c7ed82587c">https://note.com/jazzy_dill8804/n/n99c7ed82587c</a></p>
+<h2 id="第1回なぜ今ローカルllmエージェントなのか">第1回：なぜ今、ローカルLLMエージェントなのか</h2>
+<hr>
+<h3 id="はじめに">はじめに</h3>
+<p>「AIアシスタントに、自分のPCを操作させたい」</p>
+<p>Spotifyで音楽を再生させたり、ブラウザでYouTubeを開かせたり、ファイルを整理させたり。そんな夢のような環境を、<strong>完全無料</strong>で構築できる時代が来ています。</p>
+<p>この連載では、<strong>LM Studio</strong>と<strong>ローカルLLM</strong>を使って、自分だけのAIエージェントを一から作っていきます。</p>
+<hr>
+<h3 id="クラウドapiの課題">クラウドAPIの課題</h3>
+<p>ChatGPTやClaudeは素晴らしいAIです。でも、エージェントとして使おうとすると、いくつかの壁にぶつかります。</p>
+<p>💸 月額料金がかかる</p>
+<p><img src="/assets/ncc0b8007b675_1769480297-rwAJdNGsTp9UIk3BYjfLoben.png" alt="">
+**
+エージェントは頻繁にAPIを呼び出します。ツールを使うたびに、記憶を検索するたびに、トークンが消費されていく。気づいたら請求額が膨れ上がっている&hellip;そんな経験をした人も多いのではないでしょうか。</p>
+<p><strong>🔒 プライバシーの懸念</strong></p>
+<p>エージェントには、PCの中身を見せることになります。ファイル一覧、ブラウザ履歴、個人的なメモ&hellip;これらがすべてクラウドに送信されることに、抵抗を感じる人もいるでしょう。</p>
+<p><strong>⏱️ レート制限</strong></p>
+<p>APIには利用制限があります。1分間に何回、1日に何回、という制限に引っかかると、エージェントが途中で止まってしまいます。</p>
+<hr>
+<h2 id="話題のclawdbotを試してみた">話題のClawdbotを試してみた</h2>
+<p>最近、Twitter(X)で話題になっている<strong>Clawdbot</strong>を知っていますか？</p>
+<p>オープンソースの自律型AIエージェントで、WhatsApp、Telegram、Discordなど様々なチャネルと連携できる、非常に高機能なプロジェクトです。</p>
+<p>「これは面白そうだ」と思い、実際にセットアップしてみました。</p>
+<p>セットアップの道のり</p>
+<p>WSL2インストール → Node.js 22 → Clawdbot → オンボーディング&hellip;
+正直、セットアップは大変でした。Twitterでも「難しい」という声が多かったのも納得です。でも、なんとか動かすことができました。</p>
+<p>動いた！でも&hellip;</p>
+<p>Clawdbotは確かにすごかった。</p>
+<ul>
+<li>
+<p>✅ 天気を調べてくれる</p>
+</li>
+<li>
+<p>✅ YouTubeで検索してくれる</p>
+</li>
+<li>
+<p>✅ Spotifyアプリを起動してくれる</p>
+</li>
+<li>
+<p>✅ PowerShellコマンドを実行してくれる</p>
+</li>
+</ul>
+<p><strong>でも、一つ大きな問題がありました。</strong></p>
+<p>ローカルLLMが動かない</p>
+<p>Clawdbotは<strong>LM Studio</strong>や<strong>Ollama</strong>といったローカルLLMにも対応している&hellip;はずでした。</p>
+<p>しかし、実際に試してみると：</p>
+<p>Error: Unhandled API in mapOptionsForApi: undefined
+このエラーが出て、動きません。GitHubのIssueを見ると、同じ問題が報告されていました（Issue #1695）。</p>
+<p>結局、<strong>Gemini 3 Flash</strong>（Google AI Studio）の無料枠を使って動かすことはできましたが、すぐに1日の利用制限に達してしまいました。</p>
+<p>学んだこと</p>
+<p>Clawdbotを触って、多くのことを学びました：</p>
+<ul>
+<li>
+<p><strong>サンドボックス設計</strong>の重要性</p>
+</li>
+<li>
+<p><strong>ツール定義</strong>のパターン</p>
+</li>
+<li>
+<p><strong>記憶システム</strong>（MEMORY.md）の実装</p>
+</li>
+<li>
+<p><strong>WSL2からWindowsを操作</strong>する方法</p>
+</li>
+</ul>
+<p>これらの知見は、自作エージェントに活かせます。</p>
+<hr>
+<h3 id="ローカルllmという選択肢">ローカルLLMという選択肢</h3>
+<p>ここで視点を変えてみましょう。</p>
+<p><strong>「クラウドAPIを使わなければいいのでは？」</strong></p>
+<p>最近のローカルLLMは、驚くほど賢くなっています。</p>
+<p><img src="/assets/ncc0b8007b675_1769480378-5daYPAI2MtCin7zvU3RjDpbK.png" alt="">
+**
+8Bパラメータのモデルでも、日常的なタスクには十分な性能があります。</p>
+<p>LM Studioのすごさ</p>
+<p><strong>LM Studio</strong>は、ローカルLLMを簡単に動かせるアプリケーションです。</p>
+<ul>
+<li>
+<p>🖱️ GUIでモデルをダウンロード</p>
+</li>
+<li>
+<p>🚀 ワンクリックでサーバー起動</p>
+</li>
+<li>
+<p>🔌 OpenAI互換APIを提供</p>
+</li>
+</ul>
+<p>特に最後の「<strong>OpenAI互換API</strong>」が重要です。</p>
+<p>これは、ChatGPT用に書かれたコードが、ほぼそのままローカルLLMで動くことを意味します。</p>
+<h1 id="このコードがクラウドでもローカルでも動く">このコードが、クラウドでもローカルでも動く！</h1>
+<p>client = openai.OpenAI(
+base_url=&ldquo;http://localhost:1234/v1&rdquo;,  # LM Studioのアドレス
+api_key=&ldquo;not-needed&rdquo;
+)</p>
+<hr>
+<h3 id="自作エージェントを作ることを決意">自作エージェントを作ることを決意</h3>
+<p>Clawdbotは素晴らしいプロジェクトです。でも、ローカルLLMで動かしたいという私のニーズには、現時点では合いませんでした。</p>
+<p>そこで決めました。</p>
+<p><strong>「自分でエージェントを作ろう」</strong></p>
+<p>Clawdbotから学んだ設計パターンを活かしつつ、シンプルで、ローカルLLMで確実に動くエージェントを作ります。</p>
+<hr>
+<h3 id="この連載で作るもの">この連載で作るもの</h3>
+<p>最終的に、こんなエージェントを目指します：</p>
+<p>┌─────────────────────────────────────────────────────────┐
+│                    自作エージェント                      │
+├─────────────────────────────────────────────────────────┤
+│  💰 完全無料（LM Studio + ローカルLLM）                  │
+│  🎵 Spotifyを操作できる                                 │
+│  🌐 ブラウザを操作できる                                │
+│  💻 Windowsのアプリや設定を操作できる                   │
+│  🧠 長期記憶を持ち、ユーザーを覚えている                │
+│  📱 スマホからアクセスできる                            │
+│  🔄 常時起動で、いつでも話しかけられる                  │
+└─────────────────────────────────────────────────────────┘</p>
+<hr>
+<h2 id="必要なもの">必要なもの</h2>
+<p>この連載を進めるにあたり、必要なものは以下の通りです：</p>
+<h2 id="ハードウェア">ハードウェア</h2>
+<ul>
+<li>
+<p><strong>Windows 10/11 PC</strong></p>
+</li>
+<li>
+<p><strong>NVIDIA GPU</strong>（VRAM 8GB以上推奨）</p>
+</li>
+</ul>
+<p>なくても動きますが、遅くなります</p>
+<h2 id="ソフトウェアすべて無料">ソフトウェア（すべて無料）</h2>
+<ul>
+<li>
+<p><strong>LM Studio</strong> - ローカルLLMを動かす</p>
+</li>
+<li>
+<p><strong>WSL2</strong> - Windows上でLinuxを動かす</p>
+</li>
+<li>
+<p><strong>Python 3.10+</strong> - エージェントを書く</p>
+</li>
+</ul>
+<h2 id="スキル">スキル</h2>
+<ul>
+<li>
+<p>AIとの対話能力</p>
+</li>
+<li>
+<p>コマンドラインの基本操作</p>
+</li>
+<li>
+<p>好奇心と根気 😊</p>
+</li>
+</ul>
+<hr>
+<h3 id="まとめ">まとめ</h3>
+<ul>
+<li>
+<p>クラウドAPIは便利だが、<strong>料金・プライバシー・制限</strong>の課題がある</p>
+</li>
+<li>
+<p><strong>Clawdbot</strong>は素晴らしいが、ローカルLLMサポートにはまだ課題がある</p>
+</li>
+<li>
+<p><strong>LM Studio + ローカルLLM</strong>で、完全無料のエージェントが作れる</p>
+</li>
+<li>
+<p>この連載で、<strong>自分だけのAIエージェント</strong>を一から作っていく</p>
+</li>
+</ul>
+<p>次回は、開発環境の構築から始めます。WSL2のインストール、LM Studioのセットアップ、Pythonの準備まで、一緒にやっていきましょう。</p>
+<hr>
+<h3 id="次回予告">次回予告</h3>
+<p><strong>第2回：環境構築 - WSL2 + LM Studio + Pythonで開発環境を整える</strong></p>
+<ul>
+<li>
+<p>WSL2（Ubuntu）のインストール</p>
+</li>
+<li>
+<p>LM Studioのセットアップとモデルのダウンロード</p>
+</li>
+<li>
+<p>Python仮想環境の構築</p>
+</li>
+<li>
+<p>WSL2からLM Studioへの接続確認</p>
+</li>
+</ul>
+<p>お楽しみに！</p>
+<p><a href="https://note.com/jazzy_dill8804/n/n77ce98d2a7ed">https://note.com/jazzy_dill8804/n/n77ce98d2a7ed</a></p>
+<hr>
+<p><a href="https://amzn.to/462K1sM">https://amzn.to/462K1sM</a></p>
+<p><a href="https://amzn.to/4pWv7LP">https://amzn.to/4pWv7LP</a></p>
+<ul class="pa0">
+  
+</ul>
+
+      
+    </div></article>
+
+    </main>
+    <footer class="bg-black bottom-0 w-100 pa3" role="contentinfo">
+  <div class="flex justify-between">
+  <a class="f4 fw4 hover-white white-70 dn dib-ns pv2 ph3 no-underline" href="https://example.github.io/my-blog/" >
+    &copy;  AIと対話する愚者 2026 
+  </a>
+    <div><div class="ananke-socials"></div>
+</div>
+  </div>
+</footer>
+
+  </body>
+</html>

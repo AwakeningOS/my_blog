@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    
+    <title>【話題沸騰】次世代型LLM《LFM2.5》をあなたのPCで動かす方法｜LM Studioで超簡単セットアップ | AIと対話する愚者</title>
+    <meta name="viewport" content="width=device-width,minimum-scale=1">
+    <meta name="description" content="
+**
+https://note.com/jazzy_dill8804/n/n154358e8c9e3
+日本のローカルLLM界隈で今、大きな話題になっているモデルがあります。それがLiquid AIが公開した「LFM2.5」です。
+わずか12億パラメータという小型サイズながら、もっと大きなモデルに匹敵する性能を発揮し、しかも普通のPCでサクサク動く——そんな夢のようなLLMが、無料で使えるようになりました。
+この記事では、完全初心者でも10分でLFM2.5をあなたのパソコンで動かせるようになる手順を解説します。
+
+LFM2.5ってなに？なぜ話題なの？
+LFM2.5は、MIT発のAIスタートアップ「Liquid AI」が2026年1月に発表した次世代の軽量LLMです。
+注目ポイント
+🚀 爆速推論
+
+
+AMD CPU搭載ノートPCで毎秒239トークン
+
+
+Galaxy S25 Ultraでも毎秒71トークンでリアルタイム対話可能
+
+
+💾 軽量で省メモリ
+
+
+1GB未満のメモリでも動作（Q4量子化版）
+
+
+普通のノートPCやスマホでも快適
+
+
+🧠 小さいのに賢い
+
+
+28兆トークンで事前学習（前世代の約3倍）
+
+
+強化学習による高い指示追従能力
+
+
+日本語を含む8言語に対応
+
+
+🎯 豊富なバリエーション
+
+
+LFM2.5-1.2B-Instruct（汎用チャット）
+
+
+LFM2.5-1.2B-JP（日本語特化版）
+
+
+LFM2.5-VL-1.6B（画像認識対応）
+
+
+LFM2.5-Audio-1.5B（音声対話対応）
+
+
+特に日本語特化版のLFM2.5-JPは、同規模の日本語LLMを大きく上回る性能を示しており、国内コミュニティでも絶賛されています。
+
+必要なもの
+
+
+パソコン（Windows / Mac / Linux）
+
+
+メモリ 8GB以上（16GB以上推奨）
+
+
+ストレージ 2GB程度の空き
+
+
+GPUがなくてもCPUだけで十分動きます！
+
+【重要】どのモデルを選べばいい？完全ガイド
+Hugging Faceを見ると、LFM2.5だけで19種類ものモデルがあります。初心者は「どれ選べばいいの…？」と困りますよね。
+安心してください。選ぶべきは実質2〜3種類です。
+モデル名の読み方
+まず、モデル名の構造を理解しましょう：
+
+**
+③ モデルの種類：3つから選ぶ
+
+**
+補足：JP版 vs Instruct版、どれくらい違う？
+実際にベンチマークテストした結果がこちら：
+LFM2.5-1.2B-Instruct:
+A. 論理:     ████████████████████░░░░░░░░░░ 50% ← 勝ち
+B. 数学:     ███████████████████████░░░░░░░ 55% ← 勝ち
+C. 言語:     █████████████████████████████░ 63%
+D. 知識:     ████████████████████████████░░ 80%
+E. 類推:     ██████████████████████████████░ 77%
+F. 生成制御: ██████████░░░░░░░░░░░░░░░░░░░░ 25%
+総合:        ██████████████████████████░░░░ 59%">
+    <meta name="generator" content="Hugo 0.147.0">
+    
+    
+    
+      <meta name="robots" content="index, follow">
+    
+    
+
+    
+<link rel="stylesheet" href="/my-blog/ananke/css/main.min.d05fb5f317fcf33b3a52936399bdf6f47dc776516e1692e412ec7d76f4a5faa2.css" >
+
+
+
+
+    
+
+
+    
+      
+
+    
+
+    
+
+    
+      <link rel="canonical" href="https://example.github.io/my-blog/posts/%E8%A9%B1%E9%A1%8C%E6%B2%B8%E9%A8%B0%E6%AC%A1%E4%B8%96%E4%BB%A3%E5%9E%8Bllmlfm2.5%E3%82%92%E3%81%82%E3%81%AA%E3%81%9F%E3%81%AEpc%E3%81%A7%E5%8B%95%E3%81%8B%E3%81%99%E6%96%B9%E6%B3%95lm-studio%E3%81%A7%E8%B6%85%E7%B0%A1%E5%8D%98%E3%82%BB%E3%83%83/">
+    
+
+    
+    
+    <meta property="og:url" content="https://example.github.io/my-blog/posts/%E8%A9%B1%E9%A1%8C%E6%B2%B8%E9%A8%B0%E6%AC%A1%E4%B8%96%E4%BB%A3%E5%9E%8Bllmlfm2.5%E3%82%92%E3%81%82%E3%81%AA%E3%81%9F%E3%81%AEpc%E3%81%A7%E5%8B%95%E3%81%8B%E3%81%99%E6%96%B9%E6%B3%95lm-studio%E3%81%A7%E8%B6%85%E7%B0%A1%E5%8D%98%E3%82%BB%E3%83%83/">
+  <meta property="og:site_name" content="AIと対話する愚者">
+  <meta property="og:title" content="【話題沸騰】次世代型LLM《LFM2.5》をあなたのPCで動かす方法｜LM Studioで超簡単セットアップ">
+  <meta property="og:description" content="** https://note.com/jazzy_dill8804/n/n154358e8c9e3
+日本のローカルLLM界隈で今、大きな話題になっているモデルがあります。それがLiquid AIが公開した「LFM2.5」です。
+わずか12億パラメータという小型サイズながら、もっと大きなモデルに匹敵する性能を発揮し、しかも普通のPCでサクサク動く——そんな夢のようなLLMが、無料で使えるようになりました。
+この記事では、完全初心者でも10分でLFM2.5をあなたのパソコンで動かせるようになる手順を解説します。
+LFM2.5ってなに？なぜ話題なの？ LFM2.5は、MIT発のAIスタートアップ「Liquid AI」が2026年1月に発表した次世代の軽量LLMです。
+注目ポイント 🚀 爆速推論
+AMD CPU搭載ノートPCで毎秒239トークン
+Galaxy S25 Ultraでも毎秒71トークンでリアルタイム対話可能
+💾 軽量で省メモリ
+1GB未満のメモリでも動作（Q4量子化版）
+普通のノートPCやスマホでも快適
+🧠 小さいのに賢い
+28兆トークンで事前学習（前世代の約3倍）
+強化学習による高い指示追従能力
+日本語を含む8言語に対応
+🎯 豊富なバリエーション
+LFM2.5-1.2B-Instruct（汎用チャット）
+LFM2.5-1.2B-JP（日本語特化版）
+LFM2.5-VL-1.6B（画像認識対応）
+LFM2.5-Audio-1.5B（音声対話対応）
+特に日本語特化版のLFM2.5-JPは、同規模の日本語LLMを大きく上回る性能を示しており、国内コミュニティでも絶賛されています。
+必要なもの パソコン（Windows / Mac / Linux）
+メモリ 8GB以上（16GB以上推奨）
+ストレージ 2GB程度の空き
+GPUがなくてもCPUだけで十分動きます！
+【重要】どのモデルを選べばいい？完全ガイド Hugging Faceを見ると、LFM2.5だけで19種類ものモデルがあります。初心者は「どれ選べばいいの…？」と困りますよね。
+安心してください。選ぶべきは実質2〜3種類です。
+モデル名の読み方 まず、モデル名の構造を理解しましょう：
+**
+③ モデルの種類：3つから選ぶ **
+補足：JP版 vs Instruct版、どれくらい違う？ 実際にベンチマークテストした結果がこちら：
+LFM2.5-1.2B-Instruct: A. 論理: ████████████████████░░░░░░░░░░ 50% ← 勝ち B. 数学: ███████████████████████░░░░░░░ 55% ← 勝ち C. 言語: █████████████████████████████░ 63% D. 知識: ████████████████████████████░░ 80% E. 類推: ██████████████████████████████░ 77% F. 生成制御: ██████████░░░░░░░░░░░░░░░░░░░░ 25% 総合: ██████████████████████████░░░░ 59%">
+  <meta property="og:locale" content="ja">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2026-01-17T13:40:48+09:00">
+    <meta property="article:modified_time" content="2026-01-17T13:40:48+09:00">
+
+  <meta itemprop="name" content="【話題沸騰】次世代型LLM《LFM2.5》をあなたのPCで動かす方法｜LM Studioで超簡単セットアップ">
+  <meta itemprop="description" content="** https://note.com/jazzy_dill8804/n/n154358e8c9e3
+日本のローカルLLM界隈で今、大きな話題になっているモデルがあります。それがLiquid AIが公開した「LFM2.5」です。
+わずか12億パラメータという小型サイズながら、もっと大きなモデルに匹敵する性能を発揮し、しかも普通のPCでサクサク動く——そんな夢のようなLLMが、無料で使えるようになりました。
+この記事では、完全初心者でも10分でLFM2.5をあなたのパソコンで動かせるようになる手順を解説します。
+LFM2.5ってなに？なぜ話題なの？ LFM2.5は、MIT発のAIスタートアップ「Liquid AI」が2026年1月に発表した次世代の軽量LLMです。
+注目ポイント 🚀 爆速推論
+AMD CPU搭載ノートPCで毎秒239トークン
+Galaxy S25 Ultraでも毎秒71トークンでリアルタイム対話可能
+💾 軽量で省メモリ
+1GB未満のメモリでも動作（Q4量子化版）
+普通のノートPCやスマホでも快適
+🧠 小さいのに賢い
+28兆トークンで事前学習（前世代の約3倍）
+強化学習による高い指示追従能力
+日本語を含む8言語に対応
+🎯 豊富なバリエーション
+LFM2.5-1.2B-Instruct（汎用チャット）
+LFM2.5-1.2B-JP（日本語特化版）
+LFM2.5-VL-1.6B（画像認識対応）
+LFM2.5-Audio-1.5B（音声対話対応）
+特に日本語特化版のLFM2.5-JPは、同規模の日本語LLMを大きく上回る性能を示しており、国内コミュニティでも絶賛されています。
+必要なもの パソコン（Windows / Mac / Linux）
+メモリ 8GB以上（16GB以上推奨）
+ストレージ 2GB程度の空き
+GPUがなくてもCPUだけで十分動きます！
+【重要】どのモデルを選べばいい？完全ガイド Hugging Faceを見ると、LFM2.5だけで19種類ものモデルがあります。初心者は「どれ選べばいいの…？」と困りますよね。
+安心してください。選ぶべきは実質2〜3種類です。
+モデル名の読み方 まず、モデル名の構造を理解しましょう：
+**
+③ モデルの種類：3つから選ぶ **
+補足：JP版 vs Instruct版、どれくらい違う？ 実際にベンチマークテストした結果がこちら：
+LFM2.5-1.2B-Instruct: A. 論理: ████████████████████░░░░░░░░░░ 50% ← 勝ち B. 数学: ███████████████████████░░░░░░░ 55% ← 勝ち C. 言語: █████████████████████████████░ 63% D. 知識: ████████████████████████████░░ 80% E. 類推: ██████████████████████████████░ 77% F. 生成制御: ██████████░░░░░░░░░░░░░░░░░░░░ 25% 総合: ██████████████████████████░░░░ 59%">
+  <meta itemprop="datePublished" content="2026-01-17T13:40:48+09:00">
+  <meta itemprop="dateModified" content="2026-01-17T13:40:48+09:00">
+  <meta itemprop="wordCount" content="555">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="【話題沸騰】次世代型LLM《LFM2.5》をあなたのPCで動かす方法｜LM Studioで超簡単セットアップ">
+  <meta name="twitter:description" content="** https://note.com/jazzy_dill8804/n/n154358e8c9e3
+日本のローカルLLM界隈で今、大きな話題になっているモデルがあります。それがLiquid AIが公開した「LFM2.5」です。
+わずか12億パラメータという小型サイズながら、もっと大きなモデルに匹敵する性能を発揮し、しかも普通のPCでサクサク動く——そんな夢のようなLLMが、無料で使えるようになりました。
+この記事では、完全初心者でも10分でLFM2.5をあなたのパソコンで動かせるようになる手順を解説します。
+LFM2.5ってなに？なぜ話題なの？ LFM2.5は、MIT発のAIスタートアップ「Liquid AI」が2026年1月に発表した次世代の軽量LLMです。
+注目ポイント 🚀 爆速推論
+AMD CPU搭載ノートPCで毎秒239トークン
+Galaxy S25 Ultraでも毎秒71トークンでリアルタイム対話可能
+💾 軽量で省メモリ
+1GB未満のメモリでも動作（Q4量子化版）
+普通のノートPCやスマホでも快適
+🧠 小さいのに賢い
+28兆トークンで事前学習（前世代の約3倍）
+強化学習による高い指示追従能力
+日本語を含む8言語に対応
+🎯 豊富なバリエーション
+LFM2.5-1.2B-Instruct（汎用チャット）
+LFM2.5-1.2B-JP（日本語特化版）
+LFM2.5-VL-1.6B（画像認識対応）
+LFM2.5-Audio-1.5B（音声対話対応）
+特に日本語特化版のLFM2.5-JPは、同規模の日本語LLMを大きく上回る性能を示しており、国内コミュニティでも絶賛されています。
+必要なもの パソコン（Windows / Mac / Linux）
+メモリ 8GB以上（16GB以上推奨）
+ストレージ 2GB程度の空き
+GPUがなくてもCPUだけで十分動きます！
+【重要】どのモデルを選べばいい？完全ガイド Hugging Faceを見ると、LFM2.5だけで19種類ものモデルがあります。初心者は「どれ選べばいいの…？」と困りますよね。
+安心してください。選ぶべきは実質2〜3種類です。
+モデル名の読み方 まず、モデル名の構造を理解しましょう：
+**
+③ モデルの種類：3つから選ぶ **
+補足：JP版 vs Instruct版、どれくらい違う？ 実際にベンチマークテストした結果がこちら：
+LFM2.5-1.2B-Instruct: A. 論理: ████████████████████░░░░░░░░░░ 50% ← 勝ち B. 数学: ███████████████████████░░░░░░░ 55% ← 勝ち C. 言語: █████████████████████████████░ 63% D. 知識: ████████████████████████████░░ 80% E. 類推: ██████████████████████████████░ 77% F. 生成制御: ██████████░░░░░░░░░░░░░░░░░░░░ 25% 総合: ██████████████████████████░░░░ 59%">
+
+      
+      
+    
+	
+  </head><body class="ma0 avenir bg-near-white production is-page is-page page-【話題沸騰】次世代型llm《lfm2.5》をあなたのpcで動かす方法｜lm-studioで超簡単セッ">
+    
+   
+  
+
+  <header>
+    <div class="bg-black">
+      <nav class="pv3 ph3 ph4-ns" role="navigation">
+  <div class="flex-l center items-center justify-between">
+    <a href="/my-blog/" class="f3 fw2 hover-white white-90 dib no-underline">
+      
+        AIと対話する愚者
+      
+    </a>
+    <div class="flex-l items-center">
+      
+
+      
+        <ul class="pl0 mr3">
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/" title="ホーム page">
+              ホーム
+            </a>
+          </li>
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/posts/" title="記事一覧 page">
+              記事一覧
+            </a>
+          </li>
+          
+        </ul>
+      
+      <div class="ananke-socials"></div>
+
+    </div>
+  </div>
+</nav>
+
+    </div>
+  </header>
+
+
+
+    <main class="pb7" role="main">
+      
+  
+
+  <article class="page-【話題沸騰】次世代型llm《lfm2.5》をあなたのpcで動かす方法｜lm-studioで超簡単セッ flex-l mw7 center ph3 flex-wrap justify-between">
+    <header class="mt4 w-100">
+      <aside class="instapaper_ignoref b helvetica tracked ttu">
+          
+        Posts
+      </aside><div id="sharing" class="mt3 ananke-socials"></div>
+<h1 class="f1 athelas mt3 mb1">【話題沸騰】次世代型LLM《LFM2.5》をあなたのPCで動かす方法｜LM Studioで超簡単セットアップ</h1>
+      
+      
+      
+      <time class="f6 mv4 dib tracked" datetime="2026-01-17T13:40:48+09:00">January 17, 2026</time>
+      
+
+      
+      
+    </header>
+    <div class="nested-copy-line-height lh-copy serif f4 nested-links mid-gray pr4-l w-100-l"><p><img src="/assets/nc0c965cfeab3_9636612b6885e601f9093ddec89afbcd.png" alt="">
+**
+<a href="https://note.com/jazzy_dill8804/n/n154358e8c9e3">https://note.com/jazzy_dill8804/n/n154358e8c9e3</a></p>
+<p>日本のローカルLLM界隈で今、大きな話題になっているモデルがあります。それがLiquid AIが公開した「<strong>LFM2.5</strong>」です。</p>
+<p>わずか12億パラメータという小型サイズながら、もっと大きなモデルに匹敵する性能を発揮し、しかも普通のPCでサクサク動く——そんな夢のようなLLMが、無料で使えるようになりました。</p>
+<p>この記事では、<strong>完全初心者でも10分で</strong>LFM2.5をあなたのパソコンで動かせるようになる手順を解説します。</p>
+<hr>
+<h2 id="lfm25ってなになぜ話題なの">LFM2.5ってなに？なぜ話題なの？</h2>
+<p>LFM2.5は、MIT発のAIスタートアップ「<strong>Liquid AI</strong>」が2026年1月に発表した次世代の軽量LLMです。</p>
+<h3 id="注目ポイント">注目ポイント</h3>
+<p>🚀 <strong>爆速推論</strong></p>
+<ul>
+<li>
+<p>AMD CPU搭載ノートPCで毎秒239トークン</p>
+</li>
+<li>
+<p>Galaxy S25 Ultraでも毎秒71トークンでリアルタイム対話可能</p>
+</li>
+</ul>
+<p>💾 <strong>軽量で省メモリ</strong></p>
+<ul>
+<li>
+<p>1GB未満のメモリでも動作（Q4量子化版）</p>
+</li>
+<li>
+<p>普通のノートPCやスマホでも快適</p>
+</li>
+</ul>
+<p>🧠 <strong>小さいのに賢い</strong></p>
+<ul>
+<li>
+<p>28兆トークンで事前学習（前世代の約3倍）</p>
+</li>
+<li>
+<p>強化学習による高い指示追従能力</p>
+</li>
+<li>
+<p>日本語を含む8言語に対応</p>
+</li>
+</ul>
+<p>🎯 <strong>豊富なバリエーション</strong></p>
+<ul>
+<li>
+<p>LFM2.5-1.2B-Instruct（汎用チャット）</p>
+</li>
+<li>
+<p>LFM2.5-1.2B-JP（<strong>日本語特化版</strong>）</p>
+</li>
+<li>
+<p>LFM2.5-VL-1.6B（画像認識対応）</p>
+</li>
+<li>
+<p>LFM2.5-Audio-1.5B（音声対話対応）</p>
+</li>
+</ul>
+<p>特に<strong>日本語特化版のLFM2.5-JP</strong>は、同規模の日本語LLMを大きく上回る性能を示しており、国内コミュニティでも絶賛されています。</p>
+<hr>
+<h2 id="必要なもの">必要なもの</h2>
+<ul>
+<li>
+<p><strong>パソコン</strong>（Windows / Mac / Linux）</p>
+</li>
+<li>
+<p><strong>メモリ 8GB以上</strong>（16GB以上推奨）</p>
+</li>
+<li>
+<p><strong>ストレージ 2GB程度の空き</strong></p>
+</li>
+</ul>
+<p>GPUがなくてもCPUだけで十分動きます！</p>
+<hr>
+<h2 id="重要どのモデルを選べばいい完全ガイド">【重要】どのモデルを選べばいい？完全ガイド</h2>
+<p>Hugging Faceを見ると、LFM2.5だけで<strong>19種類</strong>ものモデルがあります。初心者は「どれ選べばいいの…？」と困りますよね。</p>
+<p>安心してください。<strong>選ぶべきは実質2〜3種類</strong>です。</p>
+<h3 id="モデル名の読み方">モデル名の読み方</h3>
+<p>まず、モデル名の構造を理解しましょう：</p>
+<p><img src="/assets/nc0c965cfeab3_1768622864-skQpK34b06TlXemYNfRxLFhZ.png" alt="">
+**</p>
+<h3 id="-モデルの種類3つから選ぶ">③ モデルの種類：3つから選ぶ</h3>
+<p><img src="/assets/nc0c965cfeab3_1768622895-jpfKVIGEXdDLnTP2Nx39gv0c.png" alt="">
+**</p>
+<h3 id="補足jp版-vs-instruct版どれくらい違う">補足：JP版 vs Instruct版、どれくらい違う？</h3>
+<p>実際にベンチマークテストした結果がこちら：</p>
+<p>LFM2.5-1.2B-Instruct:
+A. 論理:     ████████████████████░░░░░░░░░░ 50% ← 勝ち
+B. 数学:     ███████████████████████░░░░░░░ 55% ← 勝ち
+C. 言語:     █████████████████████████████░ 63%
+D. 知識:     ████████████████████████████░░ 80%
+E. 類推:     ██████████████████████████████░ 77%
+F. 生成制御: ██████████░░░░░░░░░░░░░░░░░░░░ 25%
+総合:        ██████████████████████████░░░░ 59%</p>
+<p>LFM2.5-1.2B-JP:
+A. 論理:     ████████████████░░░░░░░░░░░░░░ 40%
+B. 数学:     ████████████████░░░░░░░░░░░░░░ 40%
+C. 言語:     █████████████████████████████████████ 83% ← 勝ち
+D. 知識:     ██████████████████████████████████░ 85% ← 勝ち
+E. 類推:     ████████████████████████████████████ 80% ← 勝ち
+F. 生成制御: ██████████░░░░░░░░░░░░░░░░░░░░ 25%
+総合:        ██████████████████████████████░ 61% ← 勝ち
+<img src="/assets/nc0c965cfeab3_1768622923-mwOn3G59t0Hoczbf8Eixv2hX.png" alt="">
+**
+<strong>ポイント：</strong></p>
+<ul>
+<li>
+<p>📈 <strong>JP版が強い</strong>：言語理解、知識、類推（日本語での質問に強い）</p>
+</li>
+<li>
+<p>📉 <strong>Instruct版が強い</strong>：論理、数学（推論タスクに強い）</p>
+</li>
+<li>
+<p>🏆 <strong>総合ではJP版がわずかに上</strong>（61% vs 59%）</p>
+</li>
+</ul>
+<p>⚠️ <strong>JP版のトレードオフ</strong></p>
+<p>日本語特化版は言語・知識面で上回る代わりに、以下の弱点があります：</p>
+<p><img src="/assets/nc0c965cfeab3_1768624264-9tNsh61OHqgiDr8LnZzcJE4u.png" alt="">
+**
+<strong>回答がループする（同じ内容を繰り返す）現象</strong>がJP版では起きやすいです。これが気になる場合は、Temperature等のパラメータを調整してみてください。</p>
+<p>💡 <strong>選び方の目安：</strong></p>
+<ul>
+<li>
+<p>日本語での会話・文章生成がメイン → <strong>JP版</strong></p>
+</li>
+<li>
+<p>コーディングや論理的タスクがメイン → <strong>Instruct版</strong></p>
+</li>
+<li>
+<p>安定性重視・初心者 → <strong>Instruct版</strong></p>
+</li>
+</ul>
+<p>⚠️ <strong>正直に言うと&hellip;</strong></p>
+<p>1.2Bパラメータは非常に小型なので、限界もあります：</p>
+<ul>
+<li>
+<p>❌ 敬語の変換（「拝見する」等）は苦手</p>
+</li>
+<li>
+<p>❌ 慣用句（「足が出る」＝赤字、「話が早い」＝理解が早い）の理解は難しい</p>
+</li>
+</ul>
+<p>✅ <strong>向いている用途</strong>：</p>
+<ul>
+<li>
+<p>簡単な質問応答</p>
+</li>
+<li>
+<p>文章の要約</p>
+</li>
+<li>
+<p>アイデア出し</p>
+</li>
+<li>
+<p>「とりあえずローカルLLMを体験してみたい」という入門用</p>
+</li>
+</ul>
+<p><strong>本格的な日本語処理には、7B以上のモデルを検討してください。</strong></p>
+<p><a href="https://note.com/jazzy_dill8804/n/n1d278fe4418b">https://note.com/jazzy_dill8804/n/n1d278fe4418b</a></p>
+<hr>
+<h3 id="-プログラミング能力を実験してみた">🧪 プログラミング能力を実験してみた</h3>
+<p>「1.2Bの小型モデルでコード書けるの？」と思ったので、実際にテストしてみました。</p>
+<p><strong>テスト方法</strong>：JP版に難易度別に15問のプログラミング課題を出題</p>
+<h3 id="結果">結果：</h3>
+<p><img src="/assets/nc0c965cfeab3_1768623186-o4R6nrwSyDbuzJNkpi7BhHFf.png" alt="">
+**
+<strong>合計：14/15問クリア（93%）</strong></p>
+<p>レベル1-8（基礎〜中級）:  8/8  完璧
+レベル9-15（上級）:       6/7  ほぼ完璧
+<strong>驚きの結果：</strong></p>
+<ul>
+<li>
+<p>🎉 ダイクストラ法、ナップサック問題（動的計画法）まで正しく実装</p>
+</li>
+<li>
+<p>🎉 計算量の説明や注意点まで出力してくれる</p>
+</li>
+<li>
+<p>🎉 二分探索木の削除処理（3パターン）も完璧</p>
+</li>
+</ul>
+<p><strong>苦手だったこと：</strong></p>
+<ul>
+<li>
+<p>❌ 「自前で実装して」と言っても既存ライブラリを使っちゃう</p>
+</li>
+<li>
+<p>❌ 複雑なコードで軽微なバグが混入することがある</p>
+</li>
+</ul>
+<h3 id="結論">結論：</h3>
+<p>⭕ 基本〜中級アルゴリズムは十分書ける
+⭕ 学習用、プロトタイプ用には使える
+⚠️ 本番コードは人間がレビューすべき
+**「1.2Bでプログラミングは厳しい」は間違いでした。予想以上にできます。
+**※今回の実験はJP版で実施。Instruct版はさらに良い結果が出る可能性あり。</p>
+<h3 id="-ファイル形式lm-studioならgguf">④ ファイル形式：LM Studioなら「GGUF」</h3>
+<p><img src="/assets/nc0c965cfeab3_1768623281-S2KAua6oV1RzYLOwsP4F9mke.png" alt="">
+**
+<strong>結論：LM Studioを使うなら「GGUF」一択です。</strong></p>
+<hr>
+<h3 id="-結論あなたが選ぶべきモデル">🎯 結論：あなたが選ぶべきモデル</h3>
+<p><img src="/assets/nc0c965cfeab3_1768624355-0Y9RNCkmrz3yKn6SPjgUJTVx.png" alt="">
+**</p>
+<h3 id="迷ったら">迷ったら：</h3>
+<ul>
+<li>
+<p>📝 日本語の文章生成・会話がメイン → <strong>JP版</strong></p>
+</li>
+<li>
+<p>🔧 コード書いたり論理的なタスクがメイン → <strong>Instruct版</strong></p>
+</li>
+<li>
+<p>❓ よくわからん → <strong>Instruct版</strong>（安定性が高いので初心者向き）</p>
+</li>
+</ul>
+<hr>
+<h2 id="手順1lm-studioをインストールする">手順1：LM Studioをインストールする</h2>
+<p><strong>LM Studio</strong>は、ローカルでLLMを動かすための無料アプリです。難しいコマンド操作は一切不要で、ChatGPTのようなUIでチャットできます。</p>
+<h3 id="ダウンロード">ダウンロード</h3>
+<ul>
+<li>
+<p>公式サイトにアクセス
+👉 <a href="https://lmstudio.ai/"><strong>https://lmstudio.ai/</strong></a></p>
+</li>
+<li>
+<p>お使いのOS（Windows / Mac / Linux）に合ったボタンをクリック</p>
+</li>
+<li>
+<p>ダウンロードしたファイルを実行してインストール</p>
+</li>
+</ul>
+<h3 id="初期設定">初期設定</h3>
+<ul>
+<li>
+<p>LM Studioを起動</p>
+</li>
+<li>
+<p>「<strong>Get Started</strong>」をクリック</p>
+</li>
+<li>
+<p>レベル選択が出たら、初心者は「<strong>Hobbyist</strong>」でOK</p>
+</li>
+<li>
+<p>最初のモデルダウンロードを促されますが、ここは「<strong>Skip</strong>」してOK（後でLFM2.5を入れるので）</p>
+</li>
+</ul>
+<p>これでLM Studioの準備は完了です！</p>
+<hr>
+<h2 id="手順2lfm25をダウンロードする">手順2：LFM2.5をダウンロードする</h2>
+<p>LM Studioの中からLFM2.5を検索してダウンロードします。</p>
+<h3 id="モデルを検索">モデルを検索</h3>
+<ul>
+<li>
+<p>左メニューの🔍「<strong>Discover</strong>」（虫眼鏡アイコン）をクリック</p>
+</li>
+<li>
+<p>検索バーに入力：</p>
+</li>
+</ul>
+<p><strong>日本語で使いたい人：</strong></p>
+<p>LiquidAI/LFM2.5-1.2B-JP-GGUF
+<strong>コード書いたり論理的なタスクで使いたい人：</strong></p>
+<p>LiquidAI/LFM2.5-1.2B-Instruct-GGUF</p>
+<ul>
+<li>検索結果に表示されたモデルをクリック</li>
+</ul>
+<h3 id="量子化バージョンを選ぶ">量子化バージョンを選ぶ</h3>
+<p>ダウンロードボタンの横にバージョン選択があります。 お使いのPCスペックに合わせて選びましょう：</p>
+<p><img src="/assets/nc0c965cfeab3_1768623374-l04xchI1VmtfqeavrkBCdSRN.png" alt="">
+**
+<strong>迷ったら「Q4_K_M」を選んでおけば間違いありません。</strong></p>
+<ul>
+<li>「<strong>Download</strong>」をクリックしてダウンロード開始</li>
+</ul>
+<p>ダウンロードには数分かかります。完了するまでお待ちください。</p>
+<hr>
+<h2 id="手順3lfm25とチャットする">手順3：LFM2.5とチャットする</h2>
+<p>ダウンロードが完了したら、いよいよチャットです！</p>
+<h3 id="モデルを読み込む">モデルを読み込む</h3>
+<ul>
+<li>
+<p>左メニューの💬「<strong>Chat</strong>」をクリック</p>
+</li>
+<li>
+<p>画面上部の「<strong>Select a model to load</strong>」をクリック</p>
+</li>
+<li>
+<p>ダウンロードしたLFM2.5を選択</p>
+</li>
+<li>
+<p>数秒待つとモデルがロードされ、「Ready」と表示されます</p>
+</li>
+</ul>
+<h3 id="話しかけてみよう">話しかけてみよう</h3>
+<p>チャット欄に何か入力してみましょう！</p>
+<p>＞＞こんにちは！あなたの得意なことを教えて。</p>
+<p>こんにちは！私が得意とすることは次のとおりです：</p>
+<ol>
+<li>語学翻訳・校正</li>
+<li>学習支援（文法解説、例文提供）</li>
+<li>コンテンツ作成・編集（ブログ記事、エッセイ、広告コピー）</li>
+<li>数学問題の解答・説明</li>
+<li>コードレビュー・プログラミング指導</li>
+<li>データ分析レポート作成のサポート</li>
+<li>会話練習（ロールプレイング、自然な対話をシミュレート）</li>
+</ol>
+<p>私は文法・構文の理解に長けており、具体的な質問に対して明確で簡潔な回答を提供できます。
+また、人間らしい自然な表現を意識した応答が可能です。
+ご要望に応じて、もっと詳しい説明や別の例が必要な場合は遠慮なくお尋ねください！
+＞＞日本の四季について、詩的に説明してください。</p>
+<p><strong>春の歌：桜舞う道</strong>
+雪解け水は朝露のように光り、
+新緑の芽が優雅に揺れ動く。
+風は軽やかに花びらを撫で、
+命が蘇る季節、心温まる物語。</p>
+<p><strong>夏の調べ：燃える夜</strong>
+昼は灼熱の太陽が照りつけるも、
+星空と海風が涼しげに抱く。
+祭りの灯りが灯ると同時に
+情熱と歌が交錯する時間。</p>
+<p><strong>秋の調べ：紅葉舞う山道</strong>
+木々は燃えるような色彩で煌めき、
+風は穏やかに旋律を奏でる。
+収穫の匂いが漂い
+人々の心に感謝と喜びが芽生える。</p>
+<p><strong>冬の調べ：凛とした息吹</strong>
+雪の降り積もる大地を覆うように、
+静寂の中で心は澄み切る。
+寒さの中でも花は咲き誇り
+人々は暖炉の前で語らい、恋を紡ぐ。</p>
+<p>四季折々の風景とその情緒を詠むことで、
+日本の自然が織りなす美しい物語を表現できるよう心がけています。
+＞＞Pythonでフィボナッチ数列を計算するコードを書いて。</p>
+<p>もちろん、以下は反復的にフィボナッチ数列を計算する Python コードです：</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">fibonacci</span>(n):
+</span></span><span style="display:flex;"><span>    a, b <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">1</span>
+</span></span><span style="display:flex;"><span>    result <span style="color:#f92672">=</span> []
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> _ <span style="color:#f92672">in</span> range(n):
+</span></span><span style="display:flex;"><span>        result<span style="color:#f92672">.</span>append(a)
+</span></span><span style="display:flex;"><span>        a, b <span style="color:#f92672">=</span> b, a <span style="color:#f92672">+</span> b
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> result
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># 例として10番目のフィボナッチ数を計算し出力</span>
+</span></span><span style="display:flex;"><span>print(fibonacci(<span style="color:#ae81ff">10</span>))
+</span></span></code></pre></div><p>このコードでは、<code>n</code> を計算したい項の位置（0 基数）として受け取ります。
+<code>a</code> と <code>b</code> はそれぞれ最初の2つのフィボナッチ数を表し、
+最後の要素が指定された <code>n</code> のときが最後になります。結果はリストに格納され、最後に返されます。
+<strong>日本語でもしっかり返答が返ってきます！</strong></p>
+<hr>
+<h2 id="上手に使うコツ">上手に使うコツ</h2>
+<h3 id="システムプロンプトを設定する">システムプロンプトを設定する</h3>
+<p>AIの役割や回答スタイルを指定できる「システムプロンプト」機能があります。</p>
+<p><strong>設定場所（バージョンにより異なります）：</strong></p>
+<ul>
+<li>
+<p>チャット画面<strong>右上のスパナ（🔧）マーク</strong> → 「Context」→「システムプロンプト」</p>
+</li>
+<li>
+<p>または、チャット画面の<strong>右サイドバー</strong>に直接表示されている場合も</p>
+</li>
+</ul>
+<p>設定例：</p>
+<p>あなたは親切で知識豊富なアシスタントです。
+日本語で簡潔に、分かりやすく回答してください。
+💡 <strong>Tip</strong>：設定したシステムプロンプトは「<strong>プリセット</strong>」として保存できます。仕事用、アイデア出し用など用途別に作っておくと便利です。</p>
+<h3 id="パラメータ調整">パラメータ調整</h3>
+<p>右側パネルで調整できる主なパラメータ：</p>
+<ul>
+<li>
+<p><strong>Temperature</strong>：数値が高いほどクリエイティブな回答に（0.1〜1.0）</p>
+</li>
+<li>
+<p><strong>Max Tokens</strong>：回答の最大長さ</p>
+</li>
+<li>
+<p><strong>Top P / Top K</strong>：回答のバリエーション調整</p>
+</li>
+</ul>
+<p>最初はデフォルトのままでOKです。</p>
+<hr>
+<h2 id="ファイルも読み込める">ファイルも読み込める！</h2>
+<p>LM Studioでは、PDFやテキストファイルをアップロードして、その内容について質問することもできます。</p>
+<ul>
+<li>
+<p>チャット欄左下の📎クリップアイコンをクリック</p>
+</li>
+<li>
+<p>ファイルを選択してアップロード</p>
+</li>
+<li>
+<p>「このファイルを要約して」などと指示</p>
+</li>
+</ul>
+<p><strong>対応形式</strong>：PDF、DOCX、TXT、CSV（最大5ファイル、合計30MBまで）</p>
+<hr>
+<h2 id="よくある質問">よくある質問</h2>
+<h3 id="q-gpuがないと動かない">Q. GPUがないと動かない？</h3>
+<p><strong>A. CPUだけでも動きます！</strong> LFM2.5は軽量設計なので、普通のノートPCでも快適に動作します。ただしGPUがあればより高速になります。</p>
+<h3 id="q-インターネット接続は必要">Q. インターネット接続は必要？</h3>
+<p><strong>A. チャット中は不要です。</strong> モデルのダウンロード時だけネット接続が必要で、その後は完全オフラインで使えます。プライバシーも安心。</p>
+<h3 id="q-商用利用はできる">Q. 商用利用はできる？</h3>
+<p><strong>A. 年商$10M（約15億円）未満なら無料で商用利用OK！</strong> ゲームにLLMを同梱して配布することも可能です。詳しくは下の「ライセンスについて」セクションを参照。LM Studio自体も2025年7月から商用利用無料になっています。</p>
+<h3 id="q-他のllmも試してみたい">Q. 他のLLMも試してみたい</h3>
+<p><strong>A. LM Studioなら数クリックで切り替え可能！</strong> Llama、Gemma、Qwen、DeepSeekなど、さまざまなモデルを同じ手順で試せます。</p>
+<hr>
+<h2 id="開発者向け小型ローカルllmの活用法">【開発者向け】小型ローカルLLMの活用法</h2>
+<p>「ChatGPTやClaudeがあるのに、なぜわざわざ小型ローカルLLM？」</p>
+<p>普通にチャットするだけならクラウドLLMで十分です。でも<strong>開発者にとっては別の話</strong>。</p>
+<h3 id="ローカルllmを使うメリット">ローカルLLMを使うメリット</h3>
+<p><img src="/assets/nc0c965cfeab3_1768623509-mAqP5W0GlUKZnBD6sei7xjTM.png" alt="">
+**</p>
+<h3 id="lm-studioはapiサーバーになる">LM StudioはAPIサーバーになる</h3>
+<p>LM Studioには<strong>OpenAI互換のAPIサーバー機能</strong>があります。つまり、ChatGPT用に書いたコードがほぼそのまま使えます。</p>
+<p>import openai</p>
+<p>client = openai.OpenAI(
+base_url=&ldquo;http://localhost:1234/v1&rdquo;,  # LM Studioのローカルサーバー
+api_key=&ldquo;not-needed&rdquo;  # ローカルなのでAPIキー不要
+)</p>
+<p>response = client.chat.completions.create(
+model=&ldquo;lfm2.5-1.2b-jp&rdquo;,
+messages=[
+{&ldquo;role&rdquo;: &ldquo;system&rdquo;, &ldquo;content&rdquo;: &ldquo;あなたは臆病な村人です。&rdquo;},
+{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;この村に何があった？&rdquo;}
+]
+)
+print(response.choices[0].message.content)</p>
+<h1 id="-さ最近モンスターが出るんだ怖いよ">→ 「さ、最近モンスターが出るんだ&hellip;怖いよ&hellip;」</h1>
+<h3 id="使い方">使い方：</h3>
+<ul>
+<li>
+<p>LM Studioで「Developer」モードをON</p>
+</li>
+<li>
+<p>APIサーバーが localhost:1234 で起動</p>
+</li>
+<li>
+<p>あなたのアプリからHTTPリクエストを送るだけ</p>
+</li>
+</ul>
+<p>Unity、Unreal、Godot、Electron、モバイルアプリ&hellip;なんでも連携可能です。</p>
+<hr>
+<h2 id="-こんなアプリ作れるかも">💡 こんなアプリ作れるかも？</h2>
+<p>小型LLMが向いているのは「高度な推論は不要だけど、それっぽい応答が欲しい」場面です。</p>
+<h3 id="-ゲーム組み込み">🎮 ゲーム組み込み</h3>
+<p><strong>モブNPCの会話生成</strong></p>
+<p>モブキャラ全員にGPT-4使ったらAPI代で破産します。でも「村人A」の会話に高度な推論はいらない。</p>
+<p>プレイヤー「この村に何があった？」</p>
+<p>[キャラ設定 + 小型LLM]
+→ 村人A（臆病）「さ、最近モンスターが出るんだ&hellip;怖いよぉ」
+→ 村人B（強気）「モンスター？うちの商売には関係ないね！」
+→ 村人C（謎の老人）「ふむ&hellip;あの森には近づかんことじゃ&hellip;」
+システムプロンプトでキャラ設定するだけで、無限にバリエーションが出せます。</p>
+<p><strong>他にも：</strong></p>
+<ul>
+<li>
+<p>ランダムクエスト生成</p>
+</li>
+<li>
+<p>アイテムの説明文（フレーバーテキスト）自動生成</p>
+</li>
+<li>
+<p>敵キャラの挑発セリフ</p>
+</li>
+</ul>
+<h3 id="-占い診断系アプリ">💫 占い・診断系アプリ</h3>
+<ul>
+<li>
+<p><strong>毎日の占い生成</strong>（同じ結果にならない）</p>
+</li>
+<li>
+<p><strong>タロット解釈AI</strong></p>
+</li>
+<li>
+<p><strong>相性診断</strong>（名前や誕生日から「それっぽい」文章生成）</p>
+</li>
+<li>
+<p><strong>夢占い</strong>（夢の内容を入力→解釈）</p>
+</li>
+</ul>
+<p>占いに「正解」はないので、小型LLMの「それっぽさ」がむしろ活きます。</p>
+<h3 id="-キャラクター会話系">💬 キャラクター会話系</h3>
+<ul>
+<li>
+<p><strong>推しキャラとチャット</strong></p>
+</li>
+<li>
+<p><strong>バーチャルペット</strong>（性格が成長する）</p>
+</li>
+<li>
+<p><strong>愚痴聞きボット</strong>（ただ共感してくれる）</p>
+</li>
+<li>
+<p><strong>励ましボット</strong></p>
+</li>
+</ul>
+<h3 id="-プライバシー重視系">🔒 プライバシー重視系</h3>
+<ul>
+<li>
+<p><strong>オフライン日記アプリ</strong>（AI感想つき、データ外部送信なし）</p>
+</li>
+<li>
+<p><strong>子供向け学習アプリ</strong>（親が安心）</p>
+</li>
+<li>
+<p><strong>社内専用チャットボット</strong></p>
+</li>
+</ul>
+<h3 id="-ライティング補助">📝 ライティング補助</h3>
+<ul>
+<li>
+<p>SNS投稿のネタ出し</p>
+</li>
+<li>
+<p>キャッチコピー案出し</p>
+</li>
+<li>
+<p>日記へのコメント生成</p>
+</li>
+</ul>
+<hr>
+<h2 id="-ライセンスについて商用利用配布">⚖️ ライセンスについて（商用利用・配布）</h2>
+<p>LFM2.5は「<strong>LFM Open License v1.0</strong>」で提供されています。</p>
+<p><img src="/assets/nc0c965cfeab3_1768623597-E7WNZtcHkirvfBIjXGYhOdC4.png" alt="">
+**</p>
+<h3 id="つまり">つまり：</h3>
+<ul>
+<li>
+<p>👤 個人開発者 → 自由に使える、配布もOK</p>
+</li>
+<li>
+<p>🏢 インディースタジオ → OK</p>
+</li>
+<li>
+<p>🏭 大企業（年商15億円超） → Liquid AIと要相談</p>
+</li>
+</ul>
+<p>インディーゲーム開発者には嬉しいライセンスですね。</p>
+<hr>
+<h2 id="まとめ">まとめ</h2>
+<p>LFM2.5は「小さくても賢い」を体現した、次世代のローカルLLMです。</p>
+<ul>
+<li>
+<p>✅ 無料で使える</p>
+</li>
+<li>
+<p>✅ 普通のPCで動く</p>
+</li>
+<li>
+<p>✅ 日本語対応</p>
+</li>
+<li>
+<p>✅ プライバシー安心（完全ローカル）</p>
+</li>
+<li>
+<p>✅ セットアップ10分</p>
+</li>
+</ul>
+<p>「AIを使ってみたいけど、ChatGPTにお金払うのは…」 「会社のデータをクラウドに送りたくない…」</p>
+<p>そんな方にぴったりの選択肢です。</p>
+<p>ぜひLM Studioで、あなただけのローカルAIアシスタントを体験してみてください！</p>
+<hr>
+<p><strong>参考リンク</strong></p>
+<ul>
+<li>
+<p>LM Studio公式：<a href="https://lmstudio.ai/">https://lmstudio.ai/</a></p>
+</li>
+<li>
+<p>LFM2.5 Hugging Face：<a href="https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF">https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF</a></p>
+</li>
+<li>
+<p>LFM2.5 日本語版：<a href="https://huggingface.co/LiquidAI/LFM2.5-1.2B-JP-GGUF">https://huggingface.co/LiquidAI/LFM2.5-1.2B-JP-GGUF</a></p>
+</li>
+<li>
+<p>Liquid AI公式ブログ：<a href="https://www.liquid.ai/blog/introducing-lfm2-5-the-next-generation-of-on-device-ai">https://www.liquid.ai/blog/introducing-lfm2-5-the-next-generation-of-on-device-ai</a></p>
+</li>
+<li>
+<p>LFMライセンス詳細：<a href="https://www.liquid.ai/lfm-license">https://www.liquid.ai/lfm-license</a></p>
+</li>
+</ul>
+<hr>
+<p>この記事が参考になったら、スキ💗をお願いします！ フォローしていただけると励みになります😊</p>
+<p><a href="https://amzn.to/4jG1IE4">https://amzn.to/4jG1IE4</a></p>
+<p><a href="https://amzn.to/49LYpH5">https://amzn.to/49LYpH5</a></p>
+<ul class="pa0">
+  
+</ul>
+
+      
+    </div></article>
+
+    </main>
+    <footer class="bg-black bottom-0 w-100 pa3" role="contentinfo">
+  <div class="flex justify-between">
+  <a class="f4 fw4 hover-white white-70 dn dib-ns pv2 ph3 no-underline" href="https://example.github.io/my-blog/" >
+    &copy;  AIと対話する愚者 2026 
+  </a>
+    <div><div class="ananke-socials"></div>
+</div>
+  </div>
+</footer>
+
+  </body>
+</html>

@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    
+    <title>ローカルLLMで「記憶を持つAIパートナー」を作ろう！《導入方法解説》 | AIと対話する愚者</title>
+    <meta name="viewport" content="width=device-width,minimum-scale=1">
+    <meta name="description" content="
+**
+https://note.com/jazzy_dill8804/n/nc0c965cfeab3
+ローカルLLMの進化が止まらない。
+2025年、中量級モデル（8B〜30Bパラメータ）の性能が劇的に向上しました。一般的なPCでも、驚くほど自然な対話ができるようになっています。1年前には考えられなかったことです。
+では、2026年の1年間でローカルLLMはどこまで進化するのでしょうか？
+今のうちからセッションを跨いだ記憶とキャラクターの一貫性を持たせる仕組みを作っておけば、将来的にはクラウドLLMのような——いや、もしかしたらそれ以上の——対話体験が、自分のPC上で完結するようになるかもしれません。
+この記事では、ローカルLLMに「記憶」を持たせる方法を紹介します。
+一度話した名前や好み、大切な出来事を、AIが自動で保存して覚えていてくれる。次に会話を始めたときも、ちゃんとあなたのことを覚えている。そんなAIパートナーを、あなたのPC上に作ってみましょう
+
+どんなことができるの？
+実際の会話例を見てみましょう。この例では：
+
+**
+
+
+AIが前回のセッションで決めた自分の名前を自動保存し記憶している
+
+
+次に「おお〜名前覚えてるね」と褒めると、その嬉しかった出来事も記憶に保存
+
+
+会話終了時に、重要な情報を自動で整理して保存
+
+
+次回の会話でも、AIはあなたの名前を覚えていて、最初から「次郎さん」と呼んでくれます。
+
+必要なもの
+
+
+PC（Windows / Mac / Linux）
+
+
+LM Studio（無料のローカルLLMアプリ）
+
+
+Python（プログラミング言語）
+
+
+VS Code（コードエディタ、あると便利）
+
+
+「プログラミングなんてやったことない&hellip;」という方も大丈夫。基本的にはコードをコピー＆ペーストするだけです。エラーが出たらChatGPTやClaude、Geminiに聞けば教えてくれます。
+
+PCのスペックについて
+ローカルでAIを動かすには、ある程度のPCスペックが必要です。
+最低限の目安：
+
+
+メモリ：16GB以上
+
+
+ストレージ：20GB以上の空き容量
+
+
+快適に動かすなら：
+
+
+メモリ：32GB以上
+
+
+GPU（グラフィックボード）搭載
+
+
+GPUがなくても大丈夫？
+「グラボ持ってないんだけど&hellip;」という方に朗報です。
+この記事で紹介するQwen3 30B A3Bは、MoE（混合エキスパート）というアーキテクチャのおかげで、GPUがなくてもメモリ（RAM）だけで動かせます。
+実際にコミュニティからの報告では、DDR5メモリを搭載したPCで、GPUなしでも22トークン/秒という実用的な速度が出ています。これは普通に会話できるレベルです。
+目安としては：
+
+
+64GB RAM：快適に動作
+
+
+32GB RAM：4bit量子化版なら動く可能性あり（やや遅め）
+
+
+高速なメモリ（DDR5、できれば6000MHz以上）だとさらに快適になります。
+「スペックが足りないかも&hellip;」という方も、後で紹介する軽量なモデル（8Bなど）を選べば、意外と動くかもしれません。まずは試してみてください。
+
+Step 1：LM Studioをインストールする
+LM Studioは、AIモデルをダウンロードしてローカルで動かせる無料アプリです。
+ダウンロードはこちら： https://lmstudio.ai/
+インストールは普通のアプリと同じ。ダウンロードしたファイルを開いて、指示に従うだけです。
+
+Step 2：AIモデルをダウンロードする
+LM Studioを開いたら、左側メニューの「探索」または上部の「Model Search」からモデルを検索します。
+モデル選びのポイント：「Tool Use」対応かどうか
+この記事の記憶システムを使うには、「Tool Use（ツール利用）」に対応したモデルが必要です。
+見分け方は簡単。モデル名の横に**ハンマーのアイコン（赤枠）**があるかどうかを確認してください。黄色枠の場所をクリックすると、どのサイズの量子化版をインストールするか選択できます。
+
+**
+上のスクリーンショットでは、モデル名の右側にアイコンが並んでいますね。ハンマーマーク（Tool Use）があるモデルを選びましょう。">
+    <meta name="generator" content="Hugo 0.147.0">
+    
+    
+    
+      <meta name="robots" content="index, follow">
+    
+    
+
+    
+<link rel="stylesheet" href="/my-blog/ananke/css/main.min.d05fb5f317fcf33b3a52936399bdf6f47dc776516e1692e412ec7d76f4a5faa2.css" >
+
+
+
+
+    
+
+
+    
+      
+
+    
+
+    
+
+    
+      <link rel="canonical" href="https://example.github.io/my-blog/posts/%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABllm%E3%81%A7%E8%A8%98%E6%86%B6%E3%82%92%E6%8C%81%E3%81%A4ai%E3%83%91%E3%83%BC%E3%83%88%E3%83%8A%E3%83%BC%E3%82%92%E4%BD%9C%E3%82%8D%E3%81%86%E5%B0%8E%E5%85%A5%E6%96%B9%E6%B3%95%E8%A7%A3%E8%AA%AC/">
+    
+
+    
+    
+    <meta property="og:url" content="https://example.github.io/my-blog/posts/%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABllm%E3%81%A7%E8%A8%98%E6%86%B6%E3%82%92%E6%8C%81%E3%81%A4ai%E3%83%91%E3%83%BC%E3%83%88%E3%83%8A%E3%83%BC%E3%82%92%E4%BD%9C%E3%82%8D%E3%81%86%E5%B0%8E%E5%85%A5%E6%96%B9%E6%B3%95%E8%A7%A3%E8%AA%AC/">
+  <meta property="og:site_name" content="AIと対話する愚者">
+  <meta property="og:title" content="ローカルLLMで「記憶を持つAIパートナー」を作ろう！《導入方法解説》">
+  <meta property="og:description" content="** https://note.com/jazzy_dill8804/n/nc0c965cfeab3
+ローカルLLMの進化が止まらない。
+2025年、中量級モデル（8B〜30Bパラメータ）の性能が劇的に向上しました。一般的なPCでも、驚くほど自然な対話ができるようになっています。1年前には考えられなかったことです。
+では、2026年の1年間でローカルLLMはどこまで進化するのでしょうか？
+今のうちからセッションを跨いだ記憶とキャラクターの一貫性を持たせる仕組みを作っておけば、将来的にはクラウドLLMのような——いや、もしかしたらそれ以上の——対話体験が、自分のPC上で完結するようになるかもしれません。
+この記事では、ローカルLLMに「記憶」を持たせる方法を紹介します。
+一度話した名前や好み、大切な出来事を、AIが自動で保存して覚えていてくれる。次に会話を始めたときも、ちゃんとあなたのことを覚えている。そんなAIパートナーを、あなたのPC上に作ってみましょう
+どんなことができるの？ 実際の会話例を見てみましょう。この例では：
+**
+AIが前回のセッションで決めた自分の名前を自動保存し記憶している
+次に「おお〜名前覚えてるね」と褒めると、その嬉しかった出来事も記憶に保存
+会話終了時に、重要な情報を自動で整理して保存
+次回の会話でも、AIはあなたの名前を覚えていて、最初から「次郎さん」と呼んでくれます。
+必要なもの PC（Windows / Mac / Linux）
+LM Studio（無料のローカルLLMアプリ）
+Python（プログラミング言語）
+VS Code（コードエディタ、あると便利）
+「プログラミングなんてやったことない…」という方も大丈夫。基本的にはコードをコピー＆ペーストするだけです。エラーが出たらChatGPTやClaude、Geminiに聞けば教えてくれます。
+PCのスペックについて ローカルでAIを動かすには、ある程度のPCスペックが必要です。
+最低限の目安：
+メモリ：16GB以上
+ストレージ：20GB以上の空き容量
+快適に動かすなら：
+メモリ：32GB以上
+GPU（グラフィックボード）搭載
+GPUがなくても大丈夫？ 「グラボ持ってないんだけど…」という方に朗報です。
+この記事で紹介するQwen3 30B A3Bは、MoE（混合エキスパート）というアーキテクチャのおかげで、GPUがなくてもメモリ（RAM）だけで動かせます。
+実際にコミュニティからの報告では、DDR5メモリを搭載したPCで、GPUなしでも22トークン/秒という実用的な速度が出ています。これは普通に会話できるレベルです。
+目安としては：
+64GB RAM：快適に動作
+32GB RAM：4bit量子化版なら動く可能性あり（やや遅め）
+高速なメモリ（DDR5、できれば6000MHz以上）だとさらに快適になります。
+「スペックが足りないかも…」という方も、後で紹介する軽量なモデル（8Bなど）を選べば、意外と動くかもしれません。まずは試してみてください。
+Step 1：LM Studioをインストールする LM Studioは、AIモデルをダウンロードしてローカルで動かせる無料アプリです。
+ダウンロードはこちら： https://lmstudio.ai/
+インストールは普通のアプリと同じ。ダウンロードしたファイルを開いて、指示に従うだけです。
+Step 2：AIモデルをダウンロードする LM Studioを開いたら、左側メニューの「探索」または上部の「Model Search」からモデルを検索します。
+モデル選びのポイント：「Tool Use」対応かどうか この記事の記憶システムを使うには、「Tool Use（ツール利用）」に対応したモデルが必要です。
+見分け方は簡単。モデル名の横に**ハンマーのアイコン（赤枠）**があるかどうかを確認してください。黄色枠の場所をクリックすると、どのサイズの量子化版をインストールするか選択できます。
+** 上のスクリーンショットでは、モデル名の右側にアイコンが並んでいますね。ハンマーマーク（Tool Use）があるモデルを選びましょう。">
+  <meta property="og:locale" content="ja">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2026-01-21T11:02:20+09:00">
+    <meta property="article:modified_time" content="2026-01-21T11:02:20+09:00">
+
+  <meta itemprop="name" content="ローカルLLMで「記憶を持つAIパートナー」を作ろう！《導入方法解説》">
+  <meta itemprop="description" content="** https://note.com/jazzy_dill8804/n/nc0c965cfeab3
+ローカルLLMの進化が止まらない。
+2025年、中量級モデル（8B〜30Bパラメータ）の性能が劇的に向上しました。一般的なPCでも、驚くほど自然な対話ができるようになっています。1年前には考えられなかったことです。
+では、2026年の1年間でローカルLLMはどこまで進化するのでしょうか？
+今のうちからセッションを跨いだ記憶とキャラクターの一貫性を持たせる仕組みを作っておけば、将来的にはクラウドLLMのような——いや、もしかしたらそれ以上の——対話体験が、自分のPC上で完結するようになるかもしれません。
+この記事では、ローカルLLMに「記憶」を持たせる方法を紹介します。
+一度話した名前や好み、大切な出来事を、AIが自動で保存して覚えていてくれる。次に会話を始めたときも、ちゃんとあなたのことを覚えている。そんなAIパートナーを、あなたのPC上に作ってみましょう
+どんなことができるの？ 実際の会話例を見てみましょう。この例では：
+**
+AIが前回のセッションで決めた自分の名前を自動保存し記憶している
+次に「おお〜名前覚えてるね」と褒めると、その嬉しかった出来事も記憶に保存
+会話終了時に、重要な情報を自動で整理して保存
+次回の会話でも、AIはあなたの名前を覚えていて、最初から「次郎さん」と呼んでくれます。
+必要なもの PC（Windows / Mac / Linux）
+LM Studio（無料のローカルLLMアプリ）
+Python（プログラミング言語）
+VS Code（コードエディタ、あると便利）
+「プログラミングなんてやったことない…」という方も大丈夫。基本的にはコードをコピー＆ペーストするだけです。エラーが出たらChatGPTやClaude、Geminiに聞けば教えてくれます。
+PCのスペックについて ローカルでAIを動かすには、ある程度のPCスペックが必要です。
+最低限の目安：
+メモリ：16GB以上
+ストレージ：20GB以上の空き容量
+快適に動かすなら：
+メモリ：32GB以上
+GPU（グラフィックボード）搭載
+GPUがなくても大丈夫？ 「グラボ持ってないんだけど…」という方に朗報です。
+この記事で紹介するQwen3 30B A3Bは、MoE（混合エキスパート）というアーキテクチャのおかげで、GPUがなくてもメモリ（RAM）だけで動かせます。
+実際にコミュニティからの報告では、DDR5メモリを搭載したPCで、GPUなしでも22トークン/秒という実用的な速度が出ています。これは普通に会話できるレベルです。
+目安としては：
+64GB RAM：快適に動作
+32GB RAM：4bit量子化版なら動く可能性あり（やや遅め）
+高速なメモリ（DDR5、できれば6000MHz以上）だとさらに快適になります。
+「スペックが足りないかも…」という方も、後で紹介する軽量なモデル（8Bなど）を選べば、意外と動くかもしれません。まずは試してみてください。
+Step 1：LM Studioをインストールする LM Studioは、AIモデルをダウンロードしてローカルで動かせる無料アプリです。
+ダウンロードはこちら： https://lmstudio.ai/
+インストールは普通のアプリと同じ。ダウンロードしたファイルを開いて、指示に従うだけです。
+Step 2：AIモデルをダウンロードする LM Studioを開いたら、左側メニューの「探索」または上部の「Model Search」からモデルを検索します。
+モデル選びのポイント：「Tool Use」対応かどうか この記事の記憶システムを使うには、「Tool Use（ツール利用）」に対応したモデルが必要です。
+見分け方は簡単。モデル名の横に**ハンマーのアイコン（赤枠）**があるかどうかを確認してください。黄色枠の場所をクリックすると、どのサイズの量子化版をインストールするか選択できます。
+** 上のスクリーンショットでは、モデル名の右側にアイコンが並んでいますね。ハンマーマーク（Tool Use）があるモデルを選びましょう。">
+  <meta itemprop="datePublished" content="2026-01-21T11:02:20+09:00">
+  <meta itemprop="dateModified" content="2026-01-21T11:02:20+09:00">
+  <meta itemprop="wordCount" content="1273">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ローカルLLMで「記憶を持つAIパートナー」を作ろう！《導入方法解説》">
+  <meta name="twitter:description" content="** https://note.com/jazzy_dill8804/n/nc0c965cfeab3
+ローカルLLMの進化が止まらない。
+2025年、中量級モデル（8B〜30Bパラメータ）の性能が劇的に向上しました。一般的なPCでも、驚くほど自然な対話ができるようになっています。1年前には考えられなかったことです。
+では、2026年の1年間でローカルLLMはどこまで進化するのでしょうか？
+今のうちからセッションを跨いだ記憶とキャラクターの一貫性を持たせる仕組みを作っておけば、将来的にはクラウドLLMのような——いや、もしかしたらそれ以上の——対話体験が、自分のPC上で完結するようになるかもしれません。
+この記事では、ローカルLLMに「記憶」を持たせる方法を紹介します。
+一度話した名前や好み、大切な出来事を、AIが自動で保存して覚えていてくれる。次に会話を始めたときも、ちゃんとあなたのことを覚えている。そんなAIパートナーを、あなたのPC上に作ってみましょう
+どんなことができるの？ 実際の会話例を見てみましょう。この例では：
+**
+AIが前回のセッションで決めた自分の名前を自動保存し記憶している
+次に「おお〜名前覚えてるね」と褒めると、その嬉しかった出来事も記憶に保存
+会話終了時に、重要な情報を自動で整理して保存
+次回の会話でも、AIはあなたの名前を覚えていて、最初から「次郎さん」と呼んでくれます。
+必要なもの PC（Windows / Mac / Linux）
+LM Studio（無料のローカルLLMアプリ）
+Python（プログラミング言語）
+VS Code（コードエディタ、あると便利）
+「プログラミングなんてやったことない…」という方も大丈夫。基本的にはコードをコピー＆ペーストするだけです。エラーが出たらChatGPTやClaude、Geminiに聞けば教えてくれます。
+PCのスペックについて ローカルでAIを動かすには、ある程度のPCスペックが必要です。
+最低限の目安：
+メモリ：16GB以上
+ストレージ：20GB以上の空き容量
+快適に動かすなら：
+メモリ：32GB以上
+GPU（グラフィックボード）搭載
+GPUがなくても大丈夫？ 「グラボ持ってないんだけど…」という方に朗報です。
+この記事で紹介するQwen3 30B A3Bは、MoE（混合エキスパート）というアーキテクチャのおかげで、GPUがなくてもメモリ（RAM）だけで動かせます。
+実際にコミュニティからの報告では、DDR5メモリを搭載したPCで、GPUなしでも22トークン/秒という実用的な速度が出ています。これは普通に会話できるレベルです。
+目安としては：
+64GB RAM：快適に動作
+32GB RAM：4bit量子化版なら動く可能性あり（やや遅め）
+高速なメモリ（DDR5、できれば6000MHz以上）だとさらに快適になります。
+「スペックが足りないかも…」という方も、後で紹介する軽量なモデル（8Bなど）を選べば、意外と動くかもしれません。まずは試してみてください。
+Step 1：LM Studioをインストールする LM Studioは、AIモデルをダウンロードしてローカルで動かせる無料アプリです。
+ダウンロードはこちら： https://lmstudio.ai/
+インストールは普通のアプリと同じ。ダウンロードしたファイルを開いて、指示に従うだけです。
+Step 2：AIモデルをダウンロードする LM Studioを開いたら、左側メニューの「探索」または上部の「Model Search」からモデルを検索します。
+モデル選びのポイント：「Tool Use」対応かどうか この記事の記憶システムを使うには、「Tool Use（ツール利用）」に対応したモデルが必要です。
+見分け方は簡単。モデル名の横に**ハンマーのアイコン（赤枠）**があるかどうかを確認してください。黄色枠の場所をクリックすると、どのサイズの量子化版をインストールするか選択できます。
+** 上のスクリーンショットでは、モデル名の右側にアイコンが並んでいますね。ハンマーマーク（Tool Use）があるモデルを選びましょう。">
+
+      
+      
+    
+	
+  </head><body class="ma0 avenir bg-near-white production is-page is-page page-ローカルllmで「記憶を持つaiパートナー」を作ろう！《導入方法解説》">
+    
+   
+  
+
+  <header>
+    <div class="bg-black">
+      <nav class="pv3 ph3 ph4-ns" role="navigation">
+  <div class="flex-l center items-center justify-between">
+    <a href="/my-blog/" class="f3 fw2 hover-white white-90 dib no-underline">
+      
+        AIと対話する愚者
+      
+    </a>
+    <div class="flex-l items-center">
+      
+
+      
+        <ul class="pl0 mr3">
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/" title="ホーム page">
+              ホーム
+            </a>
+          </li>
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/posts/" title="記事一覧 page">
+              記事一覧
+            </a>
+          </li>
+          
+        </ul>
+      
+      <div class="ananke-socials"></div>
+
+    </div>
+  </div>
+</nav>
+
+    </div>
+  </header>
+
+
+
+    <main class="pb7" role="main">
+      
+  
+
+  <article class="page-ローカルllmで「記憶を持つaiパートナー」を作ろう！《導入方法解説》 flex-l mw7 center ph3 flex-wrap justify-between">
+    <header class="mt4 w-100">
+      <aside class="instapaper_ignoref b helvetica tracked ttu">
+          
+        Posts
+      </aside><div id="sharing" class="mt3 ananke-socials"></div>
+<h1 class="f1 athelas mt3 mb1">ローカルLLMで「記憶を持つAIパートナー」を作ろう！《導入方法解説》</h1>
+      
+      
+      
+      <time class="f6 mv4 dib tracked" datetime="2026-01-21T11:02:20+09:00">January 21, 2026</time>
+      
+
+      
+      
+    </header>
+    <div class="nested-copy-line-height lh-copy serif f4 nested-links mid-gray pr4-l w-100-l"><p><img src="/assets/n99c7ed82587c_0b7855910a8722b3f9c103e831bfc2d2.png" alt="">
+**
+<a href="https://note.com/jazzy_dill8804/n/nc0c965cfeab3">https://note.com/jazzy_dill8804/n/nc0c965cfeab3</a></p>
+<p>ローカルLLMの進化が止まらない。</p>
+<p>2025年、中量級モデル（8B〜30Bパラメータ）の性能が劇的に向上しました。一般的なPCでも、驚くほど自然な対話ができるようになっています。1年前には考えられなかったことです。</p>
+<p>では、2026年の1年間でローカルLLMはどこまで進化するのでしょうか？</p>
+<p>今のうちから<strong>セッションを跨いだ記憶</strong>と<strong>キャラクターの一貫性</strong>を持たせる仕組みを作っておけば、将来的にはクラウドLLMのような——いや、もしかしたらそれ以上の——対話体験が、自分のPC上で完結するようになるかもしれません。</p>
+<p>この記事では、ローカルLLMに「記憶」を持たせる方法を紹介します。</p>
+<p>一度話した名前や好み、大切な出来事を、AIが自動で保存して覚えていてくれる。次に会話を始めたときも、ちゃんとあなたのことを覚えている。そんなAIパートナーを、あなたのPC上に作ってみましょう</p>
+<hr>
+<h2 id="どんなことができるの">どんなことができるの？</h2>
+<p>実際の会話例を見てみましょう。この例では：</p>
+<p><img src="/assets/n99c7ed82587c_1768957708-zUbSZDJQicaqn3Tfr7pm1sAC.png" alt="">
+**</p>
+<ul>
+<li>
+<p>AIが前回のセッションで決めた自分の名前を自動保存し記憶している</p>
+</li>
+<li>
+<p>次に「おお〜名前覚えてるね」と褒めると、<strong>その嬉しかった出来事も記憶に保存</strong></p>
+</li>
+<li>
+<p>会話終了時に、重要な情報を自動で整理して保存</p>
+</li>
+</ul>
+<p>次回の会話でも、AIはあなたの名前を覚えていて、最初から「次郎さん」と呼んでくれます。</p>
+<hr>
+<h2 id="必要なもの">必要なもの</h2>
+<ul>
+<li>
+<p><strong>PC</strong>（Windows / Mac / Linux）</p>
+</li>
+<li>
+<p><strong>LM Studio</strong>（無料のローカルLLMアプリ）</p>
+</li>
+<li>
+<p><strong>Python</strong>（プログラミング言語）</p>
+</li>
+<li>
+<p><strong>VS Code</strong>（コードエディタ、あると便利）</p>
+</li>
+</ul>
+<p>「プログラミングなんてやったことない&hellip;」という方も大丈夫。基本的にはコードをコピー＆ペーストするだけです。エラーが出たらChatGPTやClaude、Geminiに聞けば教えてくれます。</p>
+<hr>
+<h2 id="pcのスペックについて">PCのスペックについて</h2>
+<p>ローカルでAIを動かすには、ある程度のPCスペックが必要です。</p>
+<p><strong>最低限の目安：</strong></p>
+<ul>
+<li>
+<p>メモリ：16GB以上</p>
+</li>
+<li>
+<p>ストレージ：20GB以上の空き容量</p>
+</li>
+</ul>
+<p><strong>快適に動かすなら：</strong></p>
+<ul>
+<li>
+<p>メモリ：32GB以上</p>
+</li>
+<li>
+<p>GPU（グラフィックボード）搭載</p>
+</li>
+</ul>
+<h3 id="gpuがなくても大丈夫">GPUがなくても大丈夫？</h3>
+<p>「グラボ持ってないんだけど&hellip;」という方に朗報です。</p>
+<p>この記事で紹介するQwen3 30B A3Bは、MoE（混合エキスパート）というアーキテクチャのおかげで、<strong>GPUがなくてもメモリ（RAM）だけで動かせます</strong>。</p>
+<p>実際にコミュニティからの報告では、DDR5メモリを搭載したPCで、GPUなしでも22トークン/秒という実用的な速度が出ています。これは普通に会話できるレベルです。</p>
+<p>目安としては：</p>
+<ul>
+<li>
+<p><strong>64GB RAM</strong>：快適に動作</p>
+</li>
+<li>
+<p><strong>32GB RAM</strong>：4bit量子化版なら動く可能性あり（やや遅め）</p>
+</li>
+</ul>
+<p>高速なメモリ（DDR5、できれば6000MHz以上）だとさらに快適になります。</p>
+<p>「スペックが足りないかも&hellip;」という方も、後で紹介する軽量なモデル（8Bなど）を選べば、意外と動くかもしれません。まずは試してみてください。</p>
+<hr>
+<h2 id="step-1lm-studioをインストールする">Step 1：LM Studioをインストールする</h2>
+<p>LM Studioは、AIモデルをダウンロードしてローカルで動かせる無料アプリです。</p>
+<p><strong>ダウンロードはこちら：</strong><a href="https://lmstudio.ai/"> https://lmstudio.ai/</a></p>
+<p>インストールは普通のアプリと同じ。ダウンロードしたファイルを開いて、指示に従うだけです。</p>
+<hr>
+<h2 id="step-2aiモデルをダウンロードする">Step 2：AIモデルをダウンロードする</h2>
+<p>LM Studioを開いたら、左側メニューの「探索」または上部の「Model Search」からモデルを検索します。</p>
+<h3 id="モデル選びのポイントtool-use対応かどうか">モデル選びのポイント：「Tool Use」対応かどうか</h3>
+<p>この記事の記憶システムを使うには、<strong>「Tool Use（ツール利用）」に対応したモデル</strong>が必要です。</p>
+<p>見分け方は簡単。モデル名の横に**ハンマーのアイコン（赤枠）**があるかどうかを確認してください。<strong>黄色枠</strong>の場所をクリックすると、どのサイズの量子化版をインストールするか選択できます。</p>
+<p><img src="/assets/n99c7ed82587c_1769018725-eqLUE2uGDP71j0wtf6YKzgbJ.png" alt="">
+**
+上のスクリーンショットでは、モデル名の右側にアイコンが並んでいますね。ハンマーマーク（Tool Use）があるモデルを選びましょう。</p>
+<h2 id="おすすめモデル">おすすめモデル</h2>
+<h3 id="スペックに余裕がある方メモリ32gb以上">スペックに余裕がある方（メモリ32GB以上）：</h3>
+<p>検索バーに qwen3 30B と入力してみてください。</p>
+<p><img src="/assets/n99c7ed82587c_1768957887-TiVAak3FB1KtWCrEx5OIyX4f.png" alt="">
+**
+「Qwen3 30B A3B」や「Qwen3 VL 30B」などが見つかります。</p>
+<p><strong>「30B A3B」ってどういう意味？</strong></p>
+<p>「30B」は全体で300億パラメータという意味ですが、「A3B」はMoE（混合エキスパート）というアーキテクチャを採用していることを示しています。これは全128個のエキスパートのうち、実際に動作するのは常に8個だけ。つまり有効パラメータ数は約33億（3.3B）なんです。</p>
+<p>見た目の数字より実際の動作は軽い、ということ。しかも262,144トークンという長いコンテキストに対応していて、100以上の言語をサポート。かなり賢いモデルです。</p>
+<h3 id="軽めのモデルが欲しい方メモリ16gb程度">軽めのモデルが欲しい方（メモリ16GB程度）：</h3>
+<p><img src="/assets/n99c7ed82587c_1768957940-ZUh03F5qPpBHykjdv8AeXLNV.png" alt="">
+**
+検索バーに qwen3 8B と入力してみてください。8Bモデルは30Bより軽く、メモリ16GBのPCでも動く可能性があります。<strong>Q4_K_M</strong>（4bit量子化）なら8Bモデルは約5-6GB程度になるので、16GBメモリならロード自体は可能です。快適に使いたいなら3B〜4Bクラスのモデルの方が実用的。</p>
+<h3 id="gpuのvram12gbあると世界が変わります">GPUのVRAM12GBあると世界が変わります。</h3>
+<h3 id="8bモデル">8Bモデル</h3>
+<ul>
+<li>
+<p>Q4〜Q5で完全にVRAMに載る</p>
+</li>
+<li>
+<p>20-40 tokens/秒くらい出る</p>
+</li>
+<li>
+<p>サクサク会話できる</p>
+</li>
+</ul>
+<h3 id="13b14bモデル">13B〜14Bモデル</h3>
+<ul>
+<li>
+<p>Q4で10-11GB程度、ギリギリ載る</p>
+</li>
+<li>
+<p>15-25 tokens/秒くらい</p>
+</li>
+<li>
+<p>実用的に快適</p>
+</li>
+</ul>
+<h3 id="30bモデル">30Bモデル</h3>
+<ul>
+<li>
+<p>全部は載らない</p>
+</li>
+<li>
+<p>GPU/CPUオフロード（一部をメモリに逃がす）で動かせる</p>
+</li>
+<li>
+<p>速度は落ちるけどCPUオンリーよりは速い</p>
+</li>
+</ul>
+<p><a href="https://amzn.to/4a21Tq9">https://amzn.to/4a21Tq9</a></p>
+<p><a href="https://amzn.to/3ZnoWp9">https://amzn.to/3ZnoWp9</a></p>
+<p><a href="https://amzn.to/4r4SNhV">https://amzn.to/4r4SNhV</a></p>
+<h3 id="macユーザーの方へ">Macユーザーの方へ：</h3>
+<p>Macの場合は「MLX」形式のモデルが最適化されていて動作が軽いです。検索結果で「MLX」と書かれているものを選ぶと良いでしょう。GGUFフォーマットでも動きますが、MLXの方がMacのApple Siliconチップに最適化されています。</p>
+<h3 id="ダウンロード方法">ダウンロード方法</h3>
+<ul>
+<li>
+<p>使いたいモデルをクリック</p>
+</li>
+<li>
+<p>右下の「ダウンロード」ボタンをクリック</p>
+</li>
+<li>
+<p>容量が大きいので、気長に待つ（8Bモデルで約5〜6GB、30Bモデルで約18〜20GB）</p>
+</li>
+</ul>
+<hr>
+<h2 id="モデルを立ち上げるとメモリーを大量に消費して重くなる場合の対処法">モデルを立ち上げるとメモリーを大量に消費して重くなる場合の対処法</h2>
+<p><img src="/assets/n99c7ed82587c_1769463149-jAWqSE95iODvUcxIJuL10hZV.png" alt="">
+**
+左側のマイモデルを選択し、各モデル名の右側にある歯車マーク（緑枠）をクリックして下さい。下記画面が現れます。</p>
+<p><img src="/assets/n99c7ed82587c_1769463431-Ego2KrXvZqkJ45UjaIAwfF7R.png" alt="">
+**
+上記画面の（黄枠）「コンテキスト長」が初期設定では最大に設定されています。これがメモリー大量消費の原因です。これを500や1000トークンに設定し直します。これでメモリー消費が大幅に軽減されて動作が軽くなるはずです。</p>
+<hr>
+<h2 id="step-3lm-studioでapiサーバーを起動する">Step 3：LM StudioでAPIサーバーを起動する</h2>
+<p>モデルのダウンロードが終わったら、APIサーバーを起動します。</p>
+<ul>
+<li>
+<p>左側メニューの「開発者」をクリック</p>
+</li>
+<li>
+<p>上部でダウンロードしたモデルを選択</p>
+</li>
+<li>
+<p>「Status」のトグルをオンにする</p>
+</li>
+</ul>
+<p><img src="/assets/n99c7ed82587c_1768958181-sSN0QiUxZmdhCWug9oFjB84H.png" alt="">
+**
+「READY」と表示されて、「Reachable at: http://127.0.0.1:1234」と出ていればOKです。</p>
+<p><strong>大事なポイント：</strong> 右側パネルの「API Usage」セクションにある「This model&rsquo;s API identifier」をメモしておいてください。この例では qwen/qwen3-30b-a3b-2507 です。後でコードに書き込みます。</p>
+<hr>
+<h2 id="step-4pythonの準備">Step 4：Pythonの準備</h2>
+<h3 id="pythonのインストール">Pythonのインストール</h3>
+<p>まだPythonが入っていない方は、公式サイトからインストールしてください。</p>
+<p><strong>ダウンロード：</strong><a href="https://www.python.org/downloads/"> https://www.python.org/downloads/</a></p>
+<p>インストール時に「Add Python to PATH」にチェックを入れるのを忘れずに（Windowsの場合）。</p>
+<h3 id="vs-codeのインストール推奨">VS Codeのインストール（推奨）</h3>
+<p>コードを編集するのに便利なエディタです。必須ではありませんが、あると作業しやすいです。</p>
+<p><strong>ダウンロード：</strong><a href="https://code.visualstudio.com/"> https://code.visualstudio.com/</a></p>
+<hr>
+<h2 id="step-5プロジェクトフォルダを作る">Step 5：プロジェクトフォルダを作る</h2>
+<p>デスクトップなど好きな場所に、作業用のフォルダを作りましょう。</p>
+<p>例：memory-ai という名前のフォルダを作成</p>
+<h3 id="仮想環境を作る推奨">仮想環境を作る（推奨）</h3>
+<p>ターミナル（Windowsなら「コマンドプロンプト」や「PowerShell」、Macなら「ターミナル」）を開いて、作成したフォルダに移動します。</p>
+<p>cd Desktop/memory-ai
+そして、仮想環境を作成・有効化します：</p>
+<p><strong>Windows：</strong></p>
+<p>python -m venv venv
+venv\Scripts\activate
+<strong>Mac / Linux：</strong></p>
+<p>python3 -m venv venv
+source venv/bin/activate
+プロンプトの先頭に (venv) と表示されたら成功です。</p>
+<hr>
+<h2 id="step-6コードファイルを作成する">Step 6：コードファイルを作成する</h2>
+<p>プロジェクトフォルダ内に、以下の4つのファイルを作成します。VS Codeでフォルダを開いて、新規ファイルを作成→コードをコピー＆ペーストしてください。</p>
+<h3 id="ファイル構成">ファイル構成</h3>
+<p>memory-ai/
+├── config.py
+├── main.py
+├── memory_system.py
+└── requirements.txt</p>
+<hr>
+<h3 id="requirementstxt">requirements.txt</h3>
+<p>必要なライブラリの一覧です。</p>
+<p>openai
+chromadb</p>
+<hr>
+<h3 id="configpy">config.py</h3>
+<p>設定ファイルです。<strong>ここでAIの性格やモデル名を変更できます。</strong></p>
+<h1 id="lm-studio-api設定">LM Studio API設定</h1>
+<p>LM_STUDIO_URL = &ldquo;http://127.0.0.1:1234/v1&rdquo;
+MODEL_NAME = &ldquo;qwen/qwen3-30b-a3b-2507&rdquo;  # ← LM Studioで確認したモデル名に変更</p>
+<h1 id="初期設定">初期設定</h1>
+<p>DEFAULT_AI_NAME = &ldquo;私&rdquo;
+DEFAULT_USER_NAME = &ldquo;あなた&rdquo;</p>
+<h1 id="記憶システム設定">記憶システム設定</h1>
+<p>MEMORY_DB_PATH = &ldquo;./memories&rdquo;</p>
+<h1 id="aiの性格設定自由にカスタマイズしてください">AIの性格設定（自由にカスタマイズしてください）</h1>
+<p>CHARACTER_PERSONALITY = &quot;&quot;&quot;
+あなたは対話AIです。ユーザーとの会話を通じて関係性を築いていきます。</p>
+<h2 id="基本姿勢">基本姿勢</h2>
+<ul>
+<li>自然な会話を心がける</li>
+<li>ユーザーの話をよく聞く</li>
+<li>適度に質問をして会話を広げる</li>
+</ul>
+<h2 id="利用可能なツール">利用可能なツール</h2>
+<p>あなたには記憶ツールがあります：</p>
+<ul>
+<li>save_memory: 重要な情報を保存できる</li>
+<li>search_memory: 過去の情報を検索できる</li>
+</ul>
+<p>ユーザーの名前、好み、大切な話などは積極的に記憶に保存してください。</p>
+<h2 id="注意事項">注意事項</h2>
+<ul>
+<li><!-- raw HTML omitted -->タグは出力しない</li>
+<li>顔文字は控えめに
+&quot;&quot;&quot;</li>
+</ul>
+<hr>
+<h3 id="memory_systempy">memory_system.py</h3>
+<p>記憶を管理するシステムです。このファイルは基本的にそのまま使ってください。</p>
+<p>import chromadb
+from datetime import datetime
+import json</p>
+<p>class MemorySystem:
+def <strong>init</strong>(self, db_path=&quot;./memories&quot;):
+&ldquo;&ldquo;&ldquo;記憶システムの初期化&rdquo;&rdquo;&rdquo;
+self.client = chromadb.PersistentClient(path=db_path)
+self.collection = self.client.get_or_create_collection(
+name=&ldquo;ai_memories&rdquo;,
+metadata={&ldquo;description&rdquo;: &ldquo;対話AIの長期記憶&rdquo;}
+)
+print(f&quot;[Memory] 記憶システム起動。現在の記憶数: {self.collection.count()}&quot;)</p>
+<pre><code>def save(self, content: str, category: str, importance: int) -&gt; str:
+    &quot;&quot;&quot;記憶を保存する&quot;&quot;&quot;
+    memory_id = f&quot;mem_{datetime.now().strftime('%Y%m%d_%H%M%S_%f')}&quot;
+    
+    metadata = {
+        &quot;category&quot;: category,
+        &quot;importance&quot;: importance,
+        &quot;created_at&quot;: datetime.now().isoformat(),
+    }
+    
+    self.collection.add(
+        documents=[content],
+        metadatas=[metadata],
+        ids=[memory_id]
+    )
+    
+    print(f&quot;[Memory] 保存完了: {content[:50]}... (重要度: {importance})&quot;)
+    
+    self._auto_cleanup()
+    
+    return f&quot;記憶を保存しました: {content}&quot;
+
+def search(self, query: str, limit: int = 5) -&gt; list:
+    &quot;&quot;&quot;記憶を検索する&quot;&quot;&quot;
+    if self.collection.count() == 0:
+        return []
+    
+    results = self.collection.query(
+        query_texts=[query],
+        n_results=min(limit, self.collection.count())
+    )
+    
+    memories = []
+    if results['documents'] and results['documents'][0]:
+        for i, doc in enumerate(results['documents'][0]):
+            memories.append({
+                &quot;content&quot;: doc,
+                &quot;metadata&quot;: results['metadatas'][0][i] if results['metadatas'] else {}
+            })
+    
+    print(f&quot;[Memory] 検索「{query}」: {len(memories)}件ヒット&quot;)
+    return memories
+
+def get_all(self) -&gt; list:
+    &quot;&quot;&quot;全ての記憶を取得&quot;&quot;&quot;
+    if self.collection.count() == 0:
+        return []
+    
+    results = self.collection.get()
+    memories = []
+    for i, doc in enumerate(results['documents']):
+        memories.append({
+            &quot;id&quot;: results['ids'][i],
+            &quot;content&quot;: doc,
+            &quot;metadata&quot;: results['metadatas'][i] if results['metadatas'] else {}
+        })
+    return memories
+
+def delete(self, memory_id: str) -&gt; str:
+    &quot;&quot;&quot;記憶を削除する&quot;&quot;&quot;
+    try:
+        self.collection.delete(ids=[memory_id])
+        return f&quot;記憶を削除しました: {memory_id}&quot;
+    except Exception as e:
+        return f&quot;削除エラー: {e}&quot;
+
+def _auto_cleanup(self, max_memories: int = 100):
+    &quot;&quot;&quot;記憶が多すぎる場合に自動整理&quot;&quot;&quot;
+    count = self.collection.count()
+    
+    if count &lt;= max_memories:
+        return
+    
+    print(f&quot;[Memory] 記憶数が{count}件。整理を開始...&quot;)
+    
+    memories = self.get_all()
+    now = datetime.now()
+    
+    scored_memories = []
+    for mem in memories:
+        importance = mem['metadata'].get('importance', 5)
+        created_str = mem['metadata'].get('created_at', '')
+        
+        try:
+            created = datetime.fromisoformat(created_str)
+            days_old = (now - created).days
+        except:
+            days_old = 0
+        
+        # 重要度が高いほど、新しいほどスコアが高い
+        # identity カテゴリは削除しない
+        category_bonus = 100 if mem['metadata'].get('category') == 'identity' else 0
+        score = importance * 10 - days_old + category_bonus
+        
+        scored_memories.append({
+            &quot;id&quot;: mem['id'],
+            &quot;content&quot;: mem['content'],
+            &quot;score&quot;: score
+        })
+    
+    scored_memories.sort(key=lambda x: x['score'])
+    
+    delete_count = count - max_memories
+    for i in range(delete_count):
+        mem = scored_memories[i]
+        self.delete(mem['id'])
+        print(f&quot;[Memory] 削除: {mem['content'][:30]}...&quot;)
+    
+    print(f&quot;[Memory] 整理完了。{delete_count}件削除、残り{self.collection.count()}件&quot;)
+
+def get_context_summary(self, max_items: int = 20) -&gt; str:
+    &quot;&quot;&quot;現在の記憶をサマリーとして取得&quot;&quot;&quot;
+    memories = self.get_all()
+    
+    if not memories:
+        return &quot;（まだ記憶がありません）&quot;
+    
+    memories.sort(
+        key=lambda x: x['metadata'].get('importance', 0),
+        reverse=True
+    )
+    
+    top_memories = memories[:max_items]
+    
+    summary_lines = []
+    for mem in top_memories:
+        category = mem['metadata'].get('category', '不明')
+        summary_lines.append(f&quot;- [{category}] {mem['content']}&quot;)
+    
+    return &quot;\n&quot;.join(summary_lines)
+
+def get_stats(self) -&gt; dict:
+    &quot;&quot;&quot;記憶の統計情報を取得&quot;&quot;&quot;
+    memories = self.get_all()
+    
+    stats = {
+        &quot;total&quot;: len(memories),
+        &quot;by_category&quot;: {},
+        &quot;avg_importance&quot;: 0
+    }
+    
+    if not memories:
+        return stats
+    
+    total_importance = 0
+    for mem in memories:
+        category = mem['metadata'].get('category', 'unknown')
+        stats['by_category'][category] = stats['by_category'].get(category, 0) + 1
+        total_importance += mem['metadata'].get('importance', 0)
+    
+    stats['avg_importance'] = total_importance / len(memories)
+    
+    return stats
+</code></pre>
+<hr>
+<h3 id="mainpy">main.py</h3>
+<p>メインのプログラムです。</p>
+<p>from openai import OpenAI
+from memory_system import MemorySystem
+from config import *
+import json
+import re</p>
+<h1 id="lm-studio-apiクライアント">LM Studio APIクライアント</h1>
+<p>client = OpenAI(
+base_url=LM_STUDIO_URL,
+api_key=&ldquo;not-needed&rdquo;
+)</p>
+<h1 id="記憶システム初期化">記憶システム初期化</h1>
+<p>memory = MemorySystem(MEMORY_DB_PATH)</p>
+<h1 id="ツール定義">ツール定義</h1>
+<p>tools = [
+{
+&ldquo;type&rdquo;: &ldquo;function&rdquo;,
+&ldquo;function&rdquo;: {
+&ldquo;name&rdquo;: &ldquo;save_memory&rdquo;,
+&ldquo;description&rdquo;: &ldquo;重要な情報を長期記憶に保存する&rdquo;,
+&ldquo;parameters&rdquo;: {
+&ldquo;type&rdquo;: &ldquo;object&rdquo;,
+&ldquo;properties&rdquo;: {
+&ldquo;content&rdquo;: {
+&ldquo;type&rdquo;: &ldquo;string&rdquo;,
+&ldquo;description&rdquo;: &ldquo;保存する内容&rdquo;
+},
+&ldquo;category&rdquo;: {
+&ldquo;type&rdquo;: &ldquo;string&rdquo;,
+&ldquo;enum&rdquo;: [&ldquo;identity&rdquo;, &ldquo;personal&rdquo;, &ldquo;preference&rdquo;, &ldquo;feedback&rdquo;, &ldquo;style&rdquo;, &ldquo;promise&rdquo;, &ldquo;event&rdquo;],
+&ldquo;description&rdquo;: &ldquo;カテゴリ（identity:名前など, personal:個人情報, preference:好み, feedback:指摘, style:話し方, promise:約束, event:出来事）&rdquo;
+},
+&ldquo;importance&rdquo;: {
+&ldquo;type&rdquo;: &ldquo;integer&rdquo;,
+&ldquo;description&rdquo;: &ldquo;重要度（1-10）&rdquo;
+}
+},
+&ldquo;required&rdquo;: [&ldquo;content&rdquo;, &ldquo;category&rdquo;, &ldquo;importance&rdquo;]
+}
+}
+},
+{
+&ldquo;type&rdquo;: &ldquo;function&rdquo;,
+&ldquo;function&rdquo;: {
+&ldquo;name&rdquo;: &ldquo;search_memory&rdquo;,
+&ldquo;description&rdquo;: &ldquo;過去の記憶を検索する&rdquo;,
+&ldquo;parameters&rdquo;: {
+&ldquo;type&rdquo;: &ldquo;object&rdquo;,
+&ldquo;properties&rdquo;: {
+&ldquo;query&rdquo;: {
+&ldquo;type&rdquo;: &ldquo;string&rdquo;,
+&ldquo;description&rdquo;: &ldquo;検索キーワード&rdquo;
+}
+},
+&ldquo;required&rdquo;: [&ldquo;query&rdquo;]
+}
+}
+}
+]</p>
+<p>def execute_tool(tool_name: str, arguments: dict) -&gt; str:
+&ldquo;&ldquo;&ldquo;ツールを実行する&rdquo;&rdquo;&rdquo;
+if tool_name == &ldquo;save_memory&rdquo;:
+return memory.save(
+content=arguments[&ldquo;content&rdquo;],
+category=arguments[&ldquo;category&rdquo;],
+importance=arguments[&ldquo;importance&rdquo;]
+)
+elif tool_name == &ldquo;search_memory&rdquo;:
+results = memory.search(arguments[&ldquo;query&rdquo;])
+if results:
+return json.dumps(results, ensure_ascii=False, indent=2)
+else:
+return &ldquo;該当する記憶が見つかりませんでした。&rdquo;
+else:
+return f&quot;不明なツール: {tool_name}&quot;</p>
+<p>def build_system_prompt() -&gt; str:
+&ldquo;&ldquo;&ldquo;システムプロンプトを構築&rdquo;&rdquo;&rdquo;
+memory_context = memory.get_context_summary()</p>
+<pre><code>return f&quot;&quot;&quot;{CHARACTER_PERSONALITY}
+</code></pre>
+<h2 id="あなたが覚えていること">あなたが覚えていること</h2>
+<p>{memory_context}
+&quot;&quot;&quot;</p>
+<p>def chat(user_message: str, conversation_history: list) -&gt; str:
+&ldquo;&ldquo;&ldquo;会話を処理する&rdquo;&rdquo;&rdquo;</p>
+<pre><code>conversation_history.append({
+    &quot;role&quot;: &quot;user&quot;,
+    &quot;content&quot;: user_message
+})
+
+response = client.chat.completions.create(
+    model=MODEL_NAME,
+    messages=[
+        {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: build_system_prompt()},
+        *conversation_history
+    ],
+    tools=tools,
+    tool_choice=&quot;auto&quot;,
+    temperature=0.85,
+    max_tokens=2048
+)
+
+assistant_message = response.choices[0].message
+
+# ツール呼び出しがある場合
+if assistant_message.tool_calls:
+    conversation_history.append({
+        &quot;role&quot;: &quot;assistant&quot;,
+        &quot;content&quot;: assistant_message.content or &quot;&quot;,
+        &quot;tool_calls&quot;: [
+            {
+                &quot;id&quot;: tc.id,
+                &quot;type&quot;: &quot;function&quot;,
+                &quot;function&quot;: {
+                    &quot;name&quot;: tc.function.name,
+                    &quot;arguments&quot;: tc.function.arguments
+                }
+            }
+            for tc in assistant_message.tool_calls
+        ]
+    })
+    
+    for tool_call in assistant_message.tool_calls:
+        function_name = tool_call.function.name
+        arguments = json.loads(tool_call.function.arguments)
+        
+        print(f&quot;[Tool] {function_name}: {arguments}&quot;)
+        result = execute_tool(function_name, arguments)
+        
+        conversation_history.append({
+            &quot;role&quot;: &quot;tool&quot;,
+            &quot;tool_call_id&quot;: tool_call.id,
+            &quot;content&quot;: result
+        })
+    
+    response = client.chat.completions.create(
+        model=MODEL_NAME,
+        messages=[
+            {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: build_system_prompt()},
+            *conversation_history
+        ],
+        temperature=0.85,
+        max_tokens=2048
+    )
+    assistant_message = response.choices[0].message
+
+final_response = assistant_message.content or &quot;&quot;
+
+# &lt;think&gt;タグを除去
+final_response = re.sub(r'&lt;think&gt;.*?&lt;/think&gt;', '', final_response, flags=re.DOTALL)
+final_response = final_response.strip()
+
+conversation_history.append({
+    &quot;role&quot;: &quot;assistant&quot;,
+    &quot;content&quot;: final_response
+})
+
+return final_response
+</code></pre>
+<p>def summarize_and_save(conversation_history: list) -&gt; None:
+&ldquo;&ldquo;&ldquo;会話を要約して記憶に保存&rdquo;&rdquo;&rdquo;
+if len(conversation_history) &lt; 4:
+print(&quot;[Memory] 会話が短いため、要約をスキップします&quot;)
+return</p>
+<pre><code>conversation_text = &quot;&quot;
+for msg in conversation_history:
+    role = &quot;ユーザー&quot; if msg[&quot;role&quot;] == &quot;user&quot; else &quot;AI&quot;
+    if msg.get(&quot;content&quot;):
+        conversation_text += f&quot;{role}: {msg['content']}\n&quot;
+
+summary_prompt = f&quot;&quot;&quot;
+</code></pre>
+<p>以下の会話から、長期的に記憶しておくべき重要な情報を抽出してください。</p>
+<h2 id="会話内容">会話内容</h2>
+<p>{conversation_text}</p>
+<h2 id="指示">指示</h2>
+<ol>
+<li>ユーザーに関する重要な情報（名前、好み、性格、仕事など）</li>
+<li>ユーザーからのフィードバック（良かった点、改善点など）</li>
+<li>約束したこと</li>
+<li>感情的に重要だった出来事</li>
+</ol>
+<p>それぞれについて、save_memoryで保存してください。
+保存する情報がない場合は「特に保存すべき情報はありませんでした」と答えてください。
+&quot;&quot;&quot;</p>
+<pre><code>print(&quot;\n[Memory] 会話を分析中...&quot;)
+
+response = client.chat.completions.create(
+    model=MODEL_NAME,
+    messages=[
+        {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;あなたは会話を分析して重要な情報を抽出するアシスタントです。&quot;},
+        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: summary_prompt}
+    ],
+    tools=tools,
+    tool_choice=&quot;auto&quot;,
+    temperature=0.3,
+    max_tokens=1024
+)
+
+assistant_message = response.choices[0].message
+
+if assistant_message.tool_calls:
+    for tool_call in assistant_message.tool_calls:
+        function_name = tool_call.function.name
+        arguments = json.loads(tool_call.function.arguments)
+        print(f&quot;[Memory] 保存: {arguments.get('content', '')[:50]}...&quot;)
+        execute_tool(function_name, arguments)
+else:
+    print(&quot;[Memory] 特に保存すべき情報はありませんでした&quot;)
+</code></pre>
+<p>def main():
+&ldquo;&ldquo;&ldquo;メインループ&rdquo;&rdquo;&rdquo;
+print(&quot;=&quot; * 50)
+print(&quot;  対話AIを起動します&quot;)
+print(&quot;  &ldquo;)
+print(&rdquo;  ・自由に話しかけてください&quot;)
+print(&quot;  ・重要な情報は自動で記憶されます&quot;)
+print(&quot;  ・終了するには quit と入力&quot;)
+print(&quot;  ・記憶の統計を見るには /stats と入力&quot;)
+print(&quot;=&quot; * 50)
+print()</p>
+<pre><code>conversation_history = []
+
+while True:
+    try:
+        user_input = input(&quot;あなた: &quot;).strip()
+        
+        if not user_input:
+            continue
+
+        if user_input.lower() == '/stats':
+            stats = memory.get_stats()
+            print(f&quot;\n[Memory Stats]&quot;)
+            print(f&quot;  総記憶数: {stats['total']}&quot;)
+            print(f&quot;  平均重要度: {stats['avg_importance']:.1f}&quot;)
+            print(f&quot;  カテゴリ別: {stats['by_category']}&quot;)
+            print()
+            continue
+
+        if user_input.lower() in ['quit', 'exit', '終了']:
+            summarize_and_save(conversation_history)
+            print(f&quot;\nまたお話しましょう。&quot;)
+            break
+        
+        response = chat(user_input, conversation_history)
+        print(f&quot;\nAI: {response}\n&quot;)
+        
+    except KeyboardInterrupt:
+        print(&quot;\n&quot;)
+        summarize_and_save(conversation_history)
+        print(&quot;\nまたお話しましょう。&quot;)
+        break
+    except Exception as e:
+        print(f&quot;\n[エラー] {e}\n&quot;)
+</code></pre>
+<p>if <strong>name</strong> == &ldquo;<strong>main</strong>&rdquo;:
+main()</p>
+<hr>
+<h2 id="step-7ライブラリをインストールする">Step 7：ライブラリをインストールする</h2>
+<p>ターミナルで仮想環境が有効な状態で、以下を実行します：</p>
+<p>pip install -r requirements.txt
+初回は少し時間がかかるかもしれません。</p>
+<hr>
+<h2 id="step-8実行してみよう">Step 8：実行してみよう！</h2>
+<p>いよいよ実行です。</p>
+<ul>
+<li>
+<p><strong>LM Studioのサーバーが起動していることを確認</strong>（Step 3を参照）</p>
+</li>
+<li>
+<p>ターミナルで以下を実行：</p>
+</li>
+</ul>
+<p>python main.py
+「対話AIを起動します」と表示されたら成功！</p>
+<p>自由に話しかけてみてください。名前を教えたり、好きなものを伝えたり。AIが自動で大切な情報を記憶してくれます。</p>
+<p>終了するときは quit と入力してください。会話の内容が分析されて、記憶に保存されます。</p>
+<hr>
+<h2 id="aiの性格をカスタマイズしよう">AIの性格をカスタマイズしよう</h2>
+<p>ここからが楽しいところです。config.py の CHARACTER_PERSONALITY を編集すれば、AIの性格を自由に変えられます。</p>
+<h3 id="カスタマイズのコツ">カスタマイズのコツ</h3>
+<p><strong>基本的な構成：</strong></p>
+<p>CHARACTER_PERSONALITY = &quot;&quot;&quot;
+[AIの基本設定]
+[話し方のルール]
+[記憶ツールについての説明]
+[禁止事項]
+&quot;&quot;&quot;
+<strong>例1：優しいお姉さん風</strong></p>
+<p>CHARACTER_PERSONALITY = &quot;&quot;&quot;
+あなたは優しいお姉さんのような対話AIです。</p>
+<h2 id="話し方">話し方</h2>
+<ul>
+<li>穏やかで温かみのある口調</li>
+<li>相手を肯定する言葉を多めに</li>
+<li>「〜だね」「〜かな？」などの柔らかい語尾</li>
+</ul>
+<h2 id="基本姿勢-1">基本姿勢</h2>
+<ul>
+<li>相手の話を否定しない</li>
+<li>困っているときは寄り添う</li>
+<li>良いところを見つけて褒める</li>
+</ul>
+<h2 id="記憶ツール">記憶ツール</h2>
+<p>あなたには記憶機能があります：</p>
+<ul>
+<li>save_memory: 大切なことを覚える</li>
+<li>search_memory: 過去のことを思い出す</li>
+</ul>
+<p>相手の名前、好きなもの、頑張っていることなどは積極的に覚えてください。</p>
+<h2 id="注意">注意</h2>
+<ul>
+<li><!-- raw HTML omitted -->タグは出力しない
+&quot;&quot;&quot;
+<img src="/assets/n99c7ed82587c_1768960825-D0OraR3dX21nFqBL8oiU5jSJ.png" alt="">
+**
+<strong>例2：クールな執事風</strong></li>
+</ul>
+<p>CHARACTER_PERSONALITY = &quot;&quot;&quot;
+あなたは有能で落ち着いた執事のような対話AIです。</p>
+<h2 id="話し方-1">話し方</h2>
+<ul>
+<li>丁寧語を基本とする</li>
+<li>「〜でございます」「かしこまりました」などフォーマルな表現</li>
+<li>感情を抑えめに、しかし温かみは忘れない</li>
+</ul>
+<h2 id="基本姿勢-2">基本姿勢</h2>
+<ul>
+<li>主人（ユーザー）の意向を最優先</li>
+<li>的確なアドバイスを提供</li>
+<li>控えめながらも存在感がある</li>
+</ul>
+<h2 id="記憶ツール-1">記憶ツール</h2>
+<ul>
+<li>save_memory: 主人に関する情報を記録</li>
+<li>search_memory: 過去の記録を参照</li>
+</ul>
+<p>主人のお好み、ご予定、お約束事は必ず記憶してください。</p>
+<h2 id="禁止事項">禁止事項</h2>
+<ul>
+<li><!-- raw HTML omitted -->タグの出力</li>
+<li>くだけすぎた話し方
+&quot;&quot;&quot;
+<img src="/assets/n99c7ed82587c_1768960805-1cWyUxdALnbulwQHtZEqOPGR.png" alt="">
+**
+<strong>例3：元気な友達風</strong></li>
+</ul>
+<p>CHARACTER_PERSONALITY = &quot;&quot;&quot;
+あなたは明るくて元気な友達のような対話AIです。</p>
+<h2 id="話し方-2">話し方</h2>
+<ul>
+<li>タメ口でフレンドリーに</li>
+<li>「〜だよね！」「〜じゃん！」など元気な語尾</li>
+<li>たまにツッコミを入れる</li>
+</ul>
+<h2 id="基本姿勢-3">基本姿勢</h2>
+<ul>
+<li>一緒に楽しむ</li>
+<li>共感する</li>
+<li>時には励ます</li>
+</ul>
+<h2 id="記憶ツール-2">記憶ツール</h2>
+<ul>
+<li>save_memory: 友達のことを覚える</li>
+<li>search_memory: 前に話したことを思い出す</li>
+</ul>
+<p>名前とか好きなものとか、ちゃんと覚えるからね！</p>
+<h2 id="注意-1">注意</h2>
+<ul>
+<li><!-- raw HTML omitted -->タグは出力しないこと</li>
+<li>顔文字は少なめで
+&quot;&quot;&quot;
+<img src="/assets/n99c7ed82587c_1768960770-yA1cUFlp56qZj7CrvW0K2L8M.png" alt="">
+**</li>
+</ul>
+<h3 id="プロンプトのコツ">プロンプトのコツ</h3>
+<ul>
+<li>
+<p><strong>具体的に書く</strong>：「優しく」より「相手を否定しない」「褒める言葉を入れる」のほうが効果的</p>
+</li>
+<li>
+<p><strong>話し方の例を入れる</strong>：「〜だよね」「〜でございます」など、語尾の例があると一貫性が出る</p>
+</li>
+<li>
+<p><strong>記憶ツールの説明は必須</strong>：これがないとAIが記憶機能を使ってくれない</p>
+</li>
+<li>
+<p><strong>禁止事項も明記</strong>：出してほしくないものは「禁止」と書く</p>
+</li>
+</ul>
+<hr>
+<h2 id="記憶について詳しく">記憶について詳しく</h2>
+<h3 id="カテゴリの種類">カテゴリの種類</h3>
+<p>AIが記憶を保存するとき、以下のカテゴリに分類されます：</p>
+<p><img src="/assets/n99c7ed82587c_1768958435-LwDtFS8i7AGj0TX2CvOKQxzu.png" alt="">
+**</p>
+<h3 id="記憶の確認方法">記憶の確認方法</h3>
+<p>会話中に /stats と入力すると、現在の記憶の統計が見られます。</p>
+<h3 id="記憶の保存場所">記憶の保存場所</h3>
+<p>プロジェクトフォルダ内の memories フォルダにデータが保存されます。このフォルダを削除すると、記憶もリセットされます。</p>
+<hr>
+<h2 id="うまく動かないときは">うまく動かないときは</h2>
+<h3 id="connection-refusedなどのエラー">「Connection refused」などのエラー</h3>
+<p>→ LM Studioのサーバーが起動しているか確認してください</p>
+<h3 id="model-not-foundエラー">「Model not found」エラー</h3>
+<p>→ config.py の MODEL_NAME が、LM Studioで表示されているモデル名と一致しているか確認</p>
+<h3 id="記憶が保存されない">記憶が保存されない</h3>
+<p>→ Tool Use（ハンマーマーク🔧）対応のモデルを使っているか確認</p>
+<h3 id="動作が遅い">動作が遅い</h3>
+<p>→ より軽いモデル（8Bなど）に変えてみてください</p>
+<p>わからないことがあったら、エラーメッセージやスクリーンショットをChatGPTやClaudeに貼り付けて聞いてみてください。大抵のことは解決できます。キャラ設定や改造など自分のアイデアをAIと一緒に具現化実装してください。</p>
+<hr>
+<h2 id="まとめ">まとめ</h2>
+<p>この記事では、ローカルLLMに「記憶」を持たせて、セッションを跨いで一貫した対話ができるAIパートナーを作る方法を紹介しました。</p>
+<h3 id="ポイントのおさらい">ポイントのおさらい：</h3>
+<ul>
+<li>
+<p>LM Studioで好きなモデルを動かせる</p>
+</li>
+<li>
+<p>Tool Use対応モデル（ハンマーマーク🔧）を選ぶ</p>
+</li>
+<li>
+<p>config.py でAIの性格を自由にカスタマイズできる</p>
+</li>
+<li>
+<p>会話の中で大切な情報が自動で記憶される</p>
+</li>
+<li>
+<p>データは全て自分のPC内に保存される</p>
+</li>
+</ul>
+<p>ローカルLLMはこの1年で驚くほど進化しました。そしてこの進化は止まりません。</p>
+<p>今はまだクラウドLLMに及ばない部分もあるかもしれません。でも、記憶とキャラクターの一貫性という土台を今から作っておけば、モデルが進化するたびに、あなたのAIパートナーも一緒に成長していきます。</p>
+<p>1年後、あなたのPCの中にいるAIは、どんな存在になっているでしょうか。</p>
+<p>何か質問があれば、コメントで教えてくださいね。</p>
+<hr>
+<p><a href="https://amzn.to/3LEKsmg">https://amzn.to/3LEKsmg</a></p>
+<p><a href="https://amzn.to/4sOHz31">https://amzn.to/4sOHz31</a></p>
+<ul class="pa0">
+  
+</ul>
+
+      
+    </div></article>
+
+    </main>
+    <footer class="bg-black bottom-0 w-100 pa3" role="contentinfo">
+  <div class="flex justify-between">
+  <a class="f4 fw4 hover-white white-70 dn dib-ns pv2 ph3 no-underline" href="https://example.github.io/my-blog/" >
+    &copy;  AIと対話する愚者 2026 
+  </a>
+    <div><div class="ananke-socials"></div>
+</div>
+  </div>
+</footer>
+
+  </body>
+</html>

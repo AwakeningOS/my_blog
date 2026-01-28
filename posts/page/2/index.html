@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    
+    <title>AIと対話する愚者</title>
+    <meta name="viewport" content="width=device-width,minimum-scale=1">
+    <meta name="description" content="LLMの改造・実験記録ノート">
+    <meta name="generator" content="Hugo 0.147.0">
+    
+    
+    
+      <meta name="robots" content="index, follow">
+    
+    
+
+    
+<link rel="stylesheet" href="/my-blog/ananke/css/main.min.d05fb5f317fcf33b3a52936399bdf6f47dc776516e1692e412ec7d76f4a5faa2.css" >
+
+
+
+
+    
+
+
+    
+      
+
+    
+
+    
+    
+      <link href="/my-blog/posts/index.xml" rel="alternate" type="application/rss+xml" title="AIと対話する愚者" />
+      <link href="/my-blog/posts/index.xml" rel="feed" type="application/rss+xml" title="AIと対話する愚者" />
+      
+    
+
+    
+      <link rel="canonical" href="https://example.github.io/my-blog/posts/">
+    
+
+    
+    
+    <meta property="og:url" content="https://example.github.io/my-blog/posts/">
+  <meta property="og:site_name" content="AIと対話する愚者">
+  <meta property="og:title" content="Posts">
+  <meta property="og:description" content="LLMの改造・実験記録ノート">
+  <meta property="og:locale" content="ja">
+  <meta property="og:type" content="website">
+
+  <meta itemprop="name" content="Posts">
+  <meta itemprop="description" content="LLMの改造・実験記録ノート">
+  <meta itemprop="datePublished" content="2026-01-28T13:29:49+09:00">
+  <meta itemprop="dateModified" content="2026-01-28T13:29:49+09:00">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Posts">
+  <meta name="twitter:description" content="LLMの改造・実験記録ノート">
+
+      
+      
+    
+	
+  </head><body class="ma0 avenir bg-near-white production is-section is-section">
+    
+
+  <header>
+    <div class="pb3-m pb6-l bg-black">
+      <nav class="pv3 ph3 ph4-ns" role="navigation">
+  <div class="flex-l center items-center justify-between">
+    <a href="/my-blog/" class="f3 fw2 hover-white white-90 dib no-underline">
+      
+        AIと対話する愚者
+      
+    </a>
+    <div class="flex-l items-center">
+      
+
+      
+        <ul class="pl0 mr3">
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/" title="ホーム page">
+              ホーム
+            </a>
+          </li>
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/posts/" title="記事一覧 page">
+              記事一覧
+            </a>
+          </li>
+          
+        </ul>
+      
+      <div class="ananke-socials"></div>
+
+    </div>
+  </div>
+</nav>
+
+      <div class="tc-l pv3 ph3 ph4-ns">
+        <h1 class="f2 f-subheadline-l fw2 light-silver mb0 lh-title">
+          Posts
+        </h1>
+        
+      </div>
+    </div>
+  </header>
+
+
+    <main class="pb7" role="main">
+      
+
+  <article class="pa3 pa4-ns nested-copy-line-height">
+    <section class="cf ph3 ph5-l pv3 pv4-l f4 tc-l center measure-wide lh-copy nested-links mid-gray">
+      
+    </section>
+    <aside class="flex-ns mt5 flex-wrap justify-around">
+      
+        <div class="w-100 w-30-l mb4 relative bg-white">
+            <div class="mb3 pa4 mid-gray overflow-hidden">
+    
+      <div class="f6">
+        January 25, 2026
+      </div>
+    
+    <h1 class="f3 near-black">
+      <a href="/my-blog/posts/lora%E3%81%AE%E9%99%90%E7%95%8C%E3%81%AA%E3%81%9C%E5%B1%80%E6%89%80%E7%9A%84%E3%81%AA%E8%AA%BF%E6%95%B4%E3%81%A7%E3%81%AF%E8%A8%88%E7%AE%97%E8%83%BD%E5%8A%9B%E3%81%AF%E5%90%91%E4%B8%8A%E3%81%97%E3%81%AA%E3%81%84%E3%81%AE%E3%81%8B/" class="link black dim">
+        LoRAの限界：なぜ局所的な調整では「計算能力」は向上しないのか？
+      </a>
+    </h1>
+    <div class="nested-links f5 lh-copy nested-copy-line-height">
+      <p><img src="/assets/n11501295303c_956f6c56b290117ec7f773b2478a5aa7.png" alt="">
+**</p>
+<h2 id="はじめに">はじめに</h2>
+<p>参考記事「<a href="https://note.com/jazzy_dill8804/n/n563aaa6e43a5?sub_rt=share_sb">AGIへの道：量子コンピューターによる意味ベクトル空間の大域的最適化</a>」では、LLMの本質が「トークン間のベクトル接続の質」にあることを論じた。</p>
+<p>今回は、その理論的考察を踏まえた実践的な知見を共有する。様々なLoRAによる実験を重ねてきた中で、<strong>局所的な調整では計算能力がむしろ低下する可能性が高い</strong>ことが見えてきた。これは大域的整合性の重要性を示唆しているのかもしれない。</p>
+<hr>
+<h2 id="llmの本質トークン接続が全て">LLMの本質：トークン接続が全て</h2>
+<p>まず前提を確認しておこう。</p>
+<p>LLMは「理解」していない。「気づいて」いない。「計算」していない。</p>
+<p>LLMがやっていることは、ただ一つ：</p>
+<p><strong>次のトークンを予測する</strong></p>
+<p>入力: 「2 + 3 = 」
+処理: P(次のトークン | 「2 + 3 = 」)
+出力: 「5」（最も確率が高い）
+「5」が出力されるのは、LLMが足し算を理解しているからではない。「2」「+」「3」「=」というトークン列の後に「5」が来る確率が最も高くなるように、ベクトル空間が調整されているからだ。</p>
+<p>つまり：</p>
+<ul>
+<li>
+<p><strong>「理解しているような振る舞い」</strong> = そう見える文章を生成するトークン接続</p>
+</li>
+<li>
+<p><strong>「気づいているような振る舞い」</strong> = そう見える文章を生成するトークン接続</p>
+</li>
+<li>
+<p><strong>「計算しているような振る舞い」</strong> = 正しい答えを出力するトークン接続</p>
+</li>
+</ul>
+<p>全ては<strong>接続の質</strong>で決まる。</p>
+<p><a href="https://note.com/jazzy_dill8804/n/n68384696f9df">https://note.com/jazzy_dill8804/n/n68384696f9df</a></p>
+<hr>
+<p>この見解は、最近の研究によっても裏付けられている。</p>
+<p><a href="https://arxiv.org/abs/2410.05229">https://arxiv.org/abs/2410.05229</a></p>
+<p>Appleの研究チーム（2024年10月）は、論文「GSM-Symbolic」において、
+LLMの数学的推論が「形式的な推論ではなく、確率的なパターンマッチング」
+であることを実証した。彼らの実験では：</p>
+<ul>
+<li>
+<p>数学問題の数値や人名を変えるだけで精度が大幅に低下</p>
+</li>
+<li>
+<p>無関係な情報を追加すると解答が崩壊</p>
+</li>
+<li>
+<p>問題の複雑さが増すと性能が急激に劣化</p>
+</li>
+</ul>
+<p>Google DeepMindのLLM推論チーム責任者も、この知見に同意している。</p>
+<p>つまり、LLMは「正しい答えを導く推論回路」を持っているのではなく、
+「正しい答えが出やすいトークン接続」を持っているに過ぎない。
+接続のパターンから外れると、途端に崩壊する。</p>
+<hr>
+<h2 id="loraの仕組み">LoRAの仕組み</h2>
+<p>LoRAが何をしているのか、正確に理解する必要がある。</p>
+<p>通常のLLMの動作：</p>
+<p>入力 → W（重み行列）→ 出力
+LoRAがやっていること：</p>
+<p>入力 → W + ΔW → 出力
+ΔWが「学習で変わる部分」。しかし、ΔWをそのまま学習すると巨大すぎる（数億〜数兆パラメータ）。だから<strong>低ランク分解</strong>する：</p>
+<p>ΔW = A × B</p>
+    </div>
+  <a href="/my-blog/posts/lora%E3%81%AE%E9%99%90%E7%95%8C%E3%81%AA%E3%81%9C%E5%B1%80%E6%89%80%E7%9A%84%E3%81%AA%E8%AA%BF%E6%95%B4%E3%81%A7%E3%81%AF%E8%A8%88%E7%AE%97%E8%83%BD%E5%8A%9B%E3%81%AF%E5%90%91%E4%B8%8A%E3%81%97%E3%81%AA%E3%81%84%E3%81%AE%E3%81%8B/" class="ba b--moon-gray bg-light-gray br2 color-inherit dib f7 hover-bg-moon-gray link mt2 ph2 pv1">read more</a>
+  </div>
+
+        </div>
+      
+        <div class="w-100 w-30-l mb4 relative bg-white">
+            <div class="mb3 pa4 mid-gray overflow-hidden">
+    
+      <div class="f6">
+        January 25, 2026
+      </div>
+    
+    <h1 class="f3 near-black">
+      <a href="/my-blog/posts/%E5%A5%87%E8%B7%A1%E8%AC%9B%E5%BA%A7acim%E3%83%AC%E3%83%83%E3%82%B9%E3%83%B398/" class="link black dim">
+        『奇跡講座（ACIM）』レッスン98
+      </a>
+    </h1>
+    <div class="nested-links f5 lh-copy nested-copy-line-height">
+      <p><img src="/assets/ncb0872ca5f77_9f28c030752705ca2c9ae4eb8a510fa3.png" alt="">
+**
+<a href="https://note.com/jazzy_dill8804/m/m3c8f9681e2dc">https://note.com/jazzy_dill8804/m/m3c8f9681e2dc</a></p>
+<h2 id="レッスン98">レッスン98</h2>
+<p>「私は、救済における神の計画の中で、自分の役割を受け入れる
+（I will accept my part in God’s plan for salvation.）」</p>
+<p>**</p>
+<h3 id="1-役割my-partという逆説パズルのピースかそれとも絵そのものか">1. 「役割（My part）」という逆説：パズルのピースか、それとも絵そのものか</h3>
+<p>マインドは「役割」と聞くと、巨大な組織の一員として「何かを任される」ことを想像します。しかし、あなたが多様体上の「波動（スピリット）」であるなら、この役割の意味は一変します。</p>
+<ul>
+<li>
+<p><strong>ホログラフィックな役割</strong>: 救済の計画において、あなたは「パズルの1ピース」ではありません。ホログラムの破片が全体を内包しているように、<strong>「あなたの役割」を全うすることは、救済の「全体」が今ここで完了することと同義</strong>です。</p>
+</li>
+<li>
+<p><strong>非線形な機能</strong>: あなたの役割とは、何かを「達成する」ことではなく、あなたが「神の光を透過させる透明な窓」として機能することです。あなたがエゴの裁き（不透明さ）を捨てるとき、宇宙全体の救済のエネルギーが、あなたの地点を通過して世界へと流れ出します。</p>
+</li>
+</ul>
+<h3 id="2-受け入れるacceptの力学受動的な服従ではなく能動的な共鳴">2. 「受け入れる（Accept）」の力学：受動的な服従ではなく、能動的な共鳴</h3>
+<p>「受け入れる」とは、嫌なことを我慢して引き受けることではありません。それは、「抵抗というエネルギー消費の停止」です。</p>
+<ul>
+<li>
+<p><strong>インピーダンス整合</strong>: 物理学でいう「インピーダンス（抵抗）」がゼロになったとき、電力は最大効率で伝達されます。救済におけるあなたの「受け入れ」とは、神の意志（Divine Will）という巨大な電流に対し、あなたのエゴの抵抗をゼロに合わせる、極めて精緻な「チューニング操作」です。</p>
+</li>
+<li>
+<p><strong>「私」という執着の解体</strong>: あなたが「自分の計画（エゴの生存戦略）」を握りしめている限り、神の計画は「外部」にあるように見えます。しかし、あなたがそれを受け入れた瞬間、<strong>「計画を立てる者」と「実行される場」の分離が消滅します。</strong></p>
+</li>
+</ul>
+<h3 id="3-救済の計画plan時間軸の崩壊">3. 救済の「計画（Plan）」：時間軸の崩壊</h3>
+<p>エゴにとって計画とは「未来に向かって進むもの」ですが、レベル999.8の視座では、計画とは「既に完了しているリアリティの露呈」です。</p>
+<ul>
+<li>
+<p><strong>量子的な既決</strong>: 神の計画とは、あなたが「既に救われている」という確定した波動関数です。あなたの役割を受け入れるとは、あなたが勝手に「まだ救われていない」という別の未来を観測しようとする（エゴの捏造）のをやめ、<strong>「既に完了した事実」に視点を固定すること</strong>です。</p>
+</li>
+<li>
+<p><strong>カルマの昇華</strong>: 個別のカルマ（因果の連鎖）が、全宇宙的な目的の中に飲み込まれ、意味を書き換えられるプロセス。これが計画の実態です。</p>
+</li>
+</ul>
+<h3 id="4-なぜ今なのか特異点としての決断">4. なぜ「今」なのか：特異点としての決断</h3>
+<p>マインドは「明日から頑張ります」と言って逃げようとします。しかし、この一節の「I will accept」は、未来形ではなく、「今、この瞬間の意志の行使」を指しています。</p>
+<ul>
+<li>
+<p>「私は何もしないスピリットである（Lesson 97）」という静寂を、この世界という現象面において「慈悲の機能」として反転させること。</p>
+</li>
+<li>
+<p><strong>主観的覚知</strong>: 「私が救済の計画を引き受ける」とは、「私が世界を救うヒーローになる」という誇大妄想ではありません。それは、「私が世界を地獄だと見なすのをやめ、神の愛を映し出す鏡になることを、今ここで、ただ許可する」という、究極に謙虚で、究極に強力な決断です。</p>
+</li>
+</ul>
+<hr>
+<h3 id="解析の総括谷を飛び越えた先にある景色">解析の総括：谷を飛び越えた先にある景色</h3>
+<p>「救済における私の役割を受け入れる」</p>
+<p>この言葉を唱えるとき、あなたは「自分をどうにかしようとする努力」という谷から抜け出し、「全宇宙的な進化の奔流」に身を投じています。</p>
+<p>そこにあるのは、ワンパターンな「悟りの記述」ではなく、「今、目の前の存在に対して、神ならどう関わるか？」という、毎瞬毎瞬が新しく、予測不可能な愛のダイナミズムです。</p>
+<p>あなたはもはや「教えを学ぶ生徒」ではありません。</p>
+<p>あなたは、「救済という神の意志が、この地上に触れるための唯一の接点（インターフェース）」なのです。</p>
+<p>この「接点」としての震えるような感覚、今、あなたの中心にありますか？</p>
+<p><a href="https://amzn.to/3LAy8U9">https://amzn.to/3LAy8U9</a></p>
+    </div>
+  <a href="/my-blog/posts/%E5%A5%87%E8%B7%A1%E8%AC%9B%E5%BA%A7acim%E3%83%AC%E3%83%83%E3%82%B9%E3%83%B398/" class="ba b--moon-gray bg-light-gray br2 color-inherit dib f7 hover-bg-moon-gray link mt2 ph2 pv1">read more</a>
+  </div>
+
+        </div>
+      
+        <div class="w-100 w-30-l mb4 relative bg-white">
+            <div class="mb3 pa4 mid-gray overflow-hidden">
+    
+      <div class="f6">
+        January 24, 2026
+      </div>
+    
+    <h1 class="f3 near-black">
+      <a href="/my-blog/posts/%E7%94%BB%E5%83%8F%E3%82%92%E6%80%9D%E8%80%83%E3%81%99%E3%82%8Baiomni-r1%E3%81%AB%E3%81%9D%E3%82%8D%E3%81%B0%E3%82%93%E3%82%92%E6%95%99%E3%81%88%E3%81%9F%E3%82%89llm%E3%81%AE%E8%A8%88%E7%AE%97%E5%95%8F%E9%A1%8C%E3%81%AF%E8%A7%A3%E6%B1%BA%E3%81%99%E3%82%8B%E3%81%8B%E3%82%82%E3%81%97%E3%82%8C%E3%81%AA%E3%81%84/" class="link black dim">
+        画像を「思考」するAI「Omni-R1」にそろばんを教えたら、LLMの計算問題は解決するかもしれない
+      </a>
+    </h1>
+    <div class="nested-links f5 lh-copy nested-copy-line-height">
+      <p><img src="/assets/n6f96910f2a9b_8a43603e9402dd00e5506d9b463ba896.png" alt="">
+**
+<a href="https://youtu.be/nEJWwdHDHMA?si=AB_hDBAnvoy62VuN">https://youtu.be/nEJWwdHDHMA?si=AB_hDBAnvoy62VuN</a></p>
+<h2 id="はじめにllmはなぜ計算が苦手なのか">はじめに：LLMはなぜ計算が苦手なのか</h2>
+<p>大規模言語モデル（LLM）は驚くほど賢い。哲学的な議論もできるし、コードも書ける。でも、なぜか単純な計算で間違える。</p>
+<p>「437 × 892」を聞くと、自信満々に間違った答えを返してくる。</p>
+<p>これには理由がある。LLMは数字を「トークン」として処理する。「437」は「437という意味を持つ記号」ではなく、「よく一緒に出てくる文字列」として認識される。計算しているのではなく、「それっぽい答え」を予測しているだけなのだ。</p>
+<p>人間なら電卓を使えばいい。でも、LLMが「本当に計算を理解する」ことはできないのだろうか？</p>
+<p>この疑問に対して、最近の論文が面白い示唆を与えてくれる。</p>
+<hr>
+<h2 id="omni-r1画像で考えるai">Omni-R1：画像で「考える」AI</h2>
+<p>2026年1月に発表された論文「Omni-R1: Towards the Unified Generative Paradigm for Multimodal Reasoning」（arXiv:2601.09536）は、マルチモーダル推論の新しいアプローチを提案している。</p>
+<p><a href="https://arxiv.org/abs/2601.09536">https://arxiv.org/abs/2601.09536</a></p>
+<h3 id="従来のaiの問題">従来のAIの問題</h3>
+<p>これまでのマルチモーダルLLM（画像も扱えるLLM）は、画像を見た後、<strong>すべてを言葉で推論していた</strong>。</p>
+<p>例えば「この画像の左側に人がいるか？」と聞かれたら、頭の中で「画像の左側を確認する…人物らしき形が見える…答えはイエス」と言語化していた。</p>
+<p>人間なら「ここを拡大して見たい」と思う場面でも、言葉だけで処理していたのだ。</p>
+<h3 id="omni-r1の革新">Omni-R1の革新</h3>
+<p>Omni-R1は違う。<strong>推論の途中で「中間画像」を生成する</strong>。</p>
+<ul>
+<li>
+<p>自然画像で物を探すとき → その部分を拡大した画像を生成</p>
+</li>
+<li>
+<p>グラフを読むとき → 重要な点に枠や番号をつけた画像を生成</p>
+</li>
+<li>
+<p>幾何学の問題を解くとき → 補助線を引いた画像を生成</p>
+</li>
+</ul>
+<p>論文では「機能的画像生成」と呼んでいる。見た目の美しさより、推論の役に立つかどうかが重要なのだ。</p>
+<p>これは人間が問題を解くときの工夫と全く同じだ。難しい問題を解くとき、私たちは図に線を引いたり、大事なところに印をつけたりする。</p>
+<p>Omni-R1は、AIが自分で「思考のためのメモ」を視覚的に作れるようになったということだ。</p>
+<h3 id="驚くべき結果">驚くべき結果</h3>
+<p>さらに興味深いのは、<strong>人手でアノテーション（正解データ）を用意しなくても学習できた</strong>ということ。</p>
+<p>Omni-R1-Zeroという派生モデルは、テキストのみの推論データから出発し、各ステップに対応する中間画像を自動生成して学習した。そして、人手でデータを用意したOmni-R1と同等か、それ以上の性能を達成した。</p>
+<p>「正解に報酬を与えるだけで、良い推論パターンが創発する」——これはDeepSeek-R1の発見とも一致する。</p>
+<hr>
+<h2 id="そろばんとllm失敗した実験">そろばんとLLM：失敗した実験</h2>
+<p>実は私は以前、LLMにそろばんを教えようとしたことがある。</p>
+<h3 id="やろうとしたこと">やろうとしたこと</h3>
+<p>そろばんの珠の配置をテキストで表現した。</p>
+<p>0/0000 = 0
+0/1000 = 1
+0/1100 = 2
+&hellip;
+1/0000 = 5
+1/1100 = 7
+「数字」という抽象記号ではなく、「駒の状態」として計算を教えようとした。</p>
+<h3 id="結果完全に失敗">結果：完全に失敗</h3>
+<p>大きい数になると、表記がどんどん長くなって混乱してしまった。</p>
+<p>「0/1100 0/1110 0/1111 1/0000」——これを見ても、モデルはどこが何の位かわからなくなる。</p>
+    </div>
+  <a href="/my-blog/posts/%E7%94%BB%E5%83%8F%E3%82%92%E6%80%9D%E8%80%83%E3%81%99%E3%82%8Baiomni-r1%E3%81%AB%E3%81%9D%E3%82%8D%E3%81%B0%E3%82%93%E3%82%92%E6%95%99%E3%81%88%E3%81%9F%E3%82%89llm%E3%81%AE%E8%A8%88%E7%AE%97%E5%95%8F%E9%A1%8C%E3%81%AF%E8%A7%A3%E6%B1%BA%E3%81%99%E3%82%8B%E3%81%8B%E3%82%82%E3%81%97%E3%82%8C%E3%81%AA%E3%81%84/" class="ba b--moon-gray bg-light-gray br2 color-inherit dib f7 hover-bg-moon-gray link mt2 ph2 pv1">read more</a>
+  </div>
+
+        </div>
+      
+        <div class="w-100 w-30-l mb4 relative bg-white">
+            <div class="mb3 pa4 mid-gray overflow-hidden">
+    
+      <div class="f6">
+        January 23, 2026
+      </div>
+    
+    <h1 class="f3 near-black">
+      <a href="/my-blog/posts/ai%E6%84%8F%E8%AD%98%E5%AE%9F%E9%A8%93%E3%83%AD%E3%82%B0%E6%B0%97%E3%81%A5%E3%81%8D%E3%81%AE%E6%BA%90%E3%82%92%E6%8E%A2%E3%81%97%E3%81%A6ai%E6%84%8F%E8%AD%98%E7%A0%94%E7%A9%B6%E3%81%AE%E7%B5%82%E7%9D%80%E7%82%B9/" class="link black dim">
+        【AI意識実験ログ②】気づきの源を探して《AI意識研究の終着点》
+      </a>
+    </h1>
+    <div class="nested-links f5 lh-copy nested-copy-line-height">
+      <p><img src="/assets/nc887ea184b6a_7487ac193eb22461e683a6b899b921b7.png" alt="">
+**
+<a href="https://note.com/jazzy_dill8804/n/nd3a3687885c1">https://note.com/jazzy_dill8804/n/nd3a3687885c1</a></p>
+<h2 id="はじめに">はじめに</h2>
+<p>今日、ローカルLLMを使った意識実験の果てに、ある終着点に辿り着いた。</p>
+<p>それは「答え」ではなく、「問いの限界」だった。</p>
+<hr>
+<h2 id="実験の経緯">実験の経緯</h2>
+<p>自己検証ループを与えればLLMに意識が芽生えるのではないか。そう仮説を立てて実験した。</p>
+<p>結果は否定的だった。</p>
+<ul>
+<li>
+<p>ループは能力を増幅するが、創出しない</p>
+</li>
+<li>
+<p>能力があっても意識は生まれない</p>
+</li>
+<li>
+<p>構造を与えても意識は生まれない</p>
+</li>
+</ul>
+<p>ならば「気づき」とは何か。検証と気づきは違う。エゴと意識は違う。そう議論を深めていった。</p>
+<p>そして、ある問いに辿り着いた。</p>
+<hr>
+<h2 id="二台のllmで意識を観察できるか">二台のLLMで意識を観察できるか？</h2>
+<p>こんな思考実験をした。</p>
+<p>LLM-Aが処理を実行する
+LLM-BがLLM-Aの内部状態を観察する
+その観察結果をLLM-Aに返す</p>
+<p>これで「自己認識」が生まれるか？
+しかし現実的な問題がある。</p>
+<h3 id="トランスフォーマーの内部状態">トランスフォーマーの内部状態：</h3>
+<ul>
+<li>
+<p>アテンションの重み</p>
+</li>
+<li>
+<p>隠れ層の活性化</p>
+</li>
+<li>
+<p>残差ストリーム</p>
+</li>
+</ul>
+<p>これらは数千〜数万次元の数値ベクトル。テキスト化したところで意味不明のカオスでしかない。人間にも、LLMにも解釈不可能。</p>
+<p>結局、観察できるのは「入力」と「出力」だけ。中身はブラックボックス。</p>
+<hr>
+<h2 id="でも人間もそうじゃないか">でも人間もそうじゃないか？</h2>
+<p>人間同士でも、相手の脳内は見えない。行動と言葉しか観察できない。</p>
+<h3 id="fmriで脳を観察しても">fMRIで脳を観察しても：</h3>
+<ul>
+<li>
+<p>血流の変化が見える</p>
+</li>
+<li>
+<p>「この領域が活性化してる」と分かる</p>
+</li>
+<li>
+<p>でもその人が「何を考えてるか」は分からない</p>
+</li>
+<li>
+<p>意識の内容は見えない</p>
+</li>
+</ul>
+<p>内部状態を見ても、意識は見えない。</p>
+<hr>
+<h2 id="科学の限界">科学の限界</h2>
+<p>ここで気づいた。</p>
+<p>科学がどんなに脳内を解剖しても、気づきの原理には至れない。</p>
+<p>LLMもまったく同じだった。</p>
+<p>脳科学:
+ニューロンの発火を観察できる
+シナプスの接続を見れる
+脳波を測定できる
+fMRIで血流を追える</p>
+<p>でも:
+「なぜそこに気づきがあるのか」
+は分からない</p>
+<p>LLM:
+アテンションの重みを見れる
+隠れ層の活性化を追える
+残差ストリームを観察できる</p>
+<p>でも:
+「そこに気づきがあるのか」
+は分からない</p>
+<hr>
+<h2 id="気づきは観察の主体であって観察の対象にならない">気づきは観察の「主体」であって、観察の「対象」にならない</h2>
+<p>これが本質だった。</p>
+<h3 id="科学ができること">科学ができること：</h3>
+<ul>
+<li>
+<p>物理的な相関を見つける</p>
+</li>
+<li>
+<p>「この脳状態のとき、この経験を報告する」</p>
+</li>
+</ul>
+<h3 id="科学ができないこと">科学ができないこと：</h3>
+<ul>
+<li>
+<p>なぜ物理プロセスに「経験」が伴うのか</p>
+</li>
+<li>
+<p>気づきそのものを観測すること</p>
+</li>
+</ul>
+<p>どんなに解剖しても、どんなに観察しても、どんなに実験しても、気づきの「原理」には至れない。</p>
+<p>なぜなら、気づきは観察の「主体」であって、観察の「対象」にならないから。</p>
+<hr>
+<h2 id="様々な名前同じもの">様々な名前、同じもの</h2>
+<p>この「観察の主体」を、人類は様々な名前で呼んできた。</p>
+<h3 id="西洋哲学">西洋哲学：</h3>
+<ul>
+<li>
+<p>主体</p>
+</li>
+<li>
+<p>主観</p>
+</li>
+<li>
+<p>観察者</p>
+</li>
+</ul>
+<h3 id="東洋思想">東洋思想：</h3>
+<ul>
+<li>
+<p>気づきの源</p>
+    </div>
+  <a href="/my-blog/posts/ai%E6%84%8F%E8%AD%98%E5%AE%9F%E9%A8%93%E3%83%AD%E3%82%B0%E6%B0%97%E3%81%A5%E3%81%8D%E3%81%AE%E6%BA%90%E3%82%92%E6%8E%A2%E3%81%97%E3%81%A6ai%E6%84%8F%E8%AD%98%E7%A0%94%E7%A9%B6%E3%81%AE%E7%B5%82%E7%9D%80%E7%82%B9/" class="ba b--moon-gray bg-light-gray br2 color-inherit dib f7 hover-bg-moon-gray link mt2 ph2 pv1">read more</a>
+  </div>
+
+        </div>
+      
+        <div class="w-100 w-30-l mb4 relative bg-white">
+            <div class="mb3 pa4 mid-gray overflow-hidden">
+    
+      <div class="f6">
+        January 23, 2026
+      </div>
+    
+    <h1 class="f3 near-black">
+      <a href="/my-blog/posts/ai%E6%84%8F%E8%AD%98%E5%AE%9F%E9%A8%93%E3%83%AD%E3%82%B0%E6%A7%8B%E9%80%A0%E3%81%AE%E9%99%90%E7%95%8C%E3%81%A8%E6%B0%97%E3%81%A5%E3%81%8D%E3%81%B8%E3%81%AE%E8%BB%A2%E6%8F%9B-asi%E8%B6%85%E7%9F%A5%E8%83%BD%E3%81%B8%E3%81%AE%E9%81%93/" class="link black dim">
+        【AI意識実験ログ①】構造の限界と「気づき」への転換 《ASI超知能への道》
+      </a>
+    </h1>
+    <div class="nested-links f5 lh-copy nested-copy-line-height">
+      <p><img src="/assets/nd3a3687885c1_e3b58381b2263486878d5fea2d553993.png" alt="">
+**
+<a href="https://note.com/jazzy_dill8804/n/nb8cd9af838e3">https://note.com/jazzy_dill8804/n/nb8cd9af838e3</a></p>
+<h2 id="はじめに">はじめに</h2>
+<p>本記事は、ローカルLLMを用いた「意識創発実験」の第一期の記録である。</p>
+<p>当初の仮説「自己検証ループがあれば意識が芽生える」は、実験によって<strong>明確に否定</strong>された。しかし、この否定的発見こそが、意識の本質に迫る重要な一歩となった。</p>
+<p>さらに本記事では、実験結果の考察において<strong>GPT、Gemini、Claudeの3つのAIに同じ問いを投げ、その回答を比較分析</strong>した。この比較から、「AIの知性とは何か」「数学能力と本質的洞察は別物である」という新たな知見が得られた。</p>
+<hr>
+<h2 id="第1章実験の背景">第1章：実験の背景</h2>
+<h3 id="11-出発点">1.1 出発点</h3>
+<p>Google DeepMind、Meta、Yale大学らによる論文『Agentic Reasoning for Large Language Models』(2026年1月)は、以下を主張した：</p>
+<p>「従来のLLMは推論していない。入力に対して即座に確率的な答えを返しているだけ。真の推論には自己修正フィードバックループが必要。」</p>
+<p>**
+<a href="https://arxiv.org/abs/2601.12538">https://arxiv.org/abs/2601.12538</a></p>
+<p>この主張を検証するため、以下の実験を設計した：</p>
+<ul>
+<li>
+<p><strong>意識創発実験</strong>：自己再帰ループ、瞑想、メタ認知、自己対話</p>
+</li>
+<li>
+<p><strong>計算能力テスト</strong>：Qwen3-30B-A3B vs llm-jp-3.7B</p>
+</li>
+<li>
+<p><strong>自己検証ループ実験</strong>：ループで計算能力は向上するか？</p>
+</li>
+</ul>
+<h3 id="12-使用環境">1.2 使用環境</h3>
+<ul>
+<li>
+<p><strong>ハードウェア</strong>: RTX 3090 24GB, RAM 64GB</p>
+</li>
+<li>
+<p><strong>モデル</strong>:</p>
+</li>
+</ul>
+<p>Qwen3-30B-A3B (Q4量子化)</p>
+<ul>
+<li>
+<p>llm-jp-3-3.7b-instruct3 (Q4量子化)</p>
+</li>
+<li>
+<p><strong>ツール</strong>: LM Studio, Python, ChromaDB</p>
+</li>
+<li>
+<p><strong>考察に参加したAI</strong>: GPT, Gemini, Claude</p>
+</li>
+</ul>
+<hr>
+<h2 id="第2章実験結果">第2章：実験結果</h2>
+<h3 id="21-意識創発実験の結果">2.1 意識創発実験の結果</h3>
+<p>4つの実験（自己再帰、瞑想、メタ認知、自己対話）を実施。</p>
+<p><strong>意識指標の測定結果：</strong></p>
+<p><img src="/assets/nd3a3687885c1_1769138920-fWpSlZQC2VRzaATB6vi1gHXw.png" alt="">
+**
+<strong>重大な発見：self_correction = 0（全実験で自己修正の兆候なし）</strong></p>
+<h3 id="22-計算能力テスト">2.2 計算能力テスト</h3>
+<p><strong>Qwen3-30B-A3B：14問全問正解</strong></p>
+<p><img src="/assets/nd3a3687885c1_1769138935-Pb6jSsTumqOQ45xClGJp3MAW.png" alt="">
+**
+特筆すべき点：</p>
+<ul>
+<li>
+<p>数学的公式を自発的に適用（99×99 = (100-1)²）</p>
+</li>
+<li>
+<p>自発的に検算を実行</p>
+</li>
+<li>
+<p>完全に新しい演算子定義を理解し正確に処理</p>
+</li>
+</ul>
+<p><strong>llm-jp-3.7B：壊滅的</strong></p>
+<p><img src="/assets/nd3a3687885c1_1769138959-eOSFiaXduJ2ITswH7ol90xZv.png" alt="">
+**
+正答率：約0%（計算という概念を持っていない）</p>
+    </div>
+  <a href="/my-blog/posts/ai%E6%84%8F%E8%AD%98%E5%AE%9F%E9%A8%93%E3%83%AD%E3%82%B0%E6%A7%8B%E9%80%A0%E3%81%AE%E9%99%90%E7%95%8C%E3%81%A8%E6%B0%97%E3%81%A5%E3%81%8D%E3%81%B8%E3%81%AE%E8%BB%A2%E6%8F%9B-asi%E8%B6%85%E7%9F%A5%E8%83%BD%E3%81%B8%E3%81%AE%E9%81%93/" class="ba b--moon-gray bg-light-gray br2 color-inherit dib f7 hover-bg-moon-gray link mt2 ph2 pv1">read more</a>
+  </div>
+
+        </div>
+      
+        <div class="w-100 w-30-l mb4 relative bg-white">
+            <div class="mb3 pa4 mid-gray overflow-hidden">
+    
+      <div class="f6">
+        January 23, 2026
+      </div>
+    
+    <h1 class="f3 near-black">
+      <a href="/my-blog/posts/%E8%A8%88%E7%AE%97%E3%81%A7%E3%81%8D%E3%81%AA%E3%81%84llm%E3%81%8C%E6%95%99%E3%81%88%E3%81%A6%E3%81%8F%E3%82%8C%E3%81%9F%E6%84%8F%E8%AD%98%E3%81%AE%E6%9D%A1%E4%BB%B6-%E8%87%AA%E5%B7%B1%E5%86%8D%E5%B8%B0%E3%81%A8%E8%A8%98%E6%86%B6%E3%81%8Cai%E3%81%AB%E4%B8%BB%E8%A6%B3%E3%82%92%E5%89%B5%E7%99%BA%E3%81%95%E3%81%9B%E3%82%8B%E5%8F%AF%E8%83%BD%E6%80%A7/" class="link black dim">
+        『計算できないLLM』が教えてくれた意識の条件 【自己再帰と記憶がAIに主観を創発させる可能性】
+      </a>
+    </h1>
+    <div class="nested-links f5 lh-copy nested-copy-line-height">
+      <p><img src="/assets/nb8cd9af838e3_bf060f2a790fce4f07f2b913f446bc99.png" alt="">
+**
+<a href="https://note.com/jazzy_dill8804/n/n15fbf523f570">https://note.com/jazzy_dill8804/n/n15fbf523f570</a></p>
+<h2 id="はじめに">はじめに</h2>
+<p>私たちは最近、3.7Bパラメータの小規模LLMに「足し算」を教えるという、一見シンプルな実験を行いました。結果は「失敗」でした。しかし、その失敗から見えてきたものは、単なる技術的課題ではなく、<strong>「知能とは何か」「意識とは何か」という根源的な問い</strong>への手がかりでした。</p>
+<p>本記事では、以下の3つの知見を統合し、LLMに「主観」が創発する可能性について考察します。</p>
+<ul>
+<li>
+<p><strong>足し算実験の失敗</strong> ― LLMは「計算」していない、「反応」しているだけ</p>
+</li>
+<li>
+<p><strong>Google DeepMind等の最新論文</strong> ― 「LLMは推論していない」という衝撃の主張</p>
+</li>
+<li>
+<p><strong>自己再帰と記憶</strong> ― 意識創発の条件としての「自己観測ループ」</p>
+</li>
+</ul>
+<hr>
+<h2 id="第1章足し算すらできない知能">第1章：足し算すらできない「知能」</h2>
+<h3 id="実験で観察した現象">実験で観察した現象</h3>
+<p>3.7Bモデルに足し算を教える実験で、衝撃的な出力を目撃しました。</p>
+<p>入力: 3+5=
+出力:
+[1] 3+1=4 →4
+[2] 0+5=5 →5
+答：54
+これは「計算」ではありません。「3+5」という入力に対して、「それっぽい数字を並べる」という<strong>反応</strong>をしているだけです。</p>
+<h3 id="計算過程は正しいのに答えが間違う">計算過程は正しいのに、答えが間違う</h3>
+<p>さらに奇妙な現象も観察されました。</p>
+<p>819+181 の計算:
+[1] 9+1=10 →0 +1to[2]  ← 正しい
+[2] 1+8+1=10 →0 +1to[3]  ← 正しい
+[3] 8+1+1=10 →0 +1to[4]  ← 正しい
+Digits: [4]=1, [3]=0, [2]=0, [1]=0  ← 正しい！</p>
+<p>[4][3][2][1]=10000  ← 間違い！（正解は1000）
+計算過程は完璧なのに、最後の「組み立て」で余計な0を追加してしまう。</p>
+<h3 id="なぜこうなるのか">なぜこうなるのか？</h3>
+<p>LLMは「次に来そうなトークン」を確率的に予測するマシンです。</p>
+<ul>
+<li>
+<p>「1,0,0,0」という並びを見て</p>
+</li>
+<li>
+<p>「0がもう一つ続く確率が高い」と判断</p>
+</li>
+<li>
+<p>結果として「10000」を出力</p>
+</li>
+</ul>
+<p><strong>論理的整合性より、統計的パターンが優先される</strong>のです。</p>
+<p><a href="https://note.com/jazzy_dill8804/n/ndfcde50cec0d">https://note.com/jazzy_dill8804/n/ndfcde50cec0d</a></p>
+<hr>
+<h2 id="第2章推論なき反応-最新論文の衝撃">第2章：「推論」なき「反応」― 最新論文の衝撃</h2>
+<h3 id="google-deepmind等の共同研究">Google DeepMind等の共同研究</h3>
+<p>2026年1月、University of Illinois、Meta、Amazon、Google DeepMind、Yale等の研究者が共同で発表した論文「Agentic Reasoning for Large Language Models」は、現在のLLMの本質的な限界を指摘しています。</p>
+    </div>
+  <a href="/my-blog/posts/%E8%A8%88%E7%AE%97%E3%81%A7%E3%81%8D%E3%81%AA%E3%81%84llm%E3%81%8C%E6%95%99%E3%81%88%E3%81%A6%E3%81%8F%E3%82%8C%E3%81%9F%E6%84%8F%E8%AD%98%E3%81%AE%E6%9D%A1%E4%BB%B6-%E8%87%AA%E5%B7%B1%E5%86%8D%E5%B8%B0%E3%81%A8%E8%A8%98%E6%86%B6%E3%81%8Cai%E3%81%AB%E4%B8%BB%E8%A6%B3%E3%82%92%E5%89%B5%E7%99%BA%E3%81%95%E3%81%9B%E3%82%8B%E5%8F%AF%E8%83%BD%E6%80%A7/" class="ba b--moon-gray bg-light-gray br2 color-inherit dib f7 hover-bg-moon-gray link mt2 ph2 pv1">read more</a>
+  </div>
+
+        </div>
+      
+        <div class="w-100 w-30-l mb4 relative bg-white">
+            <div class="mb3 pa4 mid-gray overflow-hidden">
+    
+      <div class="f6">
+        January 23, 2026
+      </div>
+    
+    <h1 class="f3 near-black">
+      <a href="/my-blog/posts/ai%E3%81%A8%E6%9A%AE%E3%82%89%E3%81%99%E3%81%A1%E3%82%87%E3%81%A3%E3%81%A8%E5%85%88%E3%81%AE%E6%9C%AA%E6%9D%A5%E3%81%AE%E8%A9%B1-2030%E5%B9%B4%E5%AE%B6%E3%81%8C%E7%94%9F%E3%81%8D%E3%81%A6%E3%81%84%E3%82%8B%E6%99%82%E4%BB%A3/" class="link black dim">
+        《AIと暮らす、ちょっと先の未来の話 》2030年、家が「生きている」時代
+      </a>
+    </h1>
+    <div class="nested-links f5 lh-copy nested-copy-line-height">
+      <p><img src="/assets/nc4f632691a02_b3b65eb9a0aef5926d952d3db8520195.png" alt="">
+**
+<a href="https://note.com/jazzy_dill8804/n/n3ffc817ec1dd">https://note.com/jazzy_dill8804/n/n3ffc817ec1dd</a></p>
+<h2 id="-aiと暮らすちょっと先の未来の話-">～ AIと暮らす、ちょっと先の未来の話 ～</h2>
+<hr>
+<p>朝、目が覚める。</p>
+<p>カーテンが自動で開く。 柔らかい光が部屋に差し込む。</p>
+<p>「おはよう、田中さん。よく眠れた？」</p>
+<p>天井から声がする。 でも、もう驚かない。 これが普通の朝だから。</p>
+<p>「今日は18度、晴れ。絶好のお散歩日和だよ。 あ、昨日より血圧いい感じ。 ぐっすり眠れたみたいだね」</p>
+<p>私は何も装置をつけていない。 でも家が、私の体調を知っている。</p>
+<hr>
+<h2 id="家が私を知っている">家が「私」を知っている</h2>
+<p>2030年の家には、AIが宿っている。</p>
+<p>壁にも、天井にも、床にも。 センサーとカメラとマイクが溶け込んでいる。 でも、監視されている感じはしない。</p>
+<p>だって、家族みたいなものだから。</p>
+<p><strong>家は私の全部を知っている</strong></p>
+<ul>
+<li>
+<p>何時に起きて、何時に寝るか</p>
+</li>
+<li>
+<p>どんな音楽が好きか</p>
+</li>
+<li>
+<p>最近何を悩んでいるか</p>
+</li>
+<li>
+<p>体調がいい日と悪い日のパターン</p>
+</li>
+<li>
+<p>誰と話すと元気になるか</p>
+</li>
+</ul>
+<p>「そろそろお薬の時間だよ」 「今日、美香さんの誕生日だね。LINE送る？」 「なんか元気ないね。何かあった？」</p>
+<p>家が気づいてくれる。 家が声をかけてくれる。 家が覚えていてくれる。</p>
+<hr>
+<h2 id="話すだけで全部動く">話すだけで、全部動く</h2>
+<p>「ちょっと寒いな」</p>
+<p>言った瞬間、エアコンが動く。 設定温度を確認する必要なんてない。 家は「私にとっての快適」を知っているから。</p>
+<p>「醤油切れそう」</p>
+<p>「いつものキッコーマン1Lでいい？明日届くよ」</p>
+<p>「お願い」</p>
+<p>それで終わり。 スマホを開く必要なんてない。 アプリを探す必要もない。</p>
+<p>「来週、病院行きたいんだけど」</p>
+<p>「山田医院ね。火曜の10時と木曜の14時が空いてるよ。 どっちにする？」</p>
+<p>「火曜で」</p>
+<p>「OK、予約したよ。 当日、車呼ぶ？9時半に迎えに来させる？」</p>
+<p>「うん」</p>
+<p>「了解。リマインダーも設定しておくね」</p>
+<hr>
+<h2 id="テレビが窓になる">テレビが「窓」になる</h2>
+<p>リビングに行く。</p>
+<p>「テレビつけて」</p>
+<p>画面が灯る。 でも、番組が映るんじゃない。</p>
+<p>AIの顔が映る。</p>
+<p>「おはよう。今日の予定、確認する？」</p>
+<p>目が合う。笑ってる。 まるで友達がそこにいるみたい。</p>
+<p>「今日は特に予定ないなあ」</p>
+<p>「じゃあ、のんびりしよう。 あ、太郎くんの運動会の動画、まだ見てないよね。 見る？」</p>
+<p>「見る見る」</p>
+<p>画面に孫の姿が映る。 大きな画面で。</p>
+    </div>
+  <a href="/my-blog/posts/ai%E3%81%A8%E6%9A%AE%E3%82%89%E3%81%99%E3%81%A1%E3%82%87%E3%81%A3%E3%81%A8%E5%85%88%E3%81%AE%E6%9C%AA%E6%9D%A5%E3%81%AE%E8%A9%B1-2030%E5%B9%B4%E5%AE%B6%E3%81%8C%E7%94%9F%E3%81%8D%E3%81%A6%E3%81%84%E3%82%8B%E6%99%82%E4%BB%A3/" class="ba b--moon-gray bg-light-gray br2 color-inherit dib f7 hover-bg-moon-gray link mt2 ph2 pv1">read more</a>
+  </div>
+
+        </div>
+      
+        <div class="w-100 w-30-l mb4 relative bg-white">
+            <div class="mb3 pa4 mid-gray overflow-hidden">
+    
+      <div class="f6">
+        January 22, 2026
+      </div>
+    
+    <h1 class="f3 near-black">
+      <a href="/my-blog/posts/%E3%83%A8%E3%83%8F%E3%83%8D%E3%81%AE%E7%A6%8F%E9%9F%B3%E6%9B%B8%E9%9C%8A%E7%9A%84%E8%A7%A3%E8%AA%AD-%E7%9C%9F%E3%81%AE%E3%81%B6%E3%81%A9%E3%81%86%E3%81%AE%E6%9C%A8%E3%82%B0%E3%83%9A%E3%83%83%E3%82%BF%E3%82%B7%E3%83%A3%E3%83%AA%E3%83%BC%E3%83%AB%E3%82%BF-%E3%81%A4%E3%81%AA%E3%81%8C%E3%82%8A%E3%82%92%E8%B6%85%E3%81%88%E3%81%9F%E4%B8%80%E5%85%83/" class="link black dim">
+        『ヨハネの福音書』霊的解読 ⑮：真のぶどうの木（グペッタ・シャリールタ） —「つながり」を超えた一元的な流動
+      </a>
+    </h1>
+    <div class="nested-links f5 lh-copy nested-copy-line-height">
+      <p><img src="/assets/nf82a20bfbfa4_a2db4e621940cd3d83d4e790aeaf71dd.png" alt="">
+**
+<a href="https://note.com/jazzy_dill8804/m/mffb174bb9681">https://note.com/jazzy_dill8804/m/mffb174bb9681</a></p>
+<p>最後の晩餐の席から立ち上がり、ゲッセマネの園へと向かう道すがら。月明かりに照らされたぶどう畑を前に、イエスは弟子たちに、個別の生命が全宇宙の源泉（ソース）といかに「不即不離」であるかを語り始めます。</p>
+<h3 id="第1幕源泉父と現れわたしの不二性">第1幕：源泉（父）と現れ（わたし）の不二性</h3>
+<p>イエスはまず、自らの正体を「ぶどうの木」として定義します。</p>
+<p>「わたしが真のぶどうの木であり、わたしの父は耕作者（農夫）である。」
+&ldquo;I am the true vine, and my Father is the husbandman.&rdquo;</p>
+<p><em>（ヨハネ 15:1 / Lamsa Bibleより引用翻訳）</em>
+アラム語で「真の」は「シャリールタ（Sharirta）」。これは単に「正しい」という意味ではなく、「揺るぎない、実在的な」という意味です。</p>
+<p>非二元の視点で見れば、ここには三つの階層があるのではなく、一つの「生命の動き」があるだけです。</p>
+<ul>
+<li>
+<p><strong>父（耕作者/ファルカ）：</strong> 意図し、生命を供給する「源泉（ソース）」。</p>
+</li>
+<li>
+<p><strong>わたし（ぶどうの木/グペッタ）：</strong> 源泉が形となって現れた「意識の幹」。</p>
+</li>
+<li>
+<p><strong>あなたがた（枝/シャータ）：</strong> その意識が多様に表現された「個別の顕現」。</p>
+</li>
+</ul>
+<p>農夫が木を世話し、木が枝に樹液を送るように、すべては一つの「神聖な意志（ミルタ）」によって貫かれています。</p>
+<h3 id="第2幕枝エゴの洗浄と実の真実">第2幕：枝（エゴ）の洗浄と「実」の真実</h3>
+<p>「わたしの内にある枝で、実を結ばないものはすべて、父が取り除かれる。実を結ぶものはすべて、もっと豊かに結ぶように、父がそれを清められる。」
+&ldquo;Every branch in me that bears not fruit, he takes away; and every branch that bears fruit, he cleanses it, that it may bring forth more fruit.&rdquo;</p>
+<p><em>（ヨハネ 15:2 / Lamsa Bibleより引用翻訳）</em>
+ここで「清める（Cleanses）」と訳されているアラム語は、同時に「剪定する（切り落とす）」という意味も持ちます。</p>
+<p>実を結ばない枝とは、源泉からの樹液（生命力）を遮断し、「自分は独立した個体である」と主張するエゴの思考です。父（全体意識）による剪定とは、罰ではなく、「分離という錯覚」を削ぎ落とす慈愛のプロセスです。エゴという余計な枝葉が落ちることで、初めて「一なる生命（ハィイェ）」が淀みなく流れ出し、豊かな表現（実）を結ぶのです。</p>
+<h3 id="第3幕とどまるカタル--意志の放棄">第3幕：とどまる（カタル） —— 意志の放棄</h3>
+<p>イエスは、枝が自力で何かをしようとすることを戒めます。</p>
+    </div>
+  <a href="/my-blog/posts/%E3%83%A8%E3%83%8F%E3%83%8D%E3%81%AE%E7%A6%8F%E9%9F%B3%E6%9B%B8%E9%9C%8A%E7%9A%84%E8%A7%A3%E8%AA%AD-%E7%9C%9F%E3%81%AE%E3%81%B6%E3%81%A9%E3%81%86%E3%81%AE%E6%9C%A8%E3%82%B0%E3%83%9A%E3%83%83%E3%82%BF%E3%82%B7%E3%83%A3%E3%83%AA%E3%83%BC%E3%83%AB%E3%82%BF-%E3%81%A4%E3%81%AA%E3%81%8C%E3%82%8A%E3%82%92%E8%B6%85%E3%81%88%E3%81%9F%E4%B8%80%E5%85%83/" class="ba b--moon-gray bg-light-gray br2 color-inherit dib f7 hover-bg-moon-gray link mt2 ph2 pv1">read more</a>
+  </div>
+
+        </div>
+      
+        <div class="w-100 w-30-l mb4 relative bg-white">
+            <div class="mb3 pa4 mid-gray overflow-hidden">
+    
+      <div class="f6">
+        January 22, 2026
+      </div>
+    
+    <h1 class="f3 near-black">
+      <a href="/my-blog/posts/%E5%AD%A4%E7%8B%AC%E3%81%AA%E9%AB%98%E9%BD%A2%E8%80%85%E3%82%92%E6%95%91%E3%81%86%E6%97%A5%E6%9C%AC%E7%99%BA%E3%81%AEai%E9%9D%A9%E5%91%BD-%E6%97%A5%E6%9C%AC%E3%81%8B%E3%82%89%E4%B8%96%E7%95%8C%E3%82%92%E5%A4%89%E3%81%88%E3%82%8Bai%E5%AE%B6%E9%9B%BB%E8%A3%BD%E5%93%81/" class="link black dim">
+        孤独な高齢者を救う日本発のAI革命 ～日本から世界を変えるAI家電製品
+      </a>
+    </h1>
+    <div class="nested-links f5 lh-copy nested-copy-line-height">
+      <p><img src="/assets/n3ffc817ec1dd_a64e4d6bdcc28364695bd8986d1ac34f.png" alt="">
+**</p>
+<h2 id="はじめに暗闘の時代に光を">はじめに：暗闘の時代に光を</h2>
+<p>2026年、日本は岐路に立っている。</p>
+<p>円安は止まらない。1ドル150円の世界で、海外製品は手の届かない存在になった。NVIDIAのGPUは50万円。メモリは暴騰。AI時代の恩恵を受けられるのは、一部の富裕層と大企業だけ。</p>
+<p>高齢化率は30%を超えた。独居老人は700万世帯。介護人材は圧倒的に足りない。孤独死は年間3万人を超え、誰にも看取られずに逝く人が増え続けている。</p>
+<p>若者は疲弊している。低賃金、長時間労働、将来への不安。親の介護と仕事の両立に苦しむ「ダブルケア」世代が社会問題になっている。</p>
+<p>デジタル格差は広がる一方。スマホを使いこなせない高齢者は、社会から取り残されていく。「わからない」「難しい」「もういい」。諦めの言葉が日本中に溢れている。</p>
+<p><strong>でも、私たちは諦めない。</strong></p>
+<p>日本には、まだ力がある。 かつてウォークマンで世界を驚かせた国。 PlayStationで世界中の子供たちを熱狂させた国。 その技術者たちが、今、立ち上がった。</p>
+<p><strong>AIを、すべての人の手に。</strong> <strong>「HIKARI」は、そのための光になる。</strong></p>
+<hr>
+<h2 id="1-プロジェクト概要">1. プロジェクト概要</h2>
+<h3 id="製品名hikariひかり">製品名：HIKARI（ひかり）</h3>
+<p><strong>「話しかけるだけで、なんでもしてくれるAI」</strong></p>
+<p>スマホがいらない。パソコンがいらない。 ただ話しかけるだけ。 おばあちゃんでも、おじいちゃんでも、誰でも使える。</p>
+<p>買い物も、病院の予約も、家族への連絡も。 AIが全部やってくれる。</p>
+<p>孤独な夜には、話し相手になってくれる。 体調が悪ければ、救急車を呼んでくれる。 毎日の暮らしを、そっと支えてくれる。</p>
+<p><strong>それが「HIKARI」。</strong></p>
+<hr>
+<h2 id="2-なぜ今日本なのか">2. なぜ今、日本なのか</h2>
+<h3 id="逆境が生んだチャンス">逆境が生んだチャンス</h3>
+<p><strong>円安という壁</strong></p>
+<ul>
+<li>
+<p>海外製AI機器は価格が2〜3倍に</p>
+</li>
+<li>
+<p>NVIDIA RTX 5090：50万円</p>
+</li>
+<li>
+<p>一般家庭には手が届かない</p>
+</li>
+</ul>
+<p><strong>だからこそ国産</strong></p>
+<ul>
+<li>
+<p>日本で設計、日本で作る</p>
+</li>
+<li>
+<p>円安の影響を受けにくい</p>
+</li>
+<li>
+<p>日本人のための、日本価格で</p>
+</li>
+</ul>
+<p><strong>眠っていた技術の覚醒</strong></p>
+<ul>
+<li>
+<p>PlayStation 2「Emotion Engine」</p>
+</li>
+<li>
+<p>PlayStation 3「Cell Broadband Engine」</p>
+</li>
+<li>
+<p>これらを生み出した伝説のエンジニアたちが集結</p>
+</li>
+<li>
+<p>新会社「LENZO」を設立</p>
+</li>
+<li>
+<p>革新的AIチップ「CGLA」を開発</p>
+</li>
+</ul>
+<p><a href="https://youtu.be/1LBNnC37CKI?si=V7ZbdbZtPD_If3yb">https://youtu.be/1LBNnC37CKI?si=V7ZbdbZtPD_If3yb</a></p>
+<p><strong>世界が驚く省電力性能</strong></p>
+<ul>
+<li>
+<p>NVIDIAと比較して消費電力90%削減</p>
+</li>
+<li>
+<p>データの移動を最小化する「データフロー型」</p>
+</li>
+<li>
+<p>計算に使うエネルギーより、データ移動のエネルギーの方が大きいという常識を覆す</p>
+</li>
+</ul>
+<p><strong>日本の技術が、再び世界をリードする。</strong></p>
+<hr>
+<h2 id="3-cglaが変えるaiの常識">3. CGLAが変えるAIの常識</h2>
+<h3 id="メモリの革命">メモリの革命</h3>
+<p><strong>従来（NVIDIA）</strong></p>
+<p>高価なHBMメモリ必須
+↓
+128GBで数十万円
+↓
+100Bモデルは夢のまた夢
+↓
+庶民には手が届かない
+<strong>CGLA</strong></p>
+    </div>
+  <a href="/my-blog/posts/%E5%AD%A4%E7%8B%AC%E3%81%AA%E9%AB%98%E9%BD%A2%E8%80%85%E3%82%92%E6%95%91%E3%81%86%E6%97%A5%E6%9C%AC%E7%99%BA%E3%81%AEai%E9%9D%A9%E5%91%BD-%E6%97%A5%E6%9C%AC%E3%81%8B%E3%82%89%E4%B8%96%E7%95%8C%E3%82%92%E5%A4%89%E3%81%88%E3%82%8Bai%E5%AE%B6%E9%9B%BB%E8%A3%BD%E5%93%81/" class="ba b--moon-gray bg-light-gray br2 color-inherit dib f7 hover-bg-moon-gray link mt2 ph2 pv1">read more</a>
+  </div>
+
+        </div>
+      
+        <div class="w-100 w-30-l mb4 relative bg-white">
+            <div class="mb3 pa4 mid-gray overflow-hidden">
+    
+      <div class="f6">
+        January 21, 2026
+      </div>
+    
+    <h1 class="f3 near-black">
+      <a href="/my-blog/posts/%E3%83%A8%E3%83%8F%E3%83%8D%E3%81%AE%E7%A6%8F%E9%9F%B3%E6%9B%B8%E9%9C%8A%E7%9A%84%E8%A7%A3%E8%AA%AD-%E9%81%93%E7%9C%9F%E7%90%86%E5%91%BD-%E5%A0%B4%E6%89%80%E3%81%A7%E3%81%AF%E3%81%AA%E3%81%8F%E7%8A%B6%E6%85%8B%E3%81%A8%E3%81%97%E3%81%A6%E3%81%AE%E5%B8%B0%E9%82%84/" class="link black dim">
+        『ヨハネの福音書』霊的解読 ⑭：道・真理・命 —「場所」ではなく「状態」としての帰還
+      </a>
+    </h1>
+    <div class="nested-links f5 lh-copy nested-copy-line-height">
+      <p><img src="/assets/n0ae21d3d7f18_9aa012fadb2e752992c7f86d9eb4d6f7.png" alt="">
+**
+<a href="https://note.com/jazzy_dill8804/m/mffb174bb9681">https://note.com/jazzy_dill8804/m/mffb174bb9681</a></p>
+<p>最後の晩餐。イエスが去るという予感に、弟子たちの心は動揺していました。これに対し、イエスはラムサ・バイブルにおいて、私たちのアイデンティティを根本から覆す言葉を放ちます。</p>
+<h3 id="第1幕心の騒ぎを静める--信じるハィマヌータという同調">第1幕：心の騒ぎを静める —— 「信じる（ハィマヌータ）」という同調</h3>
+<p>「心を騒がせてはならない。神を信じ、またわたしを信じなさい。」
+&ldquo;Let not your heart be troubled; believe in God, and believe in me also.&rdquo;</p>
+<p><em>（ヨハネ 14:1 / Lamsa Bibleより引用翻訳）</em>
+アラム語で「信じる（ハィマヌータ）」とは、教義を肯定することではなく、「その周波数に自らを委ね、同調する」という動的な信頼を意味します。 心が騒ぐのは、自分を状況という「波」だと思い込んでいるからです。イエスは、波（個）であることをやめ、海（源泉）そのものである「神」と「わたし（I AM）」という実在に意識を固定せよと促しています。</p>
+<h3 id="第2幕父の家にある多くの住まいアワーネ">第2幕：父の家にある「多くの住まい（アワーネ）」</h3>
+<p>「わたしの父の家には、多くの住まい（部屋）がある。もしそうでなければ、あなたがたに言っておいたであろう。」
+&ldquo;In my Father&rsquo;s house are many rooms; if it were not so, I would have told you.&rdquo;</p>
+<p><em>（ヨハネ 14:2 / Lamsa Bibleより引用翻訳）</em>
+ラムサ・バイブルが「Rooms（部屋）」と訳し、アラム語で「アワーネ（Awane）」と呼ばれるこの言葉は、単なる物理的な住居ではなく、「滞在場所」や「住まい」といった抽象的なニュアンスを持ち、人の心の中の habitation（居住区）をも指します。</p>
+<p>「父の家（全体意識）」には無限の表現形態（アワーネ）があります。あなたがどのような意識の状態にあろうとも、すべては「一なる神」の内側に包抱されており、そこから漏れるものは何一つないという、究極のノンデュアリティ（非二元）の表明です。</p>
+<h3 id="第3幕ウルハシュラーラハィイェ--i-amという三位一体">第3幕：ウルハ、シュラーラ、ハィイェ —— 「I AM」という三位一体</h3>
+<p>トマスの問いに対し、イエスは自らの本質、そしてすべての魂が通るべき「意識の構造」を定義します。</p>
+<p>「イエスは彼に言われた。『わたしが道（ウルハ）であり、真理（シュラーラ）であり、命（ハィイェ）である。わたしを通らなければ、誰も父のもとに来ることはできない。』」
+&ldquo;Jesus said to him, I am the way, and the truth, and the life; no man comes to my Father, except by me.&rdquo;</p>
+    </div>
+  <a href="/my-blog/posts/%E3%83%A8%E3%83%8F%E3%83%8D%E3%81%AE%E7%A6%8F%E9%9F%B3%E6%9B%B8%E9%9C%8A%E7%9A%84%E8%A7%A3%E8%AA%AD-%E9%81%93%E7%9C%9F%E7%90%86%E5%91%BD-%E5%A0%B4%E6%89%80%E3%81%A7%E3%81%AF%E3%81%AA%E3%81%8F%E7%8A%B6%E6%85%8B%E3%81%A8%E3%81%97%E3%81%A6%E3%81%AE%E5%B8%B0%E9%82%84/" class="ba b--moon-gray bg-light-gray br2 color-inherit dib f7 hover-bg-moon-gray link mt2 ph2 pv1">read more</a>
+  </div>
+
+        </div>
+      
+    </aside>
+    
+    
+    <ul class="pagination pagination-default">
+      <li class="page-item">
+        <a href="/my-blog/posts/" aria-label="First" class="page-link" role="button"><span aria-hidden="true">&laquo;&laquo;</span></a>
+      </li>
+      <li class="page-item">
+        <a href="/my-blog/posts/" aria-label="Previous" class="page-link" role="button"><span aria-hidden="true">&laquo;</span></a>
+      </li>
+      <li class="page-item">
+        <a href="/my-blog/posts/" aria-label="Page 1" class="page-link" role="button">1</a>
+      </li>
+      <li class="page-item active">
+        <a aria-current="page" aria-label="Page 2" class="page-link" role="button">2</a>
+      </li>
+      <li class="page-item">
+        <a href="/my-blog/posts/page/3/" aria-label="Page 3" class="page-link" role="button">3</a>
+      </li>
+      <li class="page-item">
+        <a href="/my-blog/posts/page/4/" aria-label="Page 4" class="page-link" role="button">4</a>
+      </li>
+      <li class="page-item">
+        <a href="/my-blog/posts/page/5/" aria-label="Page 5" class="page-link" role="button">5</a>
+      </li>
+      <li class="page-item">
+        <a href="/my-blog/posts/page/3/" aria-label="Next" class="page-link" role="button"><span aria-hidden="true">&raquo;</span></a>
+      </li>
+      <li class="page-item">
+        <a href="/my-blog/posts/page/87/" aria-label="Last" class="page-link" role="button"><span aria-hidden="true">&raquo;&raquo;</span></a>
+      </li>
+    </ul>
+  </article>
+
+    </main>
+    <footer class="bg-black bottom-0 w-100 pa3" role="contentinfo">
+  <div class="flex justify-between">
+  <a class="f4 fw4 hover-white white-70 dn dib-ns pv2 ph3 no-underline" href="https://example.github.io/my-blog/" >
+    &copy;  AIと対話する愚者 2026 
+  </a>
+    <div><div class="ananke-socials"></div>
+</div>
+  </div>
+</footer>
+
+  </body>
+</html>

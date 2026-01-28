@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    
+    <title>【連載③】LM Studioで作る！完全無料ローカルLLMエージェント開発：基本の対話エージェントを作る | AIと対話する愚者</title>
+    <meta name="viewport" content="width=device-width,minimum-scale=1">
+    <meta name="description" content="
+**
+https://note.com/jazzy_dill8804/n/n77ce98d2a7ed
+はじめに
+前回で開発環境が整いました。今回は、いよいよエージェントのコードを書いていきます。
+まずはシンプルに「LLMと対話できる」プログラムを作り、そこに「短期記憶」を追加していきます。
+
+今回作るもの
+┌─────────────────────────────────────────┐
+│           対話エージェント v1            │
+├─────────────────────────────────────────┤
+│  ✅ LM Studioと対話できる               │
+│  ✅ 日本語で会話できる                  │
+│  ✅ 会話の流れを覚えている（短期記憶）   │
+└─────────────────────────────────────────┘
+
+Step 1: 最小限のコード
+まずは動く最小限のコードから始めましょう。
+cd ~/my-agent
+source venv/bin/activate
+以下のファイルを作成します：
+agent.py
+import openai
+LM Studio接続設定
+client = openai.OpenAI(
+base_url=&ldquo;http://172.27.112.1:1234/v1&rdquo;,  # あなたのIPアドレスに変更
+api_key=&ldquo;lm-studio&rdquo;  # ダミー値でOK
+)
+def chat(user_message):
+&ldquo;&ldquo;&ldquo;LLMと対話する&rdquo;&rdquo;&rdquo;
+messages = [
+{&ldquo;role&rdquo;: &ldquo;system&rdquo;, &ldquo;content&rdquo;: &ldquo;あなたは親切なアシスタントです。日本語で回答してください。&rdquo;},
+{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: user_message}
+]
+response = client.chat.completions.create(
+    model=&quot;qwen3-vl-8b&quot;,  # LM Studioでロードしたモデル名
+    messages=messages,
+    temperature=0.7
+)
+
+return response.choices[0].message.content
+
+def main():
+print(&quot;🤖 My Agent 起動！ (終了: quit)&quot;)
+print(&quot;-&quot; * 40)">
+    <meta name="generator" content="Hugo 0.147.0">
+    
+    
+    
+      <meta name="robots" content="index, follow">
+    
+    
+
+    
+<link rel="stylesheet" href="/my-blog/ananke/css/main.min.d05fb5f317fcf33b3a52936399bdf6f47dc776516e1692e412ec7d76f4a5faa2.css" >
+
+
+
+
+    
+
+
+    
+      
+
+    
+
+    
+
+    
+      <link rel="canonical" href="https://example.github.io/my-blog/posts/%E9%80%A3%E8%BC%89lm-studio%E3%81%A7%E4%BD%9C%E3%82%8B%E5%AE%8C%E5%85%A8%E7%84%A1%E6%96%99%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABllm%E3%82%A8%E3%83%BC%E3%82%B8%E3%82%A7%E3%83%B3%E3%83%88%E9%96%8B%E7%99%BA%E5%9F%BA%E6%9C%AC%E3%81%AE%E5%AF%BE%E8%A9%B1%E3%82%A8%E3%83%BC%E3%82%B8%E3%82%A7%E3%83%B3%E3%83%88%E3%82%92/">
+    
+
+    
+    
+    <meta property="og:url" content="https://example.github.io/my-blog/posts/%E9%80%A3%E8%BC%89lm-studio%E3%81%A7%E4%BD%9C%E3%82%8B%E5%AE%8C%E5%85%A8%E7%84%A1%E6%96%99%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABllm%E3%82%A8%E3%83%BC%E3%82%B8%E3%82%A7%E3%83%B3%E3%83%88%E9%96%8B%E7%99%BA%E5%9F%BA%E6%9C%AC%E3%81%AE%E5%AF%BE%E8%A9%B1%E3%82%A8%E3%83%BC%E3%82%B8%E3%82%A7%E3%83%B3%E3%83%88%E3%82%92/">
+  <meta property="og:site_name" content="AIと対話する愚者">
+  <meta property="og:title" content="【連載③】LM Studioで作る！完全無料ローカルLLMエージェント開発：基本の対話エージェントを作る">
+  <meta property="og:description" content="** https://note.com/jazzy_dill8804/n/n77ce98d2a7ed
+はじめに 前回で開発環境が整いました。今回は、いよいよエージェントのコードを書いていきます。
+まずはシンプルに「LLMと対話できる」プログラムを作り、そこに「短期記憶」を追加していきます。
+今回作るもの ┌─────────────────────────────────────────┐ │ 対話エージェント v1 │ ├─────────────────────────────────────────┤ │ ✅ LM Studioと対話できる │ │ ✅ 日本語で会話できる │ │ ✅ 会話の流れを覚えている（短期記憶） │ └─────────────────────────────────────────┘
+Step 1: 最小限のコード まずは動く最小限のコードから始めましょう。
+cd ~/my-agent source venv/bin/activate 以下のファイルを作成します：
+agent.py import openai
+LM Studio接続設定 client = openai.OpenAI( base_url=“http://172.27.112.1:1234/v1”, # あなたのIPアドレスに変更 api_key=“lm-studio” # ダミー値でOK )
+def chat(user_message): “““LLMと対話する””” messages = [ {“role”: “system”, “content”: “あなたは親切なアシスタントです。日本語で回答してください。”}, {“role”: “user”, “content”: user_message} ]
+response = client.chat.completions.create( model=&#34;qwen3-vl-8b&#34;, # LM Studioでロードしたモデル名 messages=messages, temperature=0.7 ) return response.choices[0].message.content def main(): print(&#34;🤖 My Agent 起動！ (終了: quit)&#34;) print(&#34;-&#34; * 40)">
+  <meta property="og:locale" content="ja">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2026-01-27T12:45:45+09:00">
+    <meta property="article:modified_time" content="2026-01-27T12:45:45+09:00">
+
+  <meta itemprop="name" content="【連載③】LM Studioで作る！完全無料ローカルLLMエージェント開発：基本の対話エージェントを作る">
+  <meta itemprop="description" content="** https://note.com/jazzy_dill8804/n/n77ce98d2a7ed
+はじめに 前回で開発環境が整いました。今回は、いよいよエージェントのコードを書いていきます。
+まずはシンプルに「LLMと対話できる」プログラムを作り、そこに「短期記憶」を追加していきます。
+今回作るもの ┌─────────────────────────────────────────┐ │ 対話エージェント v1 │ ├─────────────────────────────────────────┤ │ ✅ LM Studioと対話できる │ │ ✅ 日本語で会話できる │ │ ✅ 会話の流れを覚えている（短期記憶） │ └─────────────────────────────────────────┘
+Step 1: 最小限のコード まずは動く最小限のコードから始めましょう。
+cd ~/my-agent source venv/bin/activate 以下のファイルを作成します：
+agent.py import openai
+LM Studio接続設定 client = openai.OpenAI( base_url=“http://172.27.112.1:1234/v1”, # あなたのIPアドレスに変更 api_key=“lm-studio” # ダミー値でOK )
+def chat(user_message): “““LLMと対話する””” messages = [ {“role”: “system”, “content”: “あなたは親切なアシスタントです。日本語で回答してください。”}, {“role”: “user”, “content”: user_message} ]
+response = client.chat.completions.create( model=&#34;qwen3-vl-8b&#34;, # LM Studioでロードしたモデル名 messages=messages, temperature=0.7 ) return response.choices[0].message.content def main(): print(&#34;🤖 My Agent 起動！ (終了: quit)&#34;) print(&#34;-&#34; * 40)">
+  <meta itemprop="datePublished" content="2026-01-27T12:45:45+09:00">
+  <meta itemprop="dateModified" content="2026-01-27T12:45:45+09:00">
+  <meta itemprop="wordCount" content="499">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="【連載③】LM Studioで作る！完全無料ローカルLLMエージェント開発：基本の対話エージェントを作る">
+  <meta name="twitter:description" content="** https://note.com/jazzy_dill8804/n/n77ce98d2a7ed
+はじめに 前回で開発環境が整いました。今回は、いよいよエージェントのコードを書いていきます。
+まずはシンプルに「LLMと対話できる」プログラムを作り、そこに「短期記憶」を追加していきます。
+今回作るもの ┌─────────────────────────────────────────┐ │ 対話エージェント v1 │ ├─────────────────────────────────────────┤ │ ✅ LM Studioと対話できる │ │ ✅ 日本語で会話できる │ │ ✅ 会話の流れを覚えている（短期記憶） │ └─────────────────────────────────────────┘
+Step 1: 最小限のコード まずは動く最小限のコードから始めましょう。
+cd ~/my-agent source venv/bin/activate 以下のファイルを作成します：
+agent.py import openai
+LM Studio接続設定 client = openai.OpenAI( base_url=“http://172.27.112.1:1234/v1”, # あなたのIPアドレスに変更 api_key=“lm-studio” # ダミー値でOK )
+def chat(user_message): “““LLMと対話する””” messages = [ {“role”: “system”, “content”: “あなたは親切なアシスタントです。日本語で回答してください。”}, {“role”: “user”, “content”: user_message} ]
+response = client.chat.completions.create( model=&#34;qwen3-vl-8b&#34;, # LM Studioでロードしたモデル名 messages=messages, temperature=0.7 ) return response.choices[0].message.content def main(): print(&#34;🤖 My Agent 起動！ (終了: quit)&#34;) print(&#34;-&#34; * 40)">
+
+      
+      
+    
+	
+  </head><body class="ma0 avenir bg-near-white production is-page is-page page-【連載③】lm-studioで作る！完全無料ローカルllmエージェント開発：基本の対話エージェントを">
+    
+   
+  
+
+  <header>
+    <div class="bg-black">
+      <nav class="pv3 ph3 ph4-ns" role="navigation">
+  <div class="flex-l center items-center justify-between">
+    <a href="/my-blog/" class="f3 fw2 hover-white white-90 dib no-underline">
+      
+        AIと対話する愚者
+      
+    </a>
+    <div class="flex-l items-center">
+      
+
+      
+        <ul class="pl0 mr3">
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/" title="ホーム page">
+              ホーム
+            </a>
+          </li>
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/posts/" title="記事一覧 page">
+              記事一覧
+            </a>
+          </li>
+          
+        </ul>
+      
+      <div class="ananke-socials"></div>
+
+    </div>
+  </div>
+</nav>
+
+    </div>
+  </header>
+
+
+
+    <main class="pb7" role="main">
+      
+  
+
+  <article class="page-【連載③】lm-studioで作る！完全無料ローカルllmエージェント開発：基本の対話エージェントを flex-l mw7 center ph3 flex-wrap justify-between">
+    <header class="mt4 w-100">
+      <aside class="instapaper_ignoref b helvetica tracked ttu">
+          
+        Posts
+      </aside><div id="sharing" class="mt3 ananke-socials"></div>
+<h1 class="f1 athelas mt3 mb1">【連載③】LM Studioで作る！完全無料ローカルLLMエージェント開発：基本の対話エージェントを作る</h1>
+      
+      
+      
+      <time class="f6 mv4 dib tracked" datetime="2026-01-27T12:45:45+09:00">January 27, 2026</time>
+      
+
+      
+      
+    </header>
+    <div class="nested-copy-line-height lh-copy serif f4 nested-links mid-gray pr4-l w-100-l"><p><img src="/assets/n5c133cf74caa_8ef8f407253e2c2a01e365bff2a425d4.png" alt="">
+**
+<a href="https://note.com/jazzy_dill8804/n/n77ce98d2a7ed">https://note.com/jazzy_dill8804/n/n77ce98d2a7ed</a></p>
+<h3 id="はじめに">はじめに</h3>
+<p>前回で開発環境が整いました。今回は、いよいよエージェントのコードを書いていきます。</p>
+<p>まずはシンプルに「LLMと対話できる」プログラムを作り、そこに「短期記憶」を追加していきます。</p>
+<hr>
+<h3 id="今回作るもの">今回作るもの</h3>
+<p>┌─────────────────────────────────────────┐
+│           対話エージェント v1            │
+├─────────────────────────────────────────┤
+│  ✅ LM Studioと対話できる               │
+│  ✅ 日本語で会話できる                  │
+│  ✅ 会話の流れを覚えている（短期記憶）   │
+└─────────────────────────────────────────┘</p>
+<hr>
+<h3 id="step-1-最小限のコード">Step 1: 最小限のコード</h3>
+<p>まずは動く最小限のコードから始めましょう。</p>
+<p>cd ~/my-agent
+source venv/bin/activate
+以下のファイルを作成します：</p>
+<h1 id="agentpy">agent.py</h1>
+<p>import openai</p>
+<h1 id="lm-studio接続設定">LM Studio接続設定</h1>
+<p>client = openai.OpenAI(
+base_url=&ldquo;http://172.27.112.1:1234/v1&rdquo;,  # あなたのIPアドレスに変更
+api_key=&ldquo;lm-studio&rdquo;  # ダミー値でOK
+)</p>
+<p>def chat(user_message):
+&ldquo;&ldquo;&ldquo;LLMと対話する&rdquo;&rdquo;&rdquo;
+messages = [
+{&ldquo;role&rdquo;: &ldquo;system&rdquo;, &ldquo;content&rdquo;: &ldquo;あなたは親切なアシスタントです。日本語で回答してください。&rdquo;},
+{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: user_message}
+]</p>
+<pre><code>response = client.chat.completions.create(
+    model=&quot;qwen3-vl-8b&quot;,  # LM Studioでロードしたモデル名
+    messages=messages,
+    temperature=0.7
+)
+
+return response.choices[0].message.content
+</code></pre>
+<p>def main():
+print(&quot;🤖 My Agent 起動！ (終了: quit)&quot;)
+print(&quot;-&quot; * 40)</p>
+<pre><code>while True:
+    user_input = input(&quot;\nあなた: &quot;).strip()
+    
+    if user_input.lower() in [&quot;quit&quot;, &quot;exit&quot;, &quot;終了&quot;]:
+        print(&quot;👋 さようなら！&quot;)
+        break
+    
+    if not user_input:
+        continue
+    
+    response = chat(user_input)
+    print(f&quot;\nAI: {response}&quot;)
+</code></pre>
+<p>if <strong>name</strong> == &ldquo;<strong>main</strong>&rdquo;:
+main()
+<strong>実行</strong></p>
+<p>python agent.py
+<strong>動作例</strong></p>
+<h2 id="-my-agent-起動-終了-quit">🤖 My Agent 起動！ (終了: quit)</h2>
+<p>あなた: こんにちは</p>
+<p>AI: こんにちは！😊
+お手伝いできることがあれば、いつでもどうぞ！
+今日の天気や気分、話したい話題など、何でも聞いてくださいね。
+<strong>動いた！</strong> でも、このコードには問題があります。</p>
+<hr>
+<h3 id="step-2-文字エンコーディング問題">Step 2: 文字エンコーディング問題</h3>
+<p>日本語環境では、文字エンコーディングの問題が発生することがあります。</p>
+<p>エラー例</p>
+<p>UnicodeEncodeError: &lsquo;utf-8&rsquo; codec can&rsquo;t encode characters in position 235-236: surrogates not allowed
+LLMが返す文字列に、不正なUnicode文字が含まれていることがあります。これを解決するには、文字列を「サニタイズ」（浄化）する必要があります。</p>
+<p>解決策：sanitize_text関数</p>
+<p>def sanitize_text(text):
+&ldquo;&ldquo;&ldquo;不正なUnicode文字を除去&rdquo;&rdquo;&rdquo;
+return text.encode(&lsquo;utf-8&rsquo;, errors=&lsquo;ignore&rsquo;).decode(&lsquo;utf-8&rsquo;)
+この関数は、UTF-8でエンコードできない文字を無視して、クリーンな文字列を返します。</p>
+<hr>
+<h3 id="step-3-短期記憶の追加">Step 3: 短期記憶の追加</h3>
+<p>今のコードでは、AIは「前の会話を覚えていません」。</p>
+<p>あなた: 私の名前は田中です</p>
+<p>AI: 田中さん、はじめまして！</p>
+<p>あなた: 私の名前は何ですか？</p>
+<p>AI: 申し訳ありませんが、お名前を教えていただいていないので分かりません。
+これを解決するために、<strong>会話履歴</strong>を保持する機能を追加します。</p>
+<p>仕組み</p>
+<p>┌─────────────────────────────────────────────────────┐
+│                   会話履歴 (history)                 │
+├─────────────────────────────────────────────────────┤
+│  [0] user: 私の名前は田中です                        │
+│  [1] assistant: 田中さん、はじめまして！             │
+│  [2] user: 私の名前は何ですか？                      │
+│  [3] assistant: 田中さんですね！                     │
+│  &hellip;                                                │
+│  [18] user: &hellip;                                     │
+│  [19] assistant: &hellip;                                │
+├─────────────────────────────────────────────────────┤
+│  ※ 20件を超えたら古いものから削除                    │
+└─────────────────────────────────────────────────────┘
+会話履歴をLLMに渡すことで、AIは「文脈」を理解できるようになります。</p>
+<hr>
+<h3 id="step-4-完成版コード">Step 4: 完成版コード</h3>
+<p>すべての改善を含んだ完成版コードです：</p>
+<h1 id="agentpy-1">agent.py</h1>
+<p>import openai</p>
+<h1 id="lm-studio接続設定-1">LM Studio接続設定</h1>
+<p>client = openai.OpenAI(
+base_url=&ldquo;http://172.27.112.1:1234/v1&rdquo;,  # あなたのIPアドレスに変更
+api_key=&ldquo;lm-studio&rdquo;
+)</p>
+<p>def sanitize_text(text):
+&ldquo;&ldquo;&ldquo;不正なUnicode文字を除去&rdquo;&rdquo;&rdquo;
+return text.encode(&lsquo;utf-8&rsquo;, errors=&lsquo;ignore&rsquo;).decode(&lsquo;utf-8&rsquo;)</p>
+<p>def chat(user_message, history=[]):
+&ldquo;&ldquo;&ldquo;LLMと対話する（履歴付き）&rdquo;&rdquo;&rdquo;
+# メッセージをサニタイズ
+user_message = sanitize_text(user_message)</p>
+<pre><code># システムプロンプト + 履歴 + 新しいメッセージ
+messages = [
+    {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;あなたは親切なアシスタントです。日本語で回答してください。&quot;}
+]
+
+# 履歴を追加（サニタイズしながら）
+for msg in history:
+    messages.append({
+        &quot;role&quot;: msg[&quot;role&quot;],
+        &quot;content&quot;: sanitize_text(msg[&quot;content&quot;])
+    })
+
+# 新しいユーザーメッセージを追加
+messages.append({&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: user_message})
+
+try:
+    response = client.chat.completions.create(
+        model=&quot;qwen3-vl-8b&quot;,
+        messages=messages,
+        temperature=0.7
+    )
+    return sanitize_text(response.choices[0].message.content)
+except Exception as e:
+    return f&quot;エラー: {e}&quot;
+</code></pre>
+<p>def main():
+print(&ldquo;My Agent 起動！ (終了: quit)&rdquo;)
+print(&quot;-&quot; * 40)</p>
+<pre><code>history = []  # 会話履歴
+
+while True:
+    try:
+        user_input = input(&quot;\nあなた: &quot;).strip()
+    except (EOFError, KeyboardInterrupt):
+        print(&quot;\nさようなら！&quot;)
+        break
+    
+    if user_input.lower() in [&quot;quit&quot;, &quot;exit&quot;, &quot;終了&quot;]:
+        print(&quot;さようなら！&quot;)
+        break
+    
+    if not user_input:
+        continue
+    
+    # LLMに送信
+    response = chat(user_input, history)
+    print(f&quot;\nAI: {response}&quot;)
+    
+    # 履歴に追加
+    history.append({&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: user_input})
+    history.append({&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: response})
+    
+    # 履歴が長くなりすぎたら古いものを削除（短期記憶の容量制限）
+    if len(history) &gt; 20:
+        history = history[-20:]
+</code></pre>
+<p>if <strong>name</strong> == &ldquo;<strong>main</strong>&rdquo;:
+main()</p>
+<hr>
+<h3 id="step-5-動作確認">Step 5: 動作確認</h3>
+<p>python agent.py
+<strong>短期記憶のテスト</strong></p>
+<h2 id="my-agent-起動-終了-quit">My Agent 起動！ (終了: quit)</h2>
+<p>あなた: 私の名前は田中です。好きな食べ物はラーメンです。</p>
+<p>AI: 田中さん、はじめまして！ラーメンがお好きなんですね。
+どんな種類のラーメンが好きですか？味噌、醤油、豚骨&hellip;色々ありますよね。</p>
+<p>あなた: 私の名前と好きな食べ物を教えて</p>
+<p>AI: 田中さんですね！好きな食べ物はラーメンとおっしゃっていました。
+何か他にお好きな食べ物はありますか？</p>
+<p>あなた: 終了
+さようなら！
+<strong>AIが会話の内容を覚えている！</strong> これが「短期記憶」です。</p>
+<hr>
+<h3 id="コード解説">コード解説</h3>
+<ol>
+<li>OpenAI互換API</li>
+</ol>
+<p>client = openai.OpenAI(
+base_url=&ldquo;http://172.27.112.1:1234/v1&rdquo;,
+api_key=&ldquo;lm-studio&rdquo;
+)
+LM StudioはOpenAI互換APIを提供するため、公式のopenaiライブラリがそのまま使えます。api_keyはダミー値でOK（LM Studioは認証不要）。</p>
+<ol start="2">
+<li>メッセージ構造</li>
+</ol>
+<p>messages = [
+{&ldquo;role&rdquo;: &ldquo;system&rdquo;, &ldquo;content&rdquo;: &ldquo;システムプロンプト&rdquo;},
+{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;ユーザーの発言&rdquo;},
+{&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;AIの応答&rdquo;},
+{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;次のユーザーの発言&rdquo;},
+&hellip;
+]
+OpenAI形式では、会話は「ロール」と「コンテンツ」のペアで表現されます：</p>
+<ul>
+<li>
+<p>system: AIの性格や制約を定義</p>
+</li>
+<li>
+<p>user: ユーザーの発言</p>
+</li>
+<li>
+<p>assistant: AIの応答</p>
+</li>
+</ul>
+<ol start="3">
+<li>短期記憶の制限</li>
+</ol>
+<p>if len(history) &gt; 20:
+history = history[-20:]
+履歴が20件（ユーザー10回分）を超えたら、古いものから削除します。これには2つの理由があります：</p>
+<ul>
+<li>
+<p><strong>トークン制限</strong>: LLMには入力できるトークン数に上限がある</p>
+</li>
+<li>
+<p><strong>メモリ効率</strong>: 無限に履歴を保持するとメモリを圧迫する</p>
+</li>
+</ul>
+<hr>
+<h3 id="次のステップへ">次のステップへ</h3>
+<p>これで「対話できるエージェント」ができました。でも、まだ「ただ話すだけ」です。</p>
+<p>次回は、エージェントに「ツール」を持たせます。具体的には：</p>
+<ul>
+<li>
+<p>Spotifyを起動する</p>
+</li>
+<li>
+<p>ブラウザでURLを開く</p>
+</li>
+<li>
+<p>PowerShellコマンドを実行する</p>
+</li>
+</ul>
+<p>LLMが「考えて」「行動する」、本当の意味でのエージェントに進化させます。</p>
+<hr>
+<h3 id="まとめ">まとめ</h3>
+<p><strong>今回学んだこと：</strong></p>
+<p><img src="/assets/n5c133cf74caa_1769485421-036euDLyP8kdGhTQIBYoHmF7.png" alt="">
+**</p>
+<hr>
+<h3 id="次回予告">次回予告</h3>
+<p><strong>第4回：ツール機能 - エージェントにWindowsを操作させる</strong></p>
+<ul>
+<li>
+<p>ツール定義のパターン</p>
+</li>
+<li>
+<p>JSON形式でのツール呼び出し</p>
+</li>
+<li>
+<p>Spotify起動、ブラウザ操作、コマンド実行</p>
+</li>
+<li>
+<p>WSL2からWindowsを操作するテクニック</p>
+</li>
+</ul>
+<p>お楽しみに！</p>
+<hr>
+<h3 id="付録トラブルシューティング">付録：トラブルシューティング</h3>
+<p><strong>Q: 「Connection refused」エラーが出る</strong></p>
+<p><strong>A:</strong> LM Studioのサーバーが起動しているか確認してください。また、IPアドレスが正しいかcurlで確認：</p>
+<p>curl http://&lt;IPアドレス&gt;:1234/v1/models
+<strong>Q: レスポンスが返ってこない</strong></p>
+<p><strong>A:</strong> LM Studioでモデルがロードされているか確認してください。タスクマネージャーでGPU使用率が上がっていれば、処理中です。</p>
+<p><strong>Q: 日本語が文字化けする</strong></p>
+<p><strong>A:</strong> sanitize_text関数を使っているか確認してください。また、ターミナルの文字コードがUTF-8になっているか確認：</p>
+<p>echo $LANG</p>
+<h1 id="ja_jputf-8-または-en_usutf-8-であればok">ja_JP.UTF-8 または en_US.UTF-8 であればOK</h1>
+<hr>
+<p>次回、エージェントが「行動」できるようになります！</p>
+<p><a href="https://note.com/jazzy_dill8804/n/n836ac3e629e0">https://note.com/jazzy_dill8804/n/n836ac3e629e0</a></p>
+<p><a href="https://amzn.to/4q0SS5C">https://amzn.to/4q0SS5C</a></p>
+<p><a href="https://amzn.to/4qTaUHW">https://amzn.to/4qTaUHW</a></p>
+<ul class="pa0">
+  
+</ul>
+
+      
+    </div></article>
+
+    </main>
+    <footer class="bg-black bottom-0 w-100 pa3" role="contentinfo">
+  <div class="flex justify-between">
+  <a class="f4 fw4 hover-white white-70 dn dib-ns pv2 ph3 no-underline" href="https://example.github.io/my-blog/" >
+    &copy;  AIと対話する愚者 2026 
+  </a>
+    <div><div class="ananke-socials"></div>
+</div>
+  </div>
+</footer>
+
+  </body>
+</html>

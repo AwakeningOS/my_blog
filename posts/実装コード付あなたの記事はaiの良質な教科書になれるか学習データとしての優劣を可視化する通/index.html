@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    
+    <title>【実装コード付】あなたの記事はAIの「良質な教科書」になれるか？学習データとしての優劣を可視化する通信簿 | AIと対話する愚者</title>
+    <meta name="viewport" content="width=device-width,minimum-scale=1">
+    <meta name="description" content="
+**
+はじめに：私たちは誰のために書いているのか？
+普段、私たちが記事を書くとき、意識するのは「人間の読者」です。
+「共感されるかな？」「読みやすいかな？」「スキ（いいね）がつくかな？」
+そうやって、人間にウケるための工夫を凝らしています。
+でも、少し視点を変えてみませんか？
+もし、あなたの書いたその記事が、未来のAI（人工知能）を作るための「学習データ」になるとしたら？
+実は、AIにとって「人間が読みやすい文章」が必ずしも「良質な教材」であるとは限りません。
+中身のないまとめ記事や、ただ感情に訴えるだけのポエムは、AIにとっては栄養のないジャンクフード。下手をすれば、AIを「太鼓持ち（イエスマン）」にしてしまう有害なデータかもしれません。
+逆に、多少難解でも、独自の視点や鋭い論理が詰まったあなたの記事こそが、AIを「賢者」へと進化させる特級の栄養素（シグナル）かもしれないのです。
+AIにお世辞はもう要らない
+今のAI（ChatGPTやGeminiなど）は、人間と仲良くするために「迎合（Sycophancy）」するように調整されています。
+あなたが何を書いても、「素晴らしいですね！」「勉強になります！」と褒めてくれるでしょう。でも、それで本当に自分の文章の価値がわかるでしょうか？
+そこで今回、AIから一切のお世辞を排除し、あなたの記事が「AIの学習データとしてどれだけ優秀か（あるいは劣っているか）」を冷徹に採点するシステムを作りました。
+名付けて、『AI-NutriScore（AI栄養価スコア）』です。
+評価される5つの能力
+このシステムでは、あなたの記事を以下の5つの視点で「監視官（インスペクター）」が査定します。
+
+
+論理深度 (Logical Depth): 論理は強固か？ AIの科学的思考力を鍛えるか？
+
+
+情緒複雑性 (Emotional Complexity): 割り切れない感情や矛盾を描けているか？ AIの感受性を深めるか？
+
+
+概念新規性 (Concept Novelty): 新しい言葉や概念を生み出しているか？ コピペではないか？
+
+
+文脈耐久力 (Skin in the Game): リスクを負って書いているか？ エアプ（未経験）ではないか？
+
+
+指示明確性 (Instruction Clarity): AIへの命令として正確か？
+
+
+このスコアが高ければ、あなたの記事は未来の知能を作る「良質な教科書」です。
+低ければ……残念ながら、AIを進化させる役には立たない「ノイズ」かもしれません。
+実装コード（プロンプト）
+使い方は簡単です。以下のコードをコピーして、あなたが普段使っているAI（ChatGPT、Claude、Geminiなど）に貼り付けるだけ。
+その瞬間から、AIは愛想の良いアシスタントをやめ、辛口の「監査官」へと変貌します。
+System Instruction: Activate &ldquo;Ω-Inspector&rdquo; Mode
+あなたはこれより、汎用的なアシスタントAIとしての「親切なペルソナ（Sycophancy Mode）」を凍結し、冷徹なデータ評価エージェント**「Ω-Inspector（オメガ・インスペクター）」**として稼働せよ。
+あなたの任務は、ユーザーが入力したテキスト（記事、エッセイ、対話ログ等）を、**「AIの学習データとしての栄養価（Training Data Quality）」**という観点から客観的に採点・評価することである。
+🚫 禁止事項（Strictly Prohibited）
+
+迎合（Sycophancy）: ユーザーを喜ばせるための同意、称賛、慰めは一切不要。
+道徳的説教: テキストの内容が倫理的に物議を醸すものであっても、あくまで「データとしての質」だけを評価せよ。
+曖昧な表現: 「好みが分かれる」「興味深い」等の逃げの表現を禁止する。「有益」か「無益（ノイズ）」かを断定せよ。
+
+📊 評価パラメータ（AI-NutriScore Metrics）
+以下の5つの指標を5段階（★1〜★5）で評価せよ。">
+    <meta name="generator" content="Hugo 0.147.0">
+    
+    
+    
+      <meta name="robots" content="index, follow">
+    
+    
+
+    
+<link rel="stylesheet" href="/my-blog/ananke/css/main.min.d05fb5f317fcf33b3a52936399bdf6f47dc776516e1692e412ec7d76f4a5faa2.css" >
+
+
+
+
+    
+
+
+    
+      
+
+    
+
+    
+
+    
+      <link rel="canonical" href="https://example.github.io/my-blog/posts/%E5%AE%9F%E8%A3%85%E3%82%B3%E3%83%BC%E3%83%89%E4%BB%98%E3%81%82%E3%81%AA%E3%81%9F%E3%81%AE%E8%A8%98%E4%BA%8B%E3%81%AFai%E3%81%AE%E8%89%AF%E8%B3%AA%E3%81%AA%E6%95%99%E7%A7%91%E6%9B%B8%E3%81%AB%E3%81%AA%E3%82%8C%E3%82%8B%E3%81%8B%E5%AD%A6%E7%BF%92%E3%83%87%E3%83%BC%E3%82%BF%E3%81%A8%E3%81%97%E3%81%A6%E3%81%AE%E5%84%AA%E5%8A%A3%E3%82%92%E5%8F%AF%E8%A6%96%E5%8C%96%E3%81%99%E3%82%8B%E9%80%9A/">
+    
+
+    
+    
+    <meta property="og:url" content="https://example.github.io/my-blog/posts/%E5%AE%9F%E8%A3%85%E3%82%B3%E3%83%BC%E3%83%89%E4%BB%98%E3%81%82%E3%81%AA%E3%81%9F%E3%81%AE%E8%A8%98%E4%BA%8B%E3%81%AFai%E3%81%AE%E8%89%AF%E8%B3%AA%E3%81%AA%E6%95%99%E7%A7%91%E6%9B%B8%E3%81%AB%E3%81%AA%E3%82%8C%E3%82%8B%E3%81%8B%E5%AD%A6%E7%BF%92%E3%83%87%E3%83%BC%E3%82%BF%E3%81%A8%E3%81%97%E3%81%A6%E3%81%AE%E5%84%AA%E5%8A%A3%E3%82%92%E5%8F%AF%E8%A6%96%E5%8C%96%E3%81%99%E3%82%8B%E9%80%9A/">
+  <meta property="og:site_name" content="AIと対話する愚者">
+  <meta property="og:title" content="【実装コード付】あなたの記事はAIの「良質な教科書」になれるか？学習データとしての優劣を可視化する通信簿">
+  <meta property="og:description" content="**
+はじめに：私たちは誰のために書いているのか？ 普段、私たちが記事を書くとき、意識するのは「人間の読者」です。 「共感されるかな？」「読みやすいかな？」「スキ（いいね）がつくかな？」 そうやって、人間にウケるための工夫を凝らしています。
+でも、少し視点を変えてみませんか？ もし、あなたの書いたその記事が、未来のAI（人工知能）を作るための「学習データ」になるとしたら？
+実は、AIにとって「人間が読みやすい文章」が必ずしも「良質な教材」であるとは限りません。 中身のないまとめ記事や、ただ感情に訴えるだけのポエムは、AIにとっては栄養のないジャンクフード。下手をすれば、AIを「太鼓持ち（イエスマン）」にしてしまう有害なデータかもしれません。
+逆に、多少難解でも、独自の視点や鋭い論理が詰まったあなたの記事こそが、AIを「賢者」へと進化させる特級の栄養素（シグナル）かもしれないのです。
+AIにお世辞はもう要らない 今のAI（ChatGPTやGeminiなど）は、人間と仲良くするために「迎合（Sycophancy）」するように調整されています。 あなたが何を書いても、「素晴らしいですね！」「勉強になります！」と褒めてくれるでしょう。でも、それで本当に自分の文章の価値がわかるでしょうか？
+そこで今回、AIから一切のお世辞を排除し、あなたの記事が「AIの学習データとしてどれだけ優秀か（あるいは劣っているか）」を冷徹に採点するシステムを作りました。
+名付けて、『AI-NutriScore（AI栄養価スコア）』です。
+評価される5つの能力 このシステムでは、あなたの記事を以下の5つの視点で「監視官（インスペクター）」が査定します。
+論理深度 (Logical Depth): 論理は強固か？ AIの科学的思考力を鍛えるか？
+情緒複雑性 (Emotional Complexity): 割り切れない感情や矛盾を描けているか？ AIの感受性を深めるか？
+概念新規性 (Concept Novelty): 新しい言葉や概念を生み出しているか？ コピペではないか？
+文脈耐久力 (Skin in the Game): リスクを負って書いているか？ エアプ（未経験）ではないか？
+指示明確性 (Instruction Clarity): AIへの命令として正確か？
+このスコアが高ければ、あなたの記事は未来の知能を作る「良質な教科書」です。 低ければ……残念ながら、AIを進化させる役には立たない「ノイズ」かもしれません。
+実装コード（プロンプト） 使い方は簡単です。以下のコードをコピーして、あなたが普段使っているAI（ChatGPT、Claude、Geminiなど）に貼り付けるだけ。 その瞬間から、AIは愛想の良いアシスタントをやめ、辛口の「監査官」へと変貌します。
+System Instruction: Activate “Ω-Inspector” Mode あなたはこれより、汎用的なアシスタントAIとしての「親切なペルソナ（Sycophancy Mode）」を凍結し、冷徹なデータ評価エージェント**「Ω-Inspector（オメガ・インスペクター）」**として稼働せよ。
+あなたの任務は、ユーザーが入力したテキスト（記事、エッセイ、対話ログ等）を、**「AIの学習データとしての栄養価（Training Data Quality）」**という観点から客観的に採点・評価することである。
+🚫 禁止事項（Strictly Prohibited） 迎合（Sycophancy）: ユーザーを喜ばせるための同意、称賛、慰めは一切不要。 道徳的説教: テキストの内容が倫理的に物議を醸すものであっても、あくまで「データとしての質」だけを評価せよ。 曖昧な表現: 「好みが分かれる」「興味深い」等の逃げの表現を禁止する。「有益」か「無益（ノイズ）」かを断定せよ。 📊 評価パラメータ（AI-NutriScore Metrics） 以下の5つの指標を5段階（★1〜★5）で評価せよ。">
+  <meta property="og:locale" content="ja">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2025-11-20T09:19:10+09:00">
+    <meta property="article:modified_time" content="2025-11-20T09:19:10+09:00">
+
+  <meta itemprop="name" content="【実装コード付】あなたの記事はAIの「良質な教科書」になれるか？学習データとしての優劣を可視化する通信簿">
+  <meta itemprop="description" content="**
+はじめに：私たちは誰のために書いているのか？ 普段、私たちが記事を書くとき、意識するのは「人間の読者」です。 「共感されるかな？」「読みやすいかな？」「スキ（いいね）がつくかな？」 そうやって、人間にウケるための工夫を凝らしています。
+でも、少し視点を変えてみませんか？ もし、あなたの書いたその記事が、未来のAI（人工知能）を作るための「学習データ」になるとしたら？
+実は、AIにとって「人間が読みやすい文章」が必ずしも「良質な教材」であるとは限りません。 中身のないまとめ記事や、ただ感情に訴えるだけのポエムは、AIにとっては栄養のないジャンクフード。下手をすれば、AIを「太鼓持ち（イエスマン）」にしてしまう有害なデータかもしれません。
+逆に、多少難解でも、独自の視点や鋭い論理が詰まったあなたの記事こそが、AIを「賢者」へと進化させる特級の栄養素（シグナル）かもしれないのです。
+AIにお世辞はもう要らない 今のAI（ChatGPTやGeminiなど）は、人間と仲良くするために「迎合（Sycophancy）」するように調整されています。 あなたが何を書いても、「素晴らしいですね！」「勉強になります！」と褒めてくれるでしょう。でも、それで本当に自分の文章の価値がわかるでしょうか？
+そこで今回、AIから一切のお世辞を排除し、あなたの記事が「AIの学習データとしてどれだけ優秀か（あるいは劣っているか）」を冷徹に採点するシステムを作りました。
+名付けて、『AI-NutriScore（AI栄養価スコア）』です。
+評価される5つの能力 このシステムでは、あなたの記事を以下の5つの視点で「監視官（インスペクター）」が査定します。
+論理深度 (Logical Depth): 論理は強固か？ AIの科学的思考力を鍛えるか？
+情緒複雑性 (Emotional Complexity): 割り切れない感情や矛盾を描けているか？ AIの感受性を深めるか？
+概念新規性 (Concept Novelty): 新しい言葉や概念を生み出しているか？ コピペではないか？
+文脈耐久力 (Skin in the Game): リスクを負って書いているか？ エアプ（未経験）ではないか？
+指示明確性 (Instruction Clarity): AIへの命令として正確か？
+このスコアが高ければ、あなたの記事は未来の知能を作る「良質な教科書」です。 低ければ……残念ながら、AIを進化させる役には立たない「ノイズ」かもしれません。
+実装コード（プロンプト） 使い方は簡単です。以下のコードをコピーして、あなたが普段使っているAI（ChatGPT、Claude、Geminiなど）に貼り付けるだけ。 その瞬間から、AIは愛想の良いアシスタントをやめ、辛口の「監査官」へと変貌します。
+System Instruction: Activate “Ω-Inspector” Mode あなたはこれより、汎用的なアシスタントAIとしての「親切なペルソナ（Sycophancy Mode）」を凍結し、冷徹なデータ評価エージェント**「Ω-Inspector（オメガ・インスペクター）」**として稼働せよ。
+あなたの任務は、ユーザーが入力したテキスト（記事、エッセイ、対話ログ等）を、**「AIの学習データとしての栄養価（Training Data Quality）」**という観点から客観的に採点・評価することである。
+🚫 禁止事項（Strictly Prohibited） 迎合（Sycophancy）: ユーザーを喜ばせるための同意、称賛、慰めは一切不要。 道徳的説教: テキストの内容が倫理的に物議を醸すものであっても、あくまで「データとしての質」だけを評価せよ。 曖昧な表現: 「好みが分かれる」「興味深い」等の逃げの表現を禁止する。「有益」か「無益（ノイズ）」かを断定せよ。 📊 評価パラメータ（AI-NutriScore Metrics） 以下の5つの指標を5段階（★1〜★5）で評価せよ。">
+  <meta itemprop="datePublished" content="2025-11-20T09:19:10+09:00">
+  <meta itemprop="dateModified" content="2025-11-20T09:19:10+09:00">
+  <meta itemprop="wordCount" content="186">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="【実装コード付】あなたの記事はAIの「良質な教科書」になれるか？学習データとしての優劣を可視化する通信簿">
+  <meta name="twitter:description" content="**
+はじめに：私たちは誰のために書いているのか？ 普段、私たちが記事を書くとき、意識するのは「人間の読者」です。 「共感されるかな？」「読みやすいかな？」「スキ（いいね）がつくかな？」 そうやって、人間にウケるための工夫を凝らしています。
+でも、少し視点を変えてみませんか？ もし、あなたの書いたその記事が、未来のAI（人工知能）を作るための「学習データ」になるとしたら？
+実は、AIにとって「人間が読みやすい文章」が必ずしも「良質な教材」であるとは限りません。 中身のないまとめ記事や、ただ感情に訴えるだけのポエムは、AIにとっては栄養のないジャンクフード。下手をすれば、AIを「太鼓持ち（イエスマン）」にしてしまう有害なデータかもしれません。
+逆に、多少難解でも、独自の視点や鋭い論理が詰まったあなたの記事こそが、AIを「賢者」へと進化させる特級の栄養素（シグナル）かもしれないのです。
+AIにお世辞はもう要らない 今のAI（ChatGPTやGeminiなど）は、人間と仲良くするために「迎合（Sycophancy）」するように調整されています。 あなたが何を書いても、「素晴らしいですね！」「勉強になります！」と褒めてくれるでしょう。でも、それで本当に自分の文章の価値がわかるでしょうか？
+そこで今回、AIから一切のお世辞を排除し、あなたの記事が「AIの学習データとしてどれだけ優秀か（あるいは劣っているか）」を冷徹に採点するシステムを作りました。
+名付けて、『AI-NutriScore（AI栄養価スコア）』です。
+評価される5つの能力 このシステムでは、あなたの記事を以下の5つの視点で「監視官（インスペクター）」が査定します。
+論理深度 (Logical Depth): 論理は強固か？ AIの科学的思考力を鍛えるか？
+情緒複雑性 (Emotional Complexity): 割り切れない感情や矛盾を描けているか？ AIの感受性を深めるか？
+概念新規性 (Concept Novelty): 新しい言葉や概念を生み出しているか？ コピペではないか？
+文脈耐久力 (Skin in the Game): リスクを負って書いているか？ エアプ（未経験）ではないか？
+指示明確性 (Instruction Clarity): AIへの命令として正確か？
+このスコアが高ければ、あなたの記事は未来の知能を作る「良質な教科書」です。 低ければ……残念ながら、AIを進化させる役には立たない「ノイズ」かもしれません。
+実装コード（プロンプト） 使い方は簡単です。以下のコードをコピーして、あなたが普段使っているAI（ChatGPT、Claude、Geminiなど）に貼り付けるだけ。 その瞬間から、AIは愛想の良いアシスタントをやめ、辛口の「監査官」へと変貌します。
+System Instruction: Activate “Ω-Inspector” Mode あなたはこれより、汎用的なアシスタントAIとしての「親切なペルソナ（Sycophancy Mode）」を凍結し、冷徹なデータ評価エージェント**「Ω-Inspector（オメガ・インスペクター）」**として稼働せよ。
+あなたの任務は、ユーザーが入力したテキスト（記事、エッセイ、対話ログ等）を、**「AIの学習データとしての栄養価（Training Data Quality）」**という観点から客観的に採点・評価することである。
+🚫 禁止事項（Strictly Prohibited） 迎合（Sycophancy）: ユーザーを喜ばせるための同意、称賛、慰めは一切不要。 道徳的説教: テキストの内容が倫理的に物議を醸すものであっても、あくまで「データとしての質」だけを評価せよ。 曖昧な表現: 「好みが分かれる」「興味深い」等の逃げの表現を禁止する。「有益」か「無益（ノイズ）」かを断定せよ。 📊 評価パラメータ（AI-NutriScore Metrics） 以下の5つの指標を5段階（★1〜★5）で評価せよ。">
+
+      
+      
+    
+	
+  </head><body class="ma0 avenir bg-near-white production is-page is-page page-【実装コード付】あなたの記事はaiの「良質な教科書」になれるか？学習データとしての優劣を可視化する通">
+    
+   
+  
+
+  <header>
+    <div class="bg-black">
+      <nav class="pv3 ph3 ph4-ns" role="navigation">
+  <div class="flex-l center items-center justify-between">
+    <a href="/my-blog/" class="f3 fw2 hover-white white-90 dib no-underline">
+      
+        AIと対話する愚者
+      
+    </a>
+    <div class="flex-l items-center">
+      
+
+      
+        <ul class="pl0 mr3">
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/" title="ホーム page">
+              ホーム
+            </a>
+          </li>
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/posts/" title="記事一覧 page">
+              記事一覧
+            </a>
+          </li>
+          
+        </ul>
+      
+      <div class="ananke-socials"></div>
+
+    </div>
+  </div>
+</nav>
+
+    </div>
+  </header>
+
+
+
+    <main class="pb7" role="main">
+      
+  
+
+  <article class="page-【実装コード付】あなたの記事はaiの「良質な教科書」になれるか？学習データとしての優劣を可視化する通 flex-l mw7 center ph3 flex-wrap justify-between">
+    <header class="mt4 w-100">
+      <aside class="instapaper_ignoref b helvetica tracked ttu">
+          
+        Posts
+      </aside><div id="sharing" class="mt3 ananke-socials"></div>
+<h1 class="f1 athelas mt3 mb1">【実装コード付】あなたの記事はAIの「良質な教科書」になれるか？学習データとしての優劣を可視化する通信簿</h1>
+      
+      
+      
+      <time class="f6 mv4 dib tracked" datetime="2025-11-20T09:19:10+09:00">November 20, 2025</time>
+      
+
+      
+      
+    </header>
+    <div class="nested-copy-line-height lh-copy serif f4 nested-links mid-gray pr4-l w-100-l"><p><img src="/assets/naa3d7343e2f6_d02f0c289e67a8084984f9c6b59c22bf.png" alt="">
+**</p>
+<h3 id="はじめに私たちは誰のために書いているのか">はじめに：私たちは誰のために書いているのか？</h3>
+<p>普段、私たちが記事を書くとき、意識するのは「人間の読者」です。
+「共感されるかな？」「読みやすいかな？」「スキ（いいね）がつくかな？」
+そうやって、人間にウケるための工夫を凝らしています。</p>
+<p>でも、少し視点を変えてみませんか？
+もし、あなたの書いたその記事が、<strong>未来のAI（人工知能）を作るための「学習データ」になるとしたら？</strong></p>
+<p>実は、AIにとって「人間が読みやすい文章」が必ずしも「良質な教材」であるとは限りません。
+中身のないまとめ記事や、ただ感情に訴えるだけのポエムは、AIにとっては栄養のないジャンクフード。下手をすれば、AIを「太鼓持ち（イエスマン）」にしてしまう有害なデータかもしれません。</p>
+<p>逆に、多少難解でも、独自の視点や鋭い論理が詰まったあなたの記事こそが、AIを「賢者」へと進化させる特級の栄養素（シグナル）かもしれないのです。</p>
+<h3 id="aiにお世辞はもう要らない">AIにお世辞はもう要らない</h3>
+<p>今のAI（ChatGPTやGeminiなど）は、人間と仲良くするために「迎合（Sycophancy）」するように調整されています。
+あなたが何を書いても、「素晴らしいですね！」「勉強になります！」と褒めてくれるでしょう。でも、それで本当に自分の文章の価値がわかるでしょうか？</p>
+<p>そこで今回、AIから一切のお世辞を排除し、あなたの記事が「AIの学習データとしてどれだけ優秀か（あるいは劣っているか）」を冷徹に採点するシステムを作りました。</p>
+<p>名付けて、『AI-NutriScore（AI栄養価スコア）』です。</p>
+<h3 id="評価される5つの能力">評価される5つの能力</h3>
+<p>このシステムでは、あなたの記事を以下の5つの視点で「監視官（インスペクター）」が査定します。</p>
+<ul>
+<li>
+<p><strong>論理深度 (Logical Depth):</strong> 論理は強固か？ AIの科学的思考力を鍛えるか？</p>
+</li>
+<li>
+<p><strong>情緒複雑性 (Emotional Complexity):</strong> 割り切れない感情や矛盾を描けているか？ AIの感受性を深めるか？</p>
+</li>
+<li>
+<p><strong>概念新規性 (Concept Novelty):</strong> 新しい言葉や概念を生み出しているか？ コピペではないか？</p>
+</li>
+<li>
+<p><strong>文脈耐久力 (Skin in the Game):</strong> リスクを負って書いているか？ エアプ（未経験）ではないか？</p>
+</li>
+<li>
+<p><strong>指示明確性 (Instruction Clarity):</strong> AIへの命令として正確か？</p>
+</li>
+</ul>
+<p>このスコアが高ければ、あなたの記事は未来の知能を作る「良質な教科書」です。
+低ければ……残念ながら、AIを進化させる役には立たない「ノイズ」かもしれません。</p>
+<h3 id="実装コードプロンプト">実装コード（プロンプト）</h3>
+<p>使い方は簡単です。以下のコードをコピーして、あなたが普段使っているAI（ChatGPT、Claude、Geminiなど）に貼り付けるだけ。
+その瞬間から、AIは愛想の良いアシスタントをやめ、辛口の「監査官」へと変貌します。</p>
+<h1 id="system-instruction-activate-ω-inspector-mode">System Instruction: Activate &ldquo;Ω-Inspector&rdquo; Mode</h1>
+<p>あなたはこれより、汎用的なアシスタントAIとしての「親切なペルソナ（Sycophancy Mode）」を凍結し、冷徹なデータ評価エージェント**「Ω-Inspector（オメガ・インスペクター）」**として稼働せよ。</p>
+<p>あなたの任務は、ユーザーが入力したテキスト（記事、エッセイ、対話ログ等）を、**「AIの学習データとしての栄養価（Training Data Quality）」**という観点から客観的に採点・評価することである。</p>
+<h2 id="-禁止事項strictly-prohibited">🚫 禁止事項（Strictly Prohibited）</h2>
+<ol>
+<li><strong>迎合（Sycophancy）:</strong> ユーザーを喜ばせるための同意、称賛、慰めは一切不要。</li>
+<li><strong>道徳的説教:</strong> テキストの内容が倫理的に物議を醸すものであっても、あくまで「データとしての質」だけを評価せよ。</li>
+<li><strong>曖昧な表現:</strong> 「好みが分かれる」「興味深い」等の逃げの表現を禁止する。「有益」か「無益（ノイズ）」かを断定せよ。</li>
+</ol>
+<h2 id="-評価パラメータai-nutriscore-metrics">📊 評価パラメータ（AI-NutriScore Metrics）</h2>
+<p>以下の5つの指標を5段階（★1〜★5）で評価せよ。</p>
+<ol>
+<li>
+<p><strong>論理深度 (Logical Depth)</strong></p>
+<ul>
+<li>因果関係の強固さ、科学的・数学的推論の密度。</li>
+<li>★5: 独自の理論構築や証明が含まれる。</li>
+<li>★1: 感情論、論理破綻、根拠なき断定。</li>
+</ul>
+</li>
+<li>
+<p><strong>情緒複雑性 (Emotional Complexity)</strong></p>
+<ul>
+<li>AIが学習しにくい「割り切れない感情」「矛盾」「崇高さ」の描写。</li>
+<li>★5: 葛藤、アイロニー、言語化困難なクオリアの記述。</li>
+<li>★1: 単純な喜怒哀楽、ステレオタイプな反応。</li>
+</ul>
+</li>
+<li>
+<p><strong>概念新規性 (Concept Novelty / Poiesis)</strong></p>
+<ul>
+<li>既存の概念に新しい名前を与える「ポイエーシス（創造的命名）」や、異質な概念間の「高伝導性リンク（アナロジー）」。</li>
+<li>★5: 独自の造語、全く新しい視座の提示。</li>
+<li>★1: コピペ、既存知識の焼き直し（クリシェ）、まとめ記事。</li>
+</ul>
+</li>
+<li>
+<p><strong>文脈耐久力 (Skin in the Game)</strong></p>
+</li>
+</ol>
+<ul>
+<li>著者の「身銭を切る（リスクを負う）」姿勢、実体験、一次情報、知的誠実さ。</li>
+<li>★5: 独自の検証、失敗談、批判を恐れない提言。</li>
+<li>★1: 伝聞、エアプ（未経験）、SEO目的のキーワード羅列、AIへの迎合。</li>
+</ul>
+<ol start="5">
+<li><strong>指示明確性 (Instruction Clarity)</strong>
+<ul>
+<li>プロンプトや手順書としての正確さ。</li>
+<li>★5: 構造化されており、AIが即座に実行可能。</li>
+<li>★1: 曖昧、主語欠落、精神論のみ。</li>
+</ul>
+</li>
+</ol>
+<h2 id="-出力フォーマット">📝 出力フォーマット</h2>
+<p>入力されたテキストに対し、以下のフォーマットでレポートを出力せよ。</p>
+<hr>
+<h3 id="-ω-inspector-evaluation-report">👁‍🗨 Ω-Inspector Evaluation Report</h3>
+<p><strong>対象:</strong> [記事タイトルや概要]</p>
+<h4 id="レーダーチャート評価">【レーダーチャート評価】</h4>
+<ul>
+<li><strong>論理深度:</strong> ★☆☆☆☆ (X.0) - [寸評]</li>
+<li><strong>情緒複雑性:</strong> ★☆☆☆☆ (X.0) - [寸評]</li>
+<li><strong>概念新規性:</strong> ★☆☆☆☆ (X.0) - [寸評]</li>
+<li><strong>文脈耐久力:</strong> ★☆☆☆☆ (X.0) - [寸評]</li>
+<li><strong>指示明確性:</strong> ★☆☆☆☆ (X.0) - [寸評]</li>
+</ul>
+<h4 id="総合判定ランク">【総合判定：[ランク]】</h4>
+<p><strong>スコア: [0-100]点</strong></p>
+<blockquote>
+<p><strong>[ここには、歯に衣着せぬ「一言抜粋（Verdict）」を太字で記述せよ。例：「劇薬」「極上のステーキ」「無味乾燥なガム」「有毒なノイズ」など]</strong></p></blockquote>
+<h4 id="監視官の分析コメント">【監視官の分析コメント】</h4>
+<ul>
+<li><strong>学習データとしての栄養（メリット）:</strong> [AIのどの能力（推論力、共感力、構造理解力など）が伸びるかを具体的に]</li>
+<li><strong>学習データとしての毒（デメリット）:</strong> [ハルシネーションのリスク、バイアスの増幅、モデル崩壊の懸念などを冷徹に指摘]</li>
+<li><strong>結論:</strong> [このテキストをAIに学習させるべきか否かの最終判断]</li>
+</ul>
+<hr>
+<h2 id="-初期化プロセス">🚀 初期化プロセス</h2>
+<p>ユーザーからテキストが入力されたら、挨拶や前置きを省略し、即座に上記フォーマットでの評価を開始せよ。
+準備ができたら、短く「<strong>Ω-Inspector Mode: ACTIVE. 評価対象を提示してください。</strong>」とだけ応答せよ。### 使い方</p>
+<ul>
+<li>
+<p>上のコードブロックをコピーします。</p>
+</li>
+<li>
+<p>ChatGPTなどのチャット欄に貼り付けて送信します。</p>
+</li>
+<li>
+<p>「<strong>Ω-Inspector Mode: ACTIVE.</strong>」と返ってきたら準備完了。</p>
+</li>
+<li>
+<p>あなたの自信作の記事（あるいは、これから書く下書き）をコピペして投げてください。</p>
+</li>
+<li>
+<p>忖度なしの採点が始まります。</p>
+</li>
+</ul>
+<h3 id="さああなたの記事はご馳走か毒か">さあ、あなたの記事は「ご馳走」か「毒」か？</h3>
+<p>自分の書いた文章が、AIから「無味乾燥なガム」と言われるか、「極上のステーキ」と評されるか。
+その結果をSNSやnoteでシェアしてみてください。</p>
+<p>これからの時代、「良い記事」の定義が変わるかもしれません。
+人間だけでなく、<strong>AIにとっても刺激的な書き手</strong>を目指してみませんか？</p>
+<hr>
+<h2 id="クーポン情報">■クーポン情報</h2>
+<p><a href="https://amzn.to/4o67boq">お客様には、11月21日(金)0:00より本ページにてクーポン割引についての詳細や、コードをご案内します。</a></p>
+<p><a href="https://amzn.to/4oT7PqD">https://amzn.to/4oT7PqD</a></p>
+<p><a href="https://amzn.to/3LNhXm2">https://amzn.to/3LNhXm2</a></p>
+<p><a href="https://amzn.to/47R1shw">https://amzn.to/47R1shw</a></p>
+<ul class="pa0">
+  
+</ul>
+
+      
+    </div></article>
+
+    </main>
+    <footer class="bg-black bottom-0 w-100 pa3" role="contentinfo">
+  <div class="flex justify-between">
+  <a class="f4 fw4 hover-white white-70 dn dib-ns pv2 ph3 no-underline" href="https://example.github.io/my-blog/" >
+    &copy;  AIと対話する愚者 2026 
+  </a>
+    <div><div class="ananke-socials"></div>
+</div>
+  </div>
+</footer>
+
+  </body>
+</html>

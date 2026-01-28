@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    
+    <title>【連載②】LM Studioで作る！完全無料ローカルLLMエージェント開発：環境構築 - WSL2 &#43; LM Studio &#43; Pythonで開発環境を整える | AIと対話する愚者</title>
+    <meta name="viewport" content="width=device-width,minimum-scale=1">
+    <meta name="description" content="
+**
+https://note.com/jazzy_dill8804/n/ncc0b8007b675
+はじめに
+前回は、ローカルLLMエージェントを作る動機について話しました。今回から、実際に手を動かしていきます。
+この回で構築する環境は以下の通りです：
+┌─────────────────────────────────────────────────────────┐
+│                     Windows 11                          │
+│  ┌─────────────────────────────────────────────────┐   │
+│  │              LM Studio                           │   │
+│  │         (localhost:1234)                         │   │
+│  │            Qwen 8B                               │   │
+│  └──────────────────────┬──────────────────────────┘   │
+│                         │ API                          │
+│  ┌──────────────────────┴──────────────────────────┐   │
+│  │              WSL2 (Ubuntu)                       │   │
+│  │         Python &#43; 自作エージェント                 │   │
+│  └─────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────┘
+
+なぜWSL2を使うのか？
+「WindowsでPythonを動かせばいいのでは？」と思うかもしれません。
+実は、AI関連の開発はLinux環境の方が圧倒的にスムーズです。理由は：
+
+
+AIがLinuxのコードを書きやすい - 学習データにLinuxのコードが多い
+
+
+パッケージ管理が楽 - aptやpipがトラブルなく動く
+
+
+パス表記がシンプル - /home/user/ vs C:\Users\">
+    <meta name="generator" content="Hugo 0.147.0">
+    
+    
+    
+      <meta name="robots" content="index, follow">
+    
+    
+
+    
+<link rel="stylesheet" href="/my-blog/ananke/css/main.min.d05fb5f317fcf33b3a52936399bdf6f47dc776516e1692e412ec7d76f4a5faa2.css" >
+
+
+
+
+    
+
+
+    
+      
+
+    
+
+    
+
+    
+      <link rel="canonical" href="https://example.github.io/my-blog/posts/%E9%80%A3%E8%BC%89lm-studio%E3%81%A7%E4%BD%9C%E3%82%8B%E5%AE%8C%E5%85%A8%E7%84%A1%E6%96%99%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABllm%E3%82%A8%E3%83%BC%E3%82%B8%E3%82%A7%E3%83%B3%E3%83%88%E9%96%8B%E7%99%BA%E7%92%B0%E5%A2%83%E6%A7%8B%E7%AF%89---wsl2-/">
+    
+
+    
+    
+    <meta property="og:url" content="https://example.github.io/my-blog/posts/%E9%80%A3%E8%BC%89lm-studio%E3%81%A7%E4%BD%9C%E3%82%8B%E5%AE%8C%E5%85%A8%E7%84%A1%E6%96%99%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABllm%E3%82%A8%E3%83%BC%E3%82%B8%E3%82%A7%E3%83%B3%E3%83%88%E9%96%8B%E7%99%BA%E7%92%B0%E5%A2%83%E6%A7%8B%E7%AF%89---wsl2-/">
+  <meta property="og:site_name" content="AIと対話する愚者">
+  <meta property="og:title" content="【連載②】LM Studioで作る！完全無料ローカルLLMエージェント開発：環境構築 - WSL2 &#43; LM Studio &#43; Pythonで開発環境を整える">
+  <meta property="og:description" content="** https://note.com/jazzy_dill8804/n/ncc0b8007b675
+はじめに 前回は、ローカルLLMエージェントを作る動機について話しました。今回から、実際に手を動かしていきます。
+この回で構築する環境は以下の通りです：
+┌─────────────────────────────────────────────────────────┐ │ Windows 11 │ │ ┌─────────────────────────────────────────────────┐ │ │ │ LM Studio │ │ │ │ (localhost:1234) │ │ │ │ Qwen 8B │ │ │ └──────────────────────┬──────────────────────────┘ │ │ │ API │ │ ┌──────────────────────┴──────────────────────────┐ │ │ │ WSL2 (Ubuntu) │ │ │ │ Python &#43; 自作エージェント │ │ │ └─────────────────────────────────────────────────┘ │ └─────────────────────────────────────────────────────────┘
+なぜWSL2を使うのか？ 「WindowsでPythonを動かせばいいのでは？」と思うかもしれません。
+実は、AI関連の開発はLinux環境の方が圧倒的にスムーズです。理由は：
+AIがLinuxのコードを書きやすい - 学習データにLinuxのコードが多い
+パッケージ管理が楽 - aptやpipがトラブルなく動く
+パス表記がシンプル - /home/user/ vs C:\Users\">
+  <meta property="og:locale" content="ja">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2026-01-27T11:50:29+09:00">
+    <meta property="article:modified_time" content="2026-01-27T11:50:29+09:00">
+
+  <meta itemprop="name" content="【連載②】LM Studioで作る！完全無料ローカルLLMエージェント開発：環境構築 - WSL2 &#43; LM Studio &#43; Pythonで開発環境を整える">
+  <meta itemprop="description" content="** https://note.com/jazzy_dill8804/n/ncc0b8007b675
+はじめに 前回は、ローカルLLMエージェントを作る動機について話しました。今回から、実際に手を動かしていきます。
+この回で構築する環境は以下の通りです：
+┌─────────────────────────────────────────────────────────┐ │ Windows 11 │ │ ┌─────────────────────────────────────────────────┐ │ │ │ LM Studio │ │ │ │ (localhost:1234) │ │ │ │ Qwen 8B │ │ │ └──────────────────────┬──────────────────────────┘ │ │ │ API │ │ ┌──────────────────────┴──────────────────────────┐ │ │ │ WSL2 (Ubuntu) │ │ │ │ Python &#43; 自作エージェント │ │ │ └─────────────────────────────────────────────────┘ │ └─────────────────────────────────────────────────────────┘
+なぜWSL2を使うのか？ 「WindowsでPythonを動かせばいいのでは？」と思うかもしれません。
+実は、AI関連の開発はLinux環境の方が圧倒的にスムーズです。理由は：
+AIがLinuxのコードを書きやすい - 学習データにLinuxのコードが多い
+パッケージ管理が楽 - aptやpipがトラブルなく動く
+パス表記がシンプル - /home/user/ vs C:\Users\">
+  <meta itemprop="datePublished" content="2026-01-27T11:50:29+09:00">
+  <meta itemprop="dateModified" content="2026-01-27T11:50:29+09:00">
+  <meta itemprop="wordCount" content="376">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="【連載②】LM Studioで作る！完全無料ローカルLLMエージェント開発：環境構築 - WSL2 &#43; LM Studio &#43; Pythonで開発環境を整える">
+  <meta name="twitter:description" content="** https://note.com/jazzy_dill8804/n/ncc0b8007b675
+はじめに 前回は、ローカルLLMエージェントを作る動機について話しました。今回から、実際に手を動かしていきます。
+この回で構築する環境は以下の通りです：
+┌─────────────────────────────────────────────────────────┐ │ Windows 11 │ │ ┌─────────────────────────────────────────────────┐ │ │ │ LM Studio │ │ │ │ (localhost:1234) │ │ │ │ Qwen 8B │ │ │ └──────────────────────┬──────────────────────────┘ │ │ │ API │ │ ┌──────────────────────┴──────────────────────────┐ │ │ │ WSL2 (Ubuntu) │ │ │ │ Python &#43; 自作エージェント │ │ │ └─────────────────────────────────────────────────┘ │ └─────────────────────────────────────────────────────────┘
+なぜWSL2を使うのか？ 「WindowsでPythonを動かせばいいのでは？」と思うかもしれません。
+実は、AI関連の開発はLinux環境の方が圧倒的にスムーズです。理由は：
+AIがLinuxのコードを書きやすい - 学習データにLinuxのコードが多い
+パッケージ管理が楽 - aptやpipがトラブルなく動く
+パス表記がシンプル - /home/user/ vs C:\Users\">
+
+      
+      
+    
+	
+  </head><body class="ma0 avenir bg-near-white production is-page is-page page-【連載②】lm-studioで作る！完全無料ローカルllmエージェント開発：環境構築---wsl2-">
+    
+   
+  
+
+  <header>
+    <div class="bg-black">
+      <nav class="pv3 ph3 ph4-ns" role="navigation">
+  <div class="flex-l center items-center justify-between">
+    <a href="/my-blog/" class="f3 fw2 hover-white white-90 dib no-underline">
+      
+        AIと対話する愚者
+      
+    </a>
+    <div class="flex-l items-center">
+      
+
+      
+        <ul class="pl0 mr3">
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/" title="ホーム page">
+              ホーム
+            </a>
+          </li>
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/posts/" title="記事一覧 page">
+              記事一覧
+            </a>
+          </li>
+          
+        </ul>
+      
+      <div class="ananke-socials"></div>
+
+    </div>
+  </div>
+</nav>
+
+    </div>
+  </header>
+
+
+
+    <main class="pb7" role="main">
+      
+  
+
+  <article class="page-【連載②】lm-studioで作る！完全無料ローカルllmエージェント開発：環境構築---wsl2- flex-l mw7 center ph3 flex-wrap justify-between">
+    <header class="mt4 w-100">
+      <aside class="instapaper_ignoref b helvetica tracked ttu">
+          
+        Posts
+      </aside><div id="sharing" class="mt3 ananke-socials"></div>
+<h1 class="f1 athelas mt3 mb1">【連載②】LM Studioで作る！完全無料ローカルLLMエージェント開発：環境構築 - WSL2 &#43; LM Studio &#43; Pythonで開発環境を整える</h1>
+      
+      
+      
+      <time class="f6 mv4 dib tracked" datetime="2026-01-27T11:50:29+09:00">January 27, 2026</time>
+      
+
+      
+      
+    </header>
+    <div class="nested-copy-line-height lh-copy serif f4 nested-links mid-gray pr4-l w-100-l"><p><img src="/assets/n77ce98d2a7ed_4a80114391198999f34854187a0f091f.png" alt="">
+**
+<a href="https://note.com/jazzy_dill8804/n/ncc0b8007b675">https://note.com/jazzy_dill8804/n/ncc0b8007b675</a></p>
+<h2 id="はじめに">はじめに</h2>
+<p>前回は、ローカルLLMエージェントを作る動機について話しました。今回から、実際に手を動かしていきます。</p>
+<p>この回で構築する環境は以下の通りです：</p>
+<p>┌─────────────────────────────────────────────────────────┐
+│                     Windows 11                          │
+│  ┌─────────────────────────────────────────────────┐   │
+│  │              LM Studio                           │   │
+│  │         (localhost:1234)                         │   │
+│  │            Qwen 8B                               │   │
+│  └──────────────────────┬──────────────────────────┘   │
+│                         │ API                          │
+│  ┌──────────────────────┴──────────────────────────┐   │
+│  │              WSL2 (Ubuntu)                       │   │
+│  │         Python + 自作エージェント                 │   │
+│  └─────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────┘</p>
+<hr>
+<h3 id="なぜwsl2を使うのか">なぜWSL2を使うのか？</h3>
+<p>「WindowsでPythonを動かせばいいのでは？」と思うかもしれません。</p>
+<p>実は、AI関連の開発はLinux環境の方が圧倒的にスムーズです。理由は：</p>
+<ul>
+<li>
+<p><strong>AIがLinuxのコードを書きやすい</strong> - 学習データにLinuxのコードが多い</p>
+</li>
+<li>
+<p><strong>パッケージ管理が楽</strong> - aptやpipがトラブルなく動く</p>
+</li>
+<li>
+<p><strong>パス表記がシンプル</strong> - /home/user/ vs C:\Users\</p>
+</li>
+<li>
+<p><strong>Docker</strong>などのツールがネイティブ動作</p>
+</li>
+</ul>
+<p>WSL2を使えば、Windowsの中でLinuxが動きます。両方のいいとこ取りができるわけです。</p>
+<hr>
+<h2 id="step-1-wsl2のインストール">Step 1: WSL2のインストール</h2>
+<h3 id="1-1-powershellを管理者権限で開く">1-1. PowerShellを管理者権限で開く</h3>
+<ul>
+<li>
+<p>スタートメニューで「PowerShell」を検索</p>
+</li>
+<li>
+<p>「管理者として実行」をクリック</p>
+</li>
+</ul>
+<p>1-2. WSL2をインストール</p>
+<p>wsl &ndash;install -d Ubuntu
+このコマンド一発で、WSL2とUbuntuがインストールされます。</p>
+<p><strong>1-3. Ubuntuを起動</strong></p>
+<p>インストールが完了したら、<strong>スタートメニュー</strong>を開いてください。「Ubuntu」のアイコンが追加されているはずです。</p>
+<p>それをクリックすると、Ubuntuのターミナル（黒い画面）が開きます。</p>
+<p>初回起動時、以下の画面が表示されます：</p>
+<p>Create a default Unix user account:
+ここで<strong>ユーザー名</strong>を入力します（英小文字で）。</p>
+<p>次に<strong>パスワード</strong>を設定します：</p>
+<p>New password:
+Retype new password:
+⚠️ <strong>重要：パスワードは画面に表示されません！</strong></p>
+<p>Linuxのセキュリティ仕様で、入力しても*****すら表示されません。見えなくても入力されているので、そのままタイプしてEnterを押してください。</p>
+<p>シンプルなパスワードでOKです（ローカル環境なので）。忘れないようにメモしておきましょう。</p>
+<p><strong>1-4. 設定完了</strong></p>
+<p>以下のような画面が出れば成功です：</p>
+<p>username@DESKTOP-XXXXX:~$
+$マークが表示されていれば、コマンドを入力できる状態です。</p>
+<hr>
+<h2 id="step-2-lm-studioのセットアップ">Step 2: LM Studioのセットアップ</h2>
+<h3 id="2-1-lm-studioをダウンロード">2-1. LM Studioをダウンロード</h3>
+<p>公式サイトからダウンロード：<a href="https://lmstudio.ai/"> https://lmstudio.ai/</a></p>
+<p>Windows版をインストールしてください。</p>
+<h3 id="2-2-モデルをダウンロード">2-2. モデルをダウンロード</h3>
+<p>LM Studioを起動して、左側の「Discover」タブへ。</p>
+<p>検索バーで「<strong>qwen</strong>」と検索し、以下のモデルをダウンロード：</p>
+<ul>
+<li>
+<p><strong>Qwen2.5-7B-Instruct</strong> または</p>
+</li>
+<li>
+<p><strong>Qwen3-8B</strong>（VLモデルでもOK）</p>
+</li>
+</ul>
+<h3 id="2-3-モデルをロード">2-3. モデルをロード</h3>
+<ul>
+<li>
+<p>左側の「Chat」タブへ</p>
+</li>
+<li>
+<p>上部のドロップダウンからダウンロードしたモデルを選択</p>
+</li>
+<li>
+<p>「Load」をクリック</p>
+</li>
+</ul>
+<p>GPUメモリにモデルがロードされます。</p>
+<h3 id="2-4-ローカルサーバーを起動">2-4. ローカルサーバーを起動</h3>
+<ul>
+<li>
+<p>左側の「Local Server」タブへ</p>
+</li>
+<li>
+<p>「Start Server」をクリック</p>
+</li>
+</ul>
+<p>デフォルトで http://localhost:1234 でサーバーが起動します。</p>
+<p>2-5. ⚠️ 重要：ネットワーク設定</p>
+<p><strong>WSL2からアクセスするには、追加設定が必要です！</strong></p>
+<p>Server Settingsで以下をONにしてください：</p>
+<p><img src="/assets/n77ce98d2a7ed_1769481612-rqT6EW1p8vbhL93GkUcMyIzS.png" alt="">
+**
+これを忘れると、WSL2から接続できません。</p>
+<p><a href="https://note.com/jazzy_dill8804/n/n99c7ed82587c">https://note.com/jazzy_dill8804/n/n99c7ed82587c</a></p>
+<hr>
+<h2 id="step-3-wsl2からlm-studioに接続確認">Step 3: WSL2からLM Studioに接続確認</h2>
+<h3 id="3-1-windowsのipアドレスを確認">3-1. WindowsのIPアドレスを確認</h3>
+<p>WSL2とWindowsは別のネットワーク空間にいます。localhostでは繋がりません。</p>
+<p><strong>WSL2のターミナル</strong>で以下を実行：</p>
+<p>ip route | grep default | awk &lsquo;{print $3}&rsquo;</p>
+<h3 id="出力例">出力例：</h3>
+<p>172.27.112.1
+このIPアドレスをメモしてください。<strong>環境によって異なります。</strong></p>
+<h3 id="3-2-接続テスト">3-2. 接続テスト</h3>
+<p>curl http://172.27.112.1:1234/v1/models
+以下のようなJSONが返ってくれば成功です：</p>
+<p>{
+&ldquo;data&rdquo;: [
+{
+&ldquo;id&rdquo;: &ldquo;qwen3-vl-8b&rdquo;,
+&ldquo;object&rdquo;: &ldquo;model&rdquo;,
+&ldquo;owned_by&rdquo;: &ldquo;organization_owner&rdquo;
+}
+],
+&ldquo;object&rdquo;: &ldquo;list&rdquo;
+}
+トラブルシューティング</p>
+<h3 id="接続できない場合">接続できない場合：</h3>
+<ul>
+<li>
+<p>LM Studioでサーバーが起動しているか確認</p>
+</li>
+<li>
+<p>「ローカルネットワークで提供」がONか確認</p>
+</li>
+<li>
+<p>Windowsファイアウォールがブロックしていないか確認</p>
+</li>
+</ul>
+<h3 id="ipアドレスが見つからない場合">IPアドレスが見つからない場合：</h3>
+<p>別の方法を試してください：</p>
+<p>cat /etc/resolv.conf | grep nameserver</p>
+<hr>
+<h2 id="step-4-python環境の構築">Step 4: Python環境の構築</h2>
+<p>4-1. 必要なパッケージをインストール</p>
+<p>sudo apt update
+sudo apt install python3-venv -y
+パスワードを聞かれたら、WSL2セットアップ時に設定したものを入力。</p>
+<h3 id="4-2-プロジェクトフォルダを作成">4-2. プロジェクトフォルダを作成</h3>
+<p>mkdir -p ~/my-agent
+cd ~/my-agent</p>
+<h3 id="4-3-仮想環境を作成">4-3. 仮想環境を作成</h3>
+<p>python3 -m venv venv
+source venv/bin/activate
+プロンプトが以下のように変わればOK：</p>
+<p>(venv) username@DESKTOP-XXXXX:~/my-agent$
+(venv) が表示されていれば、仮想環境が有効になっています。</p>
+<p>4-4. OpenAIライブラリをインストール</p>
+<p>pip install openai
+LM StudioはOpenAI互換APIを提供するため、公式のopenaiライブラリがそのまま使えます。</p>
+<hr>
+<h2 id="step-5-動作確認">Step 5: 動作確認</h2>
+<p><strong>5-1. テストスクリプトを作成</strong></p>
+<p>cat &gt; test_connection.py &laquo; &lsquo;EOF&rsquo;
+import openai</p>
+<h1 id="あなたの環境のipアドレスに変更してください">あなたの環境のIPアドレスに変更してください</h1>
+<p>client = openai.OpenAI(
+base_url=&ldquo;http://172.27.112.1:1234/v1&rdquo;,
+api_key=&ldquo;lm-studio&rdquo;
+)</p>
+<p>response = client.chat.completions.create(
+model=&ldquo;qwen3-vl-8b&rdquo;,  # LM Studioでロードしたモデル名
+messages=[
+{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;こんにちは！簡単に自己紹介してください。&rdquo;}
+]
+)</p>
+<p>print(response.choices[0].message.content)
+EOF
+⚠️ <strong>base_urlのIPアドレスは、Step 3-1で確認したものに変更してください！</strong></p>
+<h3 id="5-2-実行">5-2. 実行</h3>
+<p>python test_connection.py</p>
+<h3 id="5-3-成功例">5-3. 成功例</h3>
+<p>こんにちは！私はQwenと申します。Alibabaが開発した大規模言語モデルです。
+日本語でお話しできますので、何でも聞いてくださいね！😊
+このようなレスポンスが返ってくれば、<strong>環境構築は完了です！</strong></p>
+<hr>
+<h3 id="環境構築で学んだこと">環境構築で学んだこと</h3>
+<p>今回の環境構築で、いくつかのポイントがありました：</p>
+<h3 id="1-linuxのパスワードは見えない">1. Linuxのパスワードは見えない</h3>
+<p>初心者が最も戸惑うポイントです。入力しても何も表示されませんが、ちゃんと入力されています。</p>
+<h3 id="2-wsl2とwindowsは別ネットワーク">2. WSL2とWindowsは別ネットワーク</h3>
+<p>localhostでは繋がりません。WindowsのIPアドレス（通常172.x.x.x）を使う必要があります。</p>
+<h3 id="3-lm-studioのローカルネットワークで提供">3. LM Studioの「ローカルネットワークで提供」</h3>
+<p>デフォルトはOFFです。WSL2から接続するには、必ずONにしてください。</p>
+<h3 id="4-仮想環境の重要性">4. 仮想環境の重要性</h3>
+<p>Pythonの仮想環境（venv）を使うことで、プロジェクトごとにライブラリを分離できます。システムを汚さない、良い習慣です。</p>
+<hr>
+<h2 id="まとめ">まとめ</h2>
+<p>今回の作業で、以下の環境が整いました：</p>
+<p><img src="/assets/n77ce98d2a7ed_1769481558-RM09lHYaOU6NtPImi1uq7g5A.png" alt="">
+**
+これで、エージェント開発の準備が整いました！</p>
+<p>次回は、いよいよエージェントのコードを書いていきます。LLMと対話するシンプルなループから始めて、会話履歴（短期記憶）を実装します。</p>
+<hr>
+<h3 id="次回予告">次回予告</h3>
+<p><strong>第3回：基本の対話エージェントを作る</strong></p>
+<ul>
+<li>
+<p>OpenAI互換APIの使い方</p>
+</li>
+<li>
+<p>チャットループの実装</p>
+</li>
+<li>
+<p>システムプロンプトの設計</p>
+</li>
+<li>
+<p>短期記憶（会話履歴）の実装</p>
+</li>
+<li>
+<p>文字エンコーディング問題の解決</p>
+</li>
+</ul>
+<p>お楽しみに！</p>
+<p><a href="https://note.com/jazzy_dill8804/n/n5c133cf74caa">https://note.com/jazzy_dill8804/n/n5c133cf74caa</a></p>
+<hr>
+<h3 id="付録コマンドまとめ">付録：コマンドまとめ</h3>
+<h1 id="wsl2インストールpowershell管理者">WSL2インストール（PowerShell管理者）</h1>
+<p>wsl &ndash;install -d Ubuntu</p>
+<h1 id="パッケージ更新">パッケージ更新</h1>
+<p>sudo apt update</p>
+<h1 id="python-venvインストール">Python venvインストール</h1>
+<p>sudo apt install python3-venv -y</p>
+<h1 id="プロジェクト作成">プロジェクト作成</h1>
+<p>mkdir -p ~/my-agent
+cd ~/my-agent</p>
+<h1 id="仮想環境作成有効化">仮想環境作成・有効化</h1>
+<p>python3 -m venv venv
+source venv/bin/activate</p>
+<h1 id="openaiライブラリインストール">OpenAIライブラリインストール</h1>
+<p>pip install openai</p>
+<h1 id="windowsのipアドレス確認">WindowsのIPアドレス確認</h1>
+<p>ip route | grep default | awk &lsquo;{print $3}&rsquo;</p>
+<h1 id="lm-studio接続確認">LM Studio接続確認</h1>
+<p>curl http://&lt;IPアドレス&gt;:1234/v1/models</p>
+<hr>
+<p><a href="https://amzn.to/4qEks9J">https://amzn.to/4qEks9J</a></p>
+<p><a href="https://amzn.to/3ZABycE">https://amzn.to/3ZABycE</a></p>
+<ul class="pa0">
+  
+</ul>
+
+      
+    </div></article>
+
+    </main>
+    <footer class="bg-black bottom-0 w-100 pa3" role="contentinfo">
+  <div class="flex justify-between">
+  <a class="f4 fw4 hover-white white-70 dn dib-ns pv2 ph3 no-underline" href="https://example.github.io/my-blog/" >
+    &copy;  AIと対話する愚者 2026 
+  </a>
+    <div><div class="ananke-socials"></div>
+</div>
+  </div>
+</footer>
+
+  </body>
+</html>

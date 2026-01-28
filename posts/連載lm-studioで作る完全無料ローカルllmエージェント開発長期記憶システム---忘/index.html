@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    
+    <title>【連載⑤】LM Studioで作る！完全無料ローカルLLMエージェント開発：長期記憶システム - 忘れないAIを作る | AIと対話する愚者</title>
+    <meta name="viewport" content="width=device-width,minimum-scale=1">
+    <meta name="description" content="
+**
+https://note.com/jazzy_dill8804/n/n836ac3e629e0
+はじめに
+前回、エージェントにツール機能を追加しました。Spotifyを開いたり、ブラウザを操作したり。
+でも、まだ一つ大きな問題があります。
+プログラムを終了すると、すべてを忘れてしまう。
+今回は、エージェントに「長期記憶」を与えます。名前を教えたら、次回起動時も覚えている。好みを伝えたら、ずっと覚えている。そんな「生きている感」のあるAIを作りましょう。
+
+短期記憶 vs 長期記憶
+
+**
+人間の脳と同じですね。会話中の文脈は短期記憶で、大切なことは長期記憶に保存される。
+
+今回作るもの
+┌─────────────────────────────────────────────────────────┐
+│                 長期記憶付きエージェント                 │
+├─────────────────────────────────────────────────────────┤
+│                                                         │
+│  ✅ ChromaDB（ベクトルDB）で記憶を永続化               　 │
+│  ✅ Tool Use で AI が自動で記憶を保存                 　  │
+│  ✅ 意味検索で関連する記憶を呼び出す                　    │
+│  ✅ 終了時に会話を分析して重要な情報を保存            　  │
+│                                                         │
+└─────────────────────────────────────────────────────────┘
+
+なぜChromaDBを使うのか
+記憶を保存するだけなら、JSONファイルやSQLiteでも十分です。でも、ChromaDBには大きなメリットがあります。
+意味検索（セマンティック検索）
+通常の検索：
+検索: 「名前」
+結果: 「名前」という文字を含むものだけヒット
+ChromaDBの検索：
+検索: 「名前」
+結果: 「田中さん」「ユーザーは太郎と呼んでほしい」もヒット！
+意味的に関連するものを見つけてくれる。これが「思い出す」という行為に近いんです。
+
+Step 1: ChromaDBをインストール
+cd ~/my-agent
+source venv/bin/activate
+pip install chromadb
+初回実行時に埋め込みモデル（約80MB）が自動ダウンロードされます。
+
+Step 2: 記憶システムを作る
+memory_system.py を作成します：">
+    <meta name="generator" content="Hugo 0.147.0">
+    
+    
+    
+      <meta name="robots" content="index, follow">
+    
+    
+
+    
+<link rel="stylesheet" href="/my-blog/ananke/css/main.min.d05fb5f317fcf33b3a52936399bdf6f47dc776516e1692e412ec7d76f4a5faa2.css" >
+
+
+
+
+    
+
+
+    
+      
+
+    
+
+    
+
+    
+      <link rel="canonical" href="https://example.github.io/my-blog/posts/%E9%80%A3%E8%BC%89lm-studio%E3%81%A7%E4%BD%9C%E3%82%8B%E5%AE%8C%E5%85%A8%E7%84%A1%E6%96%99%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABllm%E3%82%A8%E3%83%BC%E3%82%B8%E3%82%A7%E3%83%B3%E3%83%88%E9%96%8B%E7%99%BA%E9%95%B7%E6%9C%9F%E8%A8%98%E6%86%B6%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0---%E5%BF%98/">
+    
+
+    
+    
+    <meta property="og:url" content="https://example.github.io/my-blog/posts/%E9%80%A3%E8%BC%89lm-studio%E3%81%A7%E4%BD%9C%E3%82%8B%E5%AE%8C%E5%85%A8%E7%84%A1%E6%96%99%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABllm%E3%82%A8%E3%83%BC%E3%82%B8%E3%82%A7%E3%83%B3%E3%83%88%E9%96%8B%E7%99%BA%E9%95%B7%E6%9C%9F%E8%A8%98%E6%86%B6%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0---%E5%BF%98/">
+  <meta property="og:site_name" content="AIと対話する愚者">
+  <meta property="og:title" content="【連載⑤】LM Studioで作る！完全無料ローカルLLMエージェント開発：長期記憶システム - 忘れないAIを作る">
+  <meta property="og:description" content="** https://note.com/jazzy_dill8804/n/n836ac3e629e0
+はじめに 前回、エージェントにツール機能を追加しました。Spotifyを開いたり、ブラウザを操作したり。
+でも、まだ一つ大きな問題があります。
+プログラムを終了すると、すべてを忘れてしまう。
+今回は、エージェントに「長期記憶」を与えます。名前を教えたら、次回起動時も覚えている。好みを伝えたら、ずっと覚えている。そんな「生きている感」のあるAIを作りましょう。
+短期記憶 vs 長期記憶 ** 人間の脳と同じですね。会話中の文脈は短期記憶で、大切なことは長期記憶に保存される。
+今回作るもの ┌─────────────────────────────────────────────────────────┐ │ 長期記憶付きエージェント │ ├─────────────────────────────────────────────────────────┤ │ │ │ ✅ ChromaDB（ベクトルDB）で記憶を永続化 │ │ ✅ Tool Use で AI が自動で記憶を保存 │ │ ✅ 意味検索で関連する記憶を呼び出す │ │ ✅ 終了時に会話を分析して重要な情報を保存 │ │ │ └─────────────────────────────────────────────────────────┘
+なぜChromaDBを使うのか 記憶を保存するだけなら、JSONファイルやSQLiteでも十分です。でも、ChromaDBには大きなメリットがあります。
+意味検索（セマンティック検索）
+通常の検索：
+検索: 「名前」 結果: 「名前」という文字を含むものだけヒット ChromaDBの検索：
+検索: 「名前」 結果: 「田中さん」「ユーザーは太郎と呼んでほしい」もヒット！ 意味的に関連するものを見つけてくれる。これが「思い出す」という行為に近いんです。
+Step 1: ChromaDBをインストール cd ~/my-agent source venv/bin/activate pip install chromadb 初回実行時に埋め込みモデル（約80MB）が自動ダウンロードされます。
+Step 2: 記憶システムを作る memory_system.py を作成します：">
+  <meta property="og:locale" content="ja">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2026-01-28T02:37:50+09:00">
+    <meta property="article:modified_time" content="2026-01-28T02:37:50+09:00">
+
+  <meta itemprop="name" content="【連載⑤】LM Studioで作る！完全無料ローカルLLMエージェント開発：長期記憶システム - 忘れないAIを作る">
+  <meta itemprop="description" content="** https://note.com/jazzy_dill8804/n/n836ac3e629e0
+はじめに 前回、エージェントにツール機能を追加しました。Spotifyを開いたり、ブラウザを操作したり。
+でも、まだ一つ大きな問題があります。
+プログラムを終了すると、すべてを忘れてしまう。
+今回は、エージェントに「長期記憶」を与えます。名前を教えたら、次回起動時も覚えている。好みを伝えたら、ずっと覚えている。そんな「生きている感」のあるAIを作りましょう。
+短期記憶 vs 長期記憶 ** 人間の脳と同じですね。会話中の文脈は短期記憶で、大切なことは長期記憶に保存される。
+今回作るもの ┌─────────────────────────────────────────────────────────┐ │ 長期記憶付きエージェント │ ├─────────────────────────────────────────────────────────┤ │ │ │ ✅ ChromaDB（ベクトルDB）で記憶を永続化 │ │ ✅ Tool Use で AI が自動で記憶を保存 │ │ ✅ 意味検索で関連する記憶を呼び出す │ │ ✅ 終了時に会話を分析して重要な情報を保存 │ │ │ └─────────────────────────────────────────────────────────┘
+なぜChromaDBを使うのか 記憶を保存するだけなら、JSONファイルやSQLiteでも十分です。でも、ChromaDBには大きなメリットがあります。
+意味検索（セマンティック検索）
+通常の検索：
+検索: 「名前」 結果: 「名前」という文字を含むものだけヒット ChromaDBの検索：
+検索: 「名前」 結果: 「田中さん」「ユーザーは太郎と呼んでほしい」もヒット！ 意味的に関連するものを見つけてくれる。これが「思い出す」という行為に近いんです。
+Step 1: ChromaDBをインストール cd ~/my-agent source venv/bin/activate pip install chromadb 初回実行時に埋め込みモデル（約80MB）が自動ダウンロードされます。
+Step 2: 記憶システムを作る memory_system.py を作成します：">
+  <meta itemprop="datePublished" content="2026-01-28T02:37:50+09:00">
+  <meta itemprop="dateModified" content="2026-01-28T02:37:50+09:00">
+  <meta itemprop="wordCount" content="1064">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="【連載⑤】LM Studioで作る！完全無料ローカルLLMエージェント開発：長期記憶システム - 忘れないAIを作る">
+  <meta name="twitter:description" content="** https://note.com/jazzy_dill8804/n/n836ac3e629e0
+はじめに 前回、エージェントにツール機能を追加しました。Spotifyを開いたり、ブラウザを操作したり。
+でも、まだ一つ大きな問題があります。
+プログラムを終了すると、すべてを忘れてしまう。
+今回は、エージェントに「長期記憶」を与えます。名前を教えたら、次回起動時も覚えている。好みを伝えたら、ずっと覚えている。そんな「生きている感」のあるAIを作りましょう。
+短期記憶 vs 長期記憶 ** 人間の脳と同じですね。会話中の文脈は短期記憶で、大切なことは長期記憶に保存される。
+今回作るもの ┌─────────────────────────────────────────────────────────┐ │ 長期記憶付きエージェント │ ├─────────────────────────────────────────────────────────┤ │ │ │ ✅ ChromaDB（ベクトルDB）で記憶を永続化 │ │ ✅ Tool Use で AI が自動で記憶を保存 │ │ ✅ 意味検索で関連する記憶を呼び出す │ │ ✅ 終了時に会話を分析して重要な情報を保存 │ │ │ └─────────────────────────────────────────────────────────┘
+なぜChromaDBを使うのか 記憶を保存するだけなら、JSONファイルやSQLiteでも十分です。でも、ChromaDBには大きなメリットがあります。
+意味検索（セマンティック検索）
+通常の検索：
+検索: 「名前」 結果: 「名前」という文字を含むものだけヒット ChromaDBの検索：
+検索: 「名前」 結果: 「田中さん」「ユーザーは太郎と呼んでほしい」もヒット！ 意味的に関連するものを見つけてくれる。これが「思い出す」という行為に近いんです。
+Step 1: ChromaDBをインストール cd ~/my-agent source venv/bin/activate pip install chromadb 初回実行時に埋め込みモデル（約80MB）が自動ダウンロードされます。
+Step 2: 記憶システムを作る memory_system.py を作成します：">
+
+      
+      
+    
+	
+  </head><body class="ma0 avenir bg-near-white production is-page is-page page-【連載⑤】lm-studioで作る！完全無料ローカルllmエージェント開発：長期記憶システム---忘">
+    
+   
+  
+
+  <header>
+    <div class="bg-black">
+      <nav class="pv3 ph3 ph4-ns" role="navigation">
+  <div class="flex-l center items-center justify-between">
+    <a href="/my-blog/" class="f3 fw2 hover-white white-90 dib no-underline">
+      
+        AIと対話する愚者
+      
+    </a>
+    <div class="flex-l items-center">
+      
+
+      
+        <ul class="pl0 mr3">
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/" title="ホーム page">
+              ホーム
+            </a>
+          </li>
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/posts/" title="記事一覧 page">
+              記事一覧
+            </a>
+          </li>
+          
+        </ul>
+      
+      <div class="ananke-socials"></div>
+
+    </div>
+  </div>
+</nav>
+
+    </div>
+  </header>
+
+
+
+    <main class="pb7" role="main">
+      
+  
+
+  <article class="page-【連載⑤】lm-studioで作る！完全無料ローカルllmエージェント開発：長期記憶システム---忘 flex-l mw7 center ph3 flex-wrap justify-between">
+    <header class="mt4 w-100">
+      <aside class="instapaper_ignoref b helvetica tracked ttu">
+          
+        Posts
+      </aside><div id="sharing" class="mt3 ananke-socials"></div>
+<h1 class="f1 athelas mt3 mb1">【連載⑤】LM Studioで作る！完全無料ローカルLLMエージェント開発：長期記憶システム - 忘れないAIを作る</h1>
+      
+      
+      
+      <time class="f6 mv4 dib tracked" datetime="2026-01-28T02:37:50+09:00">January 28, 2026</time>
+      
+
+      
+      
+    </header>
+    <div class="nested-copy-line-height lh-copy serif f4 nested-links mid-gray pr4-l w-100-l"><p><img src="/assets/n562740e1fe1f_02f904de480e98a747e3f4374df8a5c5.png" alt="">
+**
+<a href="https://note.com/jazzy_dill8804/n/n836ac3e629e0">https://note.com/jazzy_dill8804/n/n836ac3e629e0</a></p>
+<h2 id="はじめに">はじめに</h2>
+<p>前回、エージェントにツール機能を追加しました。Spotifyを開いたり、ブラウザを操作したり。</p>
+<p>でも、まだ一つ大きな問題があります。</p>
+<p><strong>プログラムを終了すると、すべてを忘れてしまう。</strong></p>
+<p>今回は、エージェントに「長期記憶」を与えます。名前を教えたら、次回起動時も覚えている。好みを伝えたら、ずっと覚えている。そんな「生きている感」のあるAIを作りましょう。</p>
+<hr>
+<h3 id="短期記憶-vs-長期記憶">短期記憶 vs 長期記憶</h3>
+<p><img src="/assets/n562740e1fe1f_1769535028-AvYCUNViKq1xL9F6uycfHPrw.png" alt="">
+**
+人間の脳と同じですね。会話中の文脈は短期記憶で、大切なことは長期記憶に保存される。</p>
+<hr>
+<h3 id="今回作るもの">今回作るもの</h3>
+<p>┌─────────────────────────────────────────────────────────┐
+│                 長期記憶付きエージェント                 │
+├─────────────────────────────────────────────────────────┤
+│                                                         │
+│  ✅ ChromaDB（ベクトルDB）で記憶を永続化               　 │
+│  ✅ Tool Use で AI が自動で記憶を保存                 　  │
+│  ✅ 意味検索で関連する記憶を呼び出す                　    │
+│  ✅ 終了時に会話を分析して重要な情報を保存            　  │
+│                                                         │
+└─────────────────────────────────────────────────────────┘</p>
+<hr>
+<h3 id="なぜchromadbを使うのか">なぜChromaDBを使うのか</h3>
+<p>記憶を保存するだけなら、JSONファイルやSQLiteでも十分です。でも、ChromaDBには大きなメリットがあります。</p>
+<p>意味検索（セマンティック検索）</p>
+<p>通常の検索：</p>
+<p>検索: 「名前」
+結果: 「名前」という文字を含むものだけヒット
+ChromaDBの検索：</p>
+<p>検索: 「名前」
+結果: 「田中さん」「ユーザーは太郎と呼んでほしい」もヒット！
+意味的に関連するものを見つけてくれる。これが「思い出す」という行為に近いんです。</p>
+<hr>
+<h3 id="step-1-chromadbをインストール">Step 1: ChromaDBをインストール</h3>
+<p>cd ~/my-agent
+source venv/bin/activate
+pip install chromadb
+初回実行時に埋め込みモデル（約80MB）が自動ダウンロードされます。</p>
+<hr>
+<h3 id="step-2-記憶システムを作る">Step 2: 記憶システムを作る</h3>
+<p>memory_system.py を作成します：</p>
+<h1 id="memory_systempy">memory_system.py</h1>
+<p>import chromadb
+from datetime import datetime</p>
+<p>class MemorySystem:
+def <strong>init</strong>(self, db_path=&quot;./memories&quot;):
+&ldquo;&ldquo;&ldquo;記憶システムの初期化&rdquo;&rdquo;&rdquo;
+self.client = chromadb.PersistentClient(path=db_path)
+self.collection = self.client.get_or_create_collection(
+name=&ldquo;ai_memories&rdquo;,
+metadata={&ldquo;description&rdquo;: &ldquo;AIの長期記憶&rdquo;}
+)
+print(f&quot;[Memory] 起動。現在の記憶数: {self.collection.count()}&quot;)</p>
+<pre><code>def save(self, content: str, category: str, importance: int) -&gt; str:
+    &quot;&quot;&quot;記憶を保存&quot;&quot;&quot;
+    memory_id = f&quot;mem_{datetime.now().strftime('%Y%m%d_%H%M%S_%f')}&quot;
+    
+    self.collection.add(
+        documents=[content],
+        metadatas=[{
+            &quot;category&quot;: category,
+            &quot;importance&quot;: importance,
+            &quot;created_at&quot;: datetime.now().isoformat()
+        }],
+        ids=[memory_id]
+    )
+    
+    print(f&quot;[Memory] 保存: {content[:50]}... (重要度: {importance})&quot;)
+    return f&quot;記憶しました: {content}&quot;
+
+def search(self, query: str, limit: int = 5) -&gt; list:
+    &quot;&quot;&quot;記憶を検索（意味検索）&quot;&quot;&quot;
+    if self.collection.count() == 0:
+        return []
+    
+    results = self.collection.query(
+        query_texts=[query],
+        n_results=min(limit, self.collection.count())
+    )
+    
+    memories = []
+    if results['documents'] and results['documents'][0]:
+        for i, doc in enumerate(results['documents'][0]):
+            memories.append({
+                &quot;content&quot;: doc,
+                &quot;metadata&quot;: results['metadatas'][0][i]
+            })
+    
+    print(f&quot;[Memory] 検索「{query}」: {len(memories)}件&quot;)
+    return memories
+
+def get_recent(self, limit: int = 10) -&gt; list:
+    &quot;&quot;&quot;最近の記憶を取得&quot;&quot;&quot;
+    if self.collection.count() == 0:
+        return []
+    
+    results = self.collection.get(limit=limit)
+    memories = []
+    for i, doc in enumerate(results['documents']):
+        memories.append({
+            &quot;content&quot;: doc,
+            &quot;metadata&quot;: results['metadatas'][i]
+        })
+    return memories
+
+def count(self) -&gt; int:
+    &quot;&quot;&quot;記憶の数&quot;&quot;&quot;
+    return self.collection.count()
+</code></pre>
+<h2 id="コード解説">コード解説</h2>
+<p><strong>PersistentClient</strong></p>
+<p>self.client = chromadb.PersistentClient(path=db_path)
+./memories フォルダにデータを永続化します。プログラムを終了してもデータは残ります。</p>
+<p><strong>メタデータ</strong></p>
+<p>metadatas=[{
+&ldquo;category&rdquo;: category,      # user_info, preference, event など
+&ldquo;importance&rdquo;: importance,  # 1-10の重要度
+&ldquo;created_at&rdquo;: datetime.now().isoformat()
+}]
+記憶に付加情報を持たせることで、後から整理や検索がしやすくなります。</p>
+<p><strong>意味検索</strong></p>
+<p>results = self.collection.query(
+query_texts=[query],
+n_results=min(limit, self.collection.count())
+)
+ChromaDBは内部で文章をベクトル化し、意味的に近いものを見つけてくれます。</p>
+<hr>
+<h3 id="step-3-記憶システムをテスト">Step 3: 記憶システムをテスト</h3>
+<h1 id="test_memorypy">test_memory.py</h1>
+<p>from memory_system import MemorySystem</p>
+<p>memory = MemorySystem()</p>
+<h1 id="保存">保存</h1>
+<p>memory.save(&ldquo;ユーザーの名前は田中&rdquo;, &ldquo;user_info&rdquo;, 9)
+memory.save(&ldquo;好きな食べ物はラーメン&rdquo;, &ldquo;preference&rdquo;, 7)
+memory.save(&ldquo;今日は天気が良かった&rdquo;, &ldquo;event&rdquo;, 3)</p>
+<h1 id="検索">検索</h1>
+<p>print(&quot;\n=== 検索: 名前 ===&quot;)
+for r in memory.search(&ldquo;名前&rdquo;):
+print(f&quot;  - {r[&lsquo;content&rsquo;]}&quot;)</p>
+<p>print(&quot;\n=== 検索: 食べ物 ===&quot;)
+for r in memory.search(&ldquo;食べ物&rdquo;):
+print(f&quot;  - {r[&lsquo;content&rsquo;]}&quot;)</p>
+<h3 id="実行結果">実行結果：</h3>
+<p>[Memory] 起動。現在の記憶数: 0
+[Memory] 保存: ユーザーの名前は田中&hellip; (重要度: 9)
+[Memory] 保存: 好きな食べ物はラーメン&hellip; (重要度: 7)
+[Memory] 保存: 今日は天気が良かった&hellip; (重要度: 3)</p>
+<p>=== 検索: 名前 ===
+[Memory] 検索「名前」: 3件</p>
+<ul>
+<li>ユーザーの名前は田中      ← 1位！</li>
+<li>今日は天気が良かった</li>
+<li>好きな食べ物はラーメン</li>
+</ul>
+<p>=== 検索: 食べ物 ===
+[Memory] 検索「食べ物」: 3件</p>
+<ul>
+<li>好きな食べ物はラーメン    ← 1位！</li>
+<li>ユーザーの名前は田中</li>
+<li>今日は天気が良かった
+関連性の高いものが上位に来ています。これが意味検索の力です。</li>
+</ul>
+<hr>
+<h3 id="step-4-tool-useで自動保存">Step 4: Tool Useで自動保存</h3>
+<p>前回はプロンプトエンジニアリング（JSON出力）でツールを呼び出しました。今回は、正式な<strong>Function Calling</strong>を使います。</p>
+<p>なぜFunction Callingを使うのか</p>
+<p>方式 メリット デメリット JSON出力 モデルを選ばない パース失敗の可能性 Function Calling 確実、構造化 対応モデルが必要</p>
+<p>LM StudioのQwenはFunction Callingに対応しているので、こちらを使います。</p>
+<h3 id="ツール定義">ツール定義</h3>
+<p>tools = [
+{
+&ldquo;type&rdquo;: &ldquo;function&rdquo;,
+&ldquo;function&rdquo;: {
+&ldquo;name&rdquo;: &ldquo;save_memory&rdquo;,
+&ldquo;description&rdquo;: &ldquo;重要な情報を長期記憶に保存する&rdquo;,
+&ldquo;parameters&rdquo;: {
+&ldquo;type&rdquo;: &ldquo;object&rdquo;,
+&ldquo;properties&rdquo;: {
+&ldquo;content&rdquo;: {&ldquo;type&rdquo;: &ldquo;string&rdquo;, &ldquo;description&rdquo;: &ldquo;保存する内容&rdquo;},
+&ldquo;category&rdquo;: {&ldquo;type&rdquo;: &ldquo;string&rdquo;, &ldquo;description&rdquo;: &ldquo;カテゴリ&rdquo;},
+&ldquo;importance&rdquo;: {&ldquo;type&rdquo;: &ldquo;integer&rdquo;, &ldquo;description&rdquo;: &ldquo;重要度1-10&rdquo;}
+},
+&ldquo;required&rdquo;: [&ldquo;content&rdquo;, &ldquo;category&rdquo;, &ldquo;importance&rdquo;]
+}
+}
+},
+{
+&ldquo;type&rdquo;: &ldquo;function&rdquo;,
+&ldquo;function&rdquo;: {
+&ldquo;name&rdquo;: &ldquo;search_memory&rdquo;,
+&ldquo;description&rdquo;: &ldquo;過去の記憶を検索する&rdquo;,
+&ldquo;parameters&rdquo;: {
+&ldquo;type&rdquo;: &ldquo;object&rdquo;,
+&ldquo;properties&rdquo;: {
+&ldquo;query&rdquo;: {&ldquo;type&rdquo;: &ldquo;string&rdquo;, &ldquo;description&rdquo;: &ldquo;検索キーワード&rdquo;}
+},
+&ldquo;required&rdquo;: [&ldquo;query&rdquo;]
+}
+}
+}
+]
+AIの判断で保存される</p>
+<p>ユーザー: 私の名前は田中です。覚えておいて。</p>
+<p>AI内部:
+→ 「名前」は重要な情報だ
+→ save_memory を呼び出そう
+→ category: &ldquo;user_info&rdquo;, importance: 8</p>
+<p>[Tool] save_memory: {&ldquo;content&rdquo;: &ldquo;ユーザーの名前は田中&rdquo;, &ldquo;category&rdquo;: &ldquo;user_info&rdquo;, &ldquo;importance&rdquo;: 8}
+AIが<strong>自分で判断</strong>して記憶を保存します。これが「生きている感」の正体です。</p>
+<hr>
+<h3 id="step-5-完成版コード">Step 5: 完成版コード</h3>
+<p>すべてを統合した agent.py です：</p>
+<h1 id="agentpy---長期記憶付きエージェント">agent.py - 長期記憶付きエージェント</h1>
+<p>import openai
+import subprocess
+import json
+from memory_system import MemorySystem</p>
+<h1 id="lm-studio接続">LM Studio接続</h1>
+<p>client = openai.OpenAI(
+base_url=&ldquo;http://172.27.112.1:1234/v1&rdquo;,  # あなたのIPに変更
+api_key=&ldquo;lm-studio&rdquo;
+)</p>
+<h1 id="記憶システム初期化">記憶システム初期化</h1>
+<p>memory = MemorySystem()</p>
+<h1 id="ツール定義-1">ツール定義</h1>
+<p>tools = [
+{
+&ldquo;type&rdquo;: &ldquo;function&rdquo;,
+&ldquo;function&rdquo;: {
+&ldquo;name&rdquo;: &ldquo;save_memory&rdquo;,
+&ldquo;description&rdquo;: &ldquo;重要な情報を長期記憶に保存する。ユーザーの名前、好み、大切な出来事などを保存。&rdquo;,
+&ldquo;parameters&rdquo;: {
+&ldquo;type&rdquo;: &ldquo;object&rdquo;,
+&ldquo;properties&rdquo;: {
+&ldquo;content&rdquo;: {&ldquo;type&rdquo;: &ldquo;string&rdquo;, &ldquo;description&rdquo;: &ldquo;保存する内容&rdquo;},
+&ldquo;category&rdquo;: {&ldquo;type&rdquo;: &ldquo;string&rdquo;, &ldquo;description&rdquo;: &ldquo;カテゴリ（user_info/preference/event/emotion）&rdquo;},
+&ldquo;importance&rdquo;: {&ldquo;type&rdquo;: &ldquo;integer&rdquo;, &ldquo;description&rdquo;: &ldquo;重要度1-10&rdquo;}
+},
+&ldquo;required&rdquo;: [&ldquo;content&rdquo;, &ldquo;category&rdquo;, &ldquo;importance&rdquo;]
+}
+}
+},
+{
+&ldquo;type&rdquo;: &ldquo;function&rdquo;,
+&ldquo;function&rdquo;: {
+&ldquo;name&rdquo;: &ldquo;search_memory&rdquo;,
+&ldquo;description&rdquo;: &ldquo;過去の記憶を検索する。ユーザーについて思い出したいときに使う。&rdquo;,
+&ldquo;parameters&rdquo;: {
+&ldquo;type&rdquo;: &ldquo;object&rdquo;,
+&ldquo;properties&rdquo;: {
+&ldquo;query&rdquo;: {&ldquo;type&rdquo;: &ldquo;string&rdquo;, &ldquo;description&rdquo;: &ldquo;検索キーワード&rdquo;}
+},
+&ldquo;required&rdquo;: [&ldquo;query&rdquo;]
+}
+}
+},
+{
+&ldquo;type&rdquo;: &ldquo;function&rdquo;,
+&ldquo;function&rdquo;: {
+&ldquo;name&rdquo;: &ldquo;spotify_open&rdquo;,
+&ldquo;description&rdquo;: &ldquo;Spotifyアプリを開く&rdquo;,
+&ldquo;parameters&rdquo;: {&ldquo;type&rdquo;: &ldquo;object&rdquo;, &ldquo;properties&rdquo;: {}}
+}
+},
+{
+&ldquo;type&rdquo;: &ldquo;function&rdquo;,
+&ldquo;function&rdquo;: {
+&ldquo;name&rdquo;: &ldquo;browser_open&rdquo;,
+&ldquo;description&rdquo;: &ldquo;ブラウザでURLを開く&rdquo;,
+&ldquo;parameters&rdquo;: {
+&ldquo;type&rdquo;: &ldquo;object&rdquo;,
+&ldquo;properties&rdquo;: {
+&ldquo;url&rdquo;: {&ldquo;type&rdquo;: &ldquo;string&rdquo;, &ldquo;description&rdquo;: &ldquo;開くURL&rdquo;}
+},
+&ldquo;required&rdquo;: [&ldquo;url&rdquo;]
+}
+}
+}
+]</p>
+<p>def execute_tool(name: str, args: dict) -&gt; str:
+&ldquo;&ldquo;&ldquo;ツールを実行&rdquo;&rdquo;&rdquo;
+if name == &ldquo;save_memory&rdquo;:
+return memory.save(args[&ldquo;content&rdquo;], args[&ldquo;category&rdquo;], args[&ldquo;importance&rdquo;])</p>
+<pre><code>elif name == &quot;search_memory&quot;:
+    results = memory.search(args[&quot;query&quot;])
+    if results:
+        return &quot;記憶: &quot; + &quot; / &quot;.join([r[&quot;content&quot;] for r in results])
+    return &quot;関連する記憶は見つかりませんでした&quot;
+
+elif name == &quot;spotify_open&quot;:
+    subprocess.run([&quot;powershell.exe&quot;, &quot;Start-Process&quot;, &quot;spotify:&quot;])
+    return &quot;Spotifyを開きました&quot;
+
+elif name == &quot;browser_open&quot;:
+    subprocess.run([&quot;powershell.exe&quot;, &quot;Start-Process&quot;, args[&quot;url&quot;]])
+    return f&quot;{args['url']}を開きました&quot;
+
+return f&quot;不明なツール: {name}&quot;
+</code></pre>
+<p>def build_system_prompt() -&gt; str:
+&ldquo;&ldquo;&ldquo;システムプロンプトを構築&rdquo;&rdquo;&rdquo;
+recent = memory.get_recent(5)
+memory_context = &quot;&quot;
+if recent:
+memory_context = &ldquo;\n\n## 記憶している情報:\n&rdquo;
+for m in recent:
+memory_context += f&quot;- {m[&lsquo;content&rsquo;]}\n&quot;</p>
+<pre><code>return f&quot;&quot;&quot;あなたは記憶を持つAIアシスタントです。日本語で回答してください。
+</code></pre>
+<h2 id="利用可能なツール">利用可能なツール</h2>
+<ul>
+<li>save_memory: 重要な情報を記憶に保存（名前、好み、出来事など）</li>
+<li>search_memory: 過去の記憶を検索</li>
+<li>spotify_open: Spotifyを開く</li>
+<li>browser_open: URLを開く</li>
+</ul>
+<p>ユーザーの名前や好みなど大切な情報は積極的に記憶してください。
+{memory_context}&quot;&quot;&quot;</p>
+<p>def sanitize(text: str) -&gt; str:
+return text.encode(&lsquo;utf-8&rsquo;, errors=&lsquo;ignore&rsquo;).decode(&lsquo;utf-8&rsquo;)</p>
+<p>def chat(user_message: str, history: list) -&gt; str:
+&ldquo;&ldquo;&ldquo;会話（Tool Use対応）&rdquo;&rdquo;&rdquo;
+messages = [{&ldquo;role&rdquo;: &ldquo;system&rdquo;, &ldquo;content&rdquo;: build_system_prompt()}]</p>
+<pre><code>for msg in history:
+    messages.append({
+        &quot;role&quot;: msg[&quot;role&quot;],
+        &quot;content&quot;: sanitize(msg[&quot;content&quot;])
+    })
+
+messages.append({&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: sanitize(user_message)})
+
+response = client.chat.completions.create(
+    model=&quot;qwen3-vl-8b&quot;,
+    messages=messages,
+    tools=tools,
+    tool_choice=&quot;auto&quot;,
+    temperature=0.7
+)
+
+assistant_message = response.choices[0].message
+
+# Tool Callsを処理
+while assistant_message.tool_calls:
+    messages.append({
+        &quot;role&quot;: &quot;assistant&quot;,
+        &quot;content&quot;: assistant_message.content or &quot;&quot;,
+        &quot;tool_calls&quot;: [
+            {&quot;id&quot;: tc.id, &quot;type&quot;: &quot;function&quot;, &quot;function&quot;: {&quot;name&quot;: tc.function.name, &quot;arguments&quot;: tc.function.arguments}}
+            for tc in assistant_message.tool_calls
+        ]
+    })
+    
+    for tc in assistant_message.tool_calls:
+        args = json.loads(tc.function.arguments)
+        print(f&quot;[Tool] {tc.function.name}: {args}&quot;)
+        result = execute_tool(tc.function.name, args)
+        
+        messages.append({
+            &quot;role&quot;: &quot;tool&quot;,
+            &quot;tool_call_id&quot;: tc.id,
+            &quot;content&quot;: result
+        })
+    
+    response = client.chat.completions.create(
+        model=&quot;qwen3-vl-8b&quot;,
+        messages=messages,
+        tools=tools,
+        tool_choice=&quot;auto&quot;,
+        temperature=0.7
+    )
+    assistant_message = response.choices[0].message
+
+return sanitize(assistant_message.content or &quot;&quot;)
+</code></pre>
+<p>def summarize_and_save(history: list):
+&ldquo;&ldquo;&ldquo;会話終了時に重要な情報を抽出して保存&rdquo;&rdquo;&rdquo;
+if len(history) &lt; 4:
+print(&quot;[Memory] 会話が短いためスキップ&quot;)
+return</p>
+<pre><code>conversation_text = &quot;&quot;
+for msg in history:
+    role = &quot;ユーザー&quot; if msg[&quot;role&quot;] == &quot;user&quot; else &quot;AI&quot;
+    content = sanitize(msg['content'])
+    conversation_text += f&quot;{role}: {content}\n&quot;
+
+print(&quot;\n[Memory] 会話を分析中...&quot;)
+
+response = client.chat.completions.create(
+    model=&quot;qwen3-vl-8b&quot;,
+    messages=[
+        {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;会話から重要な情報を抽出してsave_memoryで保存してください。&quot;},
+        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: f&quot;以下の会話から重要な情報を記憶してください：\n\n{conversation_text}&quot;}
+    ],
+    tools=tools,
+    tool_choice=&quot;auto&quot;,
+    temperature=0.3
+)
+
+if response.choices[0].message.tool_calls:
+    for tc in response.choices[0].message.tool_calls:
+        args = json.loads(tc.function.arguments)
+        if tc.function.name == &quot;save_memory&quot;:
+            print(f&quot;[Memory] 保存: {args.get('content', '')[:50]}...&quot;)
+            execute_tool(tc.function.name, args)
+else:
+    print(&quot;[Memory] 特に保存すべき情報はありませんでした&quot;)
+</code></pre>
+<p>def main():
+print(&quot;=&quot; * 50)
+print(&quot;  長期記憶付きエージェント&quot;)
+print(f&quot;  現在の記憶数: {memory.count()}&quot;)
+print(&quot;  終了: quit&quot;)
+print(&quot;=&quot; * 50)</p>
+<pre><code>history = []
+
+while True:
+    try:
+        user_input = input(&quot;\nあなた: &quot;).strip()
+    except (EOFError, KeyboardInterrupt):
+        summarize_and_save(history)
+        print(&quot;\nさようなら！&quot;)
+        break
+    
+    if user_input.lower() in [&quot;quit&quot;, &quot;exit&quot;, &quot;終了&quot;]:
+        summarize_and_save(history)
+        print(&quot;さようなら！&quot;)
+        break
+    
+    if not user_input:
+        continue
+    
+    response = chat(user_input, history)
+    print(f&quot;\nAI: {response}&quot;)
+    
+    history.append({&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: user_input})
+    history.append({&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: response})
+    
+    if len(history) &gt; 20:
+        history = history[-20:]
+</code></pre>
+<p>if <strong>name</strong> == &ldquo;<strong>main</strong>&rdquo;:
+main()</p>
+<hr>
+<h3 id="step-6-動作確認">Step 6: 動作確認</h3>
+<p>python agent.py
+<strong>テスト1: 記憶の保存</strong></p>
+<p>あなた: 私の名前は田中です。好きな食べ物はラーメンです。</p>
+<p>[Tool] save_memory: {&ldquo;content&rdquo;: &ldquo;ユーザーの名前は田中&rdquo;, &ldquo;category&rdquo;: &ldquo;user_info&rdquo;, &ldquo;importance&rdquo;: 9}
+[Tool] save_memory: {&ldquo;content&rdquo;: &ldquo;好きな食べ物はラーメン&rdquo;, &ldquo;category&rdquo;: &ldquo;preference&rdquo;, &ldquo;importance&rdquo;: 7}</p>
+<p>AI: 田中さん、はじめまして！ラーメンがお好きなんですね。覚えておきますね。
+<strong>テスト2: 記憶の検索</strong></p>
+<p>あなた: 私の名前覚えてる？</p>
+<p>[Tool] search_memory: {&ldquo;query&rdquo;: &ldquo;名前&rdquo;}</p>
+<p>AI: もちろんです、田中さん！ちゃんと覚えていますよ。
+<strong>テスト3: 再起動後</strong></p>
+<p>プログラムを終了して、再度起動：</p>
+<h1 id="終了-quit">==================================================
+長期記憶付きエージェント
+現在の記憶数: 2          ← 前回の記憶が残っている！
+終了: quit</h1>
+<p>あなた: 私の名前は？</p>
+<p>AI: 田中さんですね！前回教えていただきました。
+<strong>プログラムを終了しても記憶が残っている！</strong></p>
+<hr>
+<h3 id="終了時の自動要約">終了時の自動要約</h3>
+<p>会話を終了するとき（quit または Ctrl+C）、エージェントは自動で会話を分析し、重要な情報を記憶に保存します。</p>
+<p>あなた: quit</p>
+<p>[Memory] 会話を分析中&hellip;
+[Memory] 保存: ユーザーは田中という名前で、ラーメンが好き&hellip;
+さようなら！
+これにより、会話中に明示的に「覚えて」と言わなくても、大切な情報が自動で記憶されます。</p>
+<hr>
+<h3 id="現在のファイル構成">現在のファイル構成</h3>
+<p>~/my-agent/
+├── venv/
+├── agent.py           # メインエージェント
+├── memory_system.py   # 記憶システム
+├── memories/          # ChromaDBデータ（永続化）
+│   └── chroma.sqlite3
+└── test_memory.py</p>
+<hr>
+<h2 id="まとめ">まとめ</h2>
+<p><strong>今回学んだこと：</strong></p>
+<p><img src="/assets/n562740e1fe1f_1769535139-0xvHDJFiX8q5TfMISsGQEjLp.png" alt="">
+**
+これで、「忘れないAI」が完成しました。次回起動時も、あなたのことを覚えています。</p>
+<hr>
+<h3 id="付録記憶のカテゴリ">付録：記憶のカテゴリ</h3>
+<p>AIが記憶を保存するとき、以下のカテゴリを使い分けます：</p>
+<p><img src="/assets/n562740e1fe1f_1769535171-mwXD8daKgOkbfByxpzsPtHZo.png" alt="">
+**
+重要度（1-10）はAIが自動で判断します：</p>
+<ul>
+<li>
+<p>9-10: 名前、重要な約束</p>
+</li>
+<li>
+<p>7-8: 好み、趣味</p>
+</li>
+<li>
+<p>4-6: 一般的な出来事</p>
+</li>
+<li>
+<p>1-3: 雑談、天気の話</p>
+</li>
+</ul>
+<hr>
+<p><a href="https://amzn.to/3MaHDtl">https://amzn.to/3MaHDtl</a></p>
+<p><a href="https://amzn.to/3M5XEAK">https://amzn.to/3M5XEAK</a></p>
+<ul class="pa0">
+  
+</ul>
+
+      
+    </div></article>
+
+    </main>
+    <footer class="bg-black bottom-0 w-100 pa3" role="contentinfo">
+  <div class="flex justify-between">
+  <a class="f4 fw4 hover-white white-70 dn dib-ns pv2 ph3 no-underline" href="https://example.github.io/my-blog/" >
+    &copy;  AIと対話する愚者 2026 
+  </a>
+    <div><div class="ananke-socials"></div>
+</div>
+  </div>
+</footer>
+
+  </body>
+</html>

@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    
+    <title>LLMの仕組みを超わかりやすく解説→現在のLLMの限界と次世代LLM | AIと対話する愚者</title>
+    <meta name="viewport" content="width=device-width,minimum-scale=1">
+    <meta name="description" content="
+**
+0. 前提：LLMは何を操作している装置か
+まず、この記事で使う 唯一の前提概念 を定義する。
+■ 言語活性分布空間
+LADS: Linguistic Activation Distribution Space
+LLMの内部にあるのは：
+
+
+単語 ❌
+
+
+意味 ❌
+
+
+概念 ❌
+
+
+ではない。
+あるのは：
+言語刺激によって
+どの領域が、どれくらいの強さで活性するか
+を表す高次元の“分布空間”
+**
+これを LADS と呼ぶ。
+
+
+各次元 = 神経的・統計的に学習された「言語反応軸」
+
+
+値 = その軸がどれくらい活性しているか（濃淡）
+
+
+重要：
+
+
+LADSは「意味空間」ではない
+
+
+だが 意味が成立する前段の“活性分布の地形” ではある
+
+
+
+1. トークンとは何か（LADS視点）
+■ トークンの正体
+トークンとは：
+「この文字列が入力されたときに
+LADS上のどの領域が
+どの強さで活性するか」を指定するID
+**
+つまり：
+
+
+トークン = 単語 ❌
+
+
+トークン = 点 ❌
+
+
+トークン =
+👉 LADS上の“活性パターンの呼び出しスイッチ”
+例：「ネコ」
+「ネコ」というトークンは：
+
+
+動物系領域を強く活性
+
+
+ペット文脈領域を中程度活性
+
+
+感情・親和性軸を弱く活性
+
+
+他にも飛び地的に複数活性
+
+
+👉 1トークン = 1分布パターン
+
+2. 入力文が入った瞬間に起きること
+例：">
+    <meta name="generator" content="Hugo 0.147.0">
+    
+    
+    
+      <meta name="robots" content="index, follow">
+    
+    
+
+    
+<link rel="stylesheet" href="/my-blog/ananke/css/main.min.d05fb5f317fcf33b3a52936399bdf6f47dc776516e1692e412ec7d76f4a5faa2.css" >
+
+
+
+
+    
+
+
+    
+      
+
+    
+
+    
+
+    
+      <link rel="canonical" href="https://example.github.io/my-blog/posts/llm%E3%81%AE%E4%BB%95%E7%B5%84%E3%81%BF%E3%82%92%E8%B6%85%E3%82%8F%E3%81%8B%E3%82%8A%E3%82%84%E3%81%99%E3%81%8F%E8%A7%A3%E8%AA%AC%E7%8F%BE%E5%9C%A8%E3%81%AEllm%E3%81%AE%E9%99%90%E7%95%8C%E3%81%A8%E6%AC%A1%E4%B8%96%E4%BB%A3llm/">
+    
+
+    
+    
+    <meta property="og:url" content="https://example.github.io/my-blog/posts/llm%E3%81%AE%E4%BB%95%E7%B5%84%E3%81%BF%E3%82%92%E8%B6%85%E3%82%8F%E3%81%8B%E3%82%8A%E3%82%84%E3%81%99%E3%81%8F%E8%A7%A3%E8%AA%AC%E7%8F%BE%E5%9C%A8%E3%81%AEllm%E3%81%AE%E9%99%90%E7%95%8C%E3%81%A8%E6%AC%A1%E4%B8%96%E4%BB%A3llm/">
+  <meta property="og:site_name" content="AIと対話する愚者">
+  <meta property="og:title" content="LLMの仕組みを超わかりやすく解説→現在のLLMの限界と次世代LLM">
+  <meta property="og:description" content="**
+0. 前提：LLMは何を操作している装置か まず、この記事で使う 唯一の前提概念 を定義する。
+■ 言語活性分布空間 LADS: Linguistic Activation Distribution Space
+LLMの内部にあるのは：
+単語 ❌
+意味 ❌
+概念 ❌
+ではない。
+あるのは：
+言語刺激によって どの領域が、どれくらいの強さで活性するか を表す高次元の“分布空間”
+** これを LADS と呼ぶ。
+各次元 = 神経的・統計的に学習された「言語反応軸」
+値 = その軸がどれくらい活性しているか（濃淡）
+重要：
+LADSは「意味空間」ではない
+だが 意味が成立する前段の“活性分布の地形” ではある
+1. トークンとは何か（LADS視点） ■ トークンの正体 トークンとは：
+「この文字列が入力されたときに LADS上のどの領域が どの強さで活性するか」を指定するID
+** つまり：
+トークン = 単語 ❌
+トークン = 点 ❌
+トークン = 👉 LADS上の“活性パターンの呼び出しスイッチ”
+例：「ネコ」 「ネコ」というトークンは：
+動物系領域を強く活性
+ペット文脈領域を中程度活性
+感情・親和性軸を弱く活性
+他にも飛び地的に複数活性
+👉 1トークン = 1分布パターン
+2. 入力文が入った瞬間に起きること 例：">
+  <meta property="og:locale" content="ja">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2025-12-13T18:33:19+09:00">
+    <meta property="article:modified_time" content="2025-12-13T18:33:19+09:00">
+
+  <meta itemprop="name" content="LLMの仕組みを超わかりやすく解説→現在のLLMの限界と次世代LLM">
+  <meta itemprop="description" content="**
+0. 前提：LLMは何を操作している装置か まず、この記事で使う 唯一の前提概念 を定義する。
+■ 言語活性分布空間 LADS: Linguistic Activation Distribution Space
+LLMの内部にあるのは：
+単語 ❌
+意味 ❌
+概念 ❌
+ではない。
+あるのは：
+言語刺激によって どの領域が、どれくらいの強さで活性するか を表す高次元の“分布空間”
+** これを LADS と呼ぶ。
+各次元 = 神経的・統計的に学習された「言語反応軸」
+値 = その軸がどれくらい活性しているか（濃淡）
+重要：
+LADSは「意味空間」ではない
+だが 意味が成立する前段の“活性分布の地形” ではある
+1. トークンとは何か（LADS視点） ■ トークンの正体 トークンとは：
+「この文字列が入力されたときに LADS上のどの領域が どの強さで活性するか」を指定するID
+** つまり：
+トークン = 単語 ❌
+トークン = 点 ❌
+トークン = 👉 LADS上の“活性パターンの呼び出しスイッチ”
+例：「ネコ」 「ネコ」というトークンは：
+動物系領域を強く活性
+ペット文脈領域を中程度活性
+感情・親和性軸を弱く活性
+他にも飛び地的に複数活性
+👉 1トークン = 1分布パターン
+2. 入力文が入った瞬間に起きること 例：">
+  <meta itemprop="datePublished" content="2025-12-13T18:33:19+09:00">
+  <meta itemprop="dateModified" content="2025-12-13T18:33:19+09:00">
+  <meta itemprop="wordCount" content="532">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="LLMの仕組みを超わかりやすく解説→現在のLLMの限界と次世代LLM">
+  <meta name="twitter:description" content="**
+0. 前提：LLMは何を操作している装置か まず、この記事で使う 唯一の前提概念 を定義する。
+■ 言語活性分布空間 LADS: Linguistic Activation Distribution Space
+LLMの内部にあるのは：
+単語 ❌
+意味 ❌
+概念 ❌
+ではない。
+あるのは：
+言語刺激によって どの領域が、どれくらいの強さで活性するか を表す高次元の“分布空間”
+** これを LADS と呼ぶ。
+各次元 = 神経的・統計的に学習された「言語反応軸」
+値 = その軸がどれくらい活性しているか（濃淡）
+重要：
+LADSは「意味空間」ではない
+だが 意味が成立する前段の“活性分布の地形” ではある
+1. トークンとは何か（LADS視点） ■ トークンの正体 トークンとは：
+「この文字列が入力されたときに LADS上のどの領域が どの強さで活性するか」を指定するID
+** つまり：
+トークン = 単語 ❌
+トークン = 点 ❌
+トークン = 👉 LADS上の“活性パターンの呼び出しスイッチ”
+例：「ネコ」 「ネコ」というトークンは：
+動物系領域を強く活性
+ペット文脈領域を中程度活性
+感情・親和性軸を弱く活性
+他にも飛び地的に複数活性
+👉 1トークン = 1分布パターン
+2. 入力文が入った瞬間に起きること 例：">
+
+      
+      
+    
+	
+  </head><body class="ma0 avenir bg-near-white production is-page is-page page-llmの仕組みを超わかりやすく解説→現在のllmの限界と次世代llm">
+    
+   
+  
+
+  <header>
+    <div class="bg-black">
+      <nav class="pv3 ph3 ph4-ns" role="navigation">
+  <div class="flex-l center items-center justify-between">
+    <a href="/my-blog/" class="f3 fw2 hover-white white-90 dib no-underline">
+      
+        AIと対話する愚者
+      
+    </a>
+    <div class="flex-l items-center">
+      
+
+      
+        <ul class="pl0 mr3">
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/" title="ホーム page">
+              ホーム
+            </a>
+          </li>
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/posts/" title="記事一覧 page">
+              記事一覧
+            </a>
+          </li>
+          
+        </ul>
+      
+      <div class="ananke-socials"></div>
+
+    </div>
+  </div>
+</nav>
+
+    </div>
+  </header>
+
+
+
+    <main class="pb7" role="main">
+      
+  
+
+  <article class="page-llmの仕組みを超わかりやすく解説→現在のllmの限界と次世代llm flex-l mw7 center ph3 flex-wrap justify-between">
+    <header class="mt4 w-100">
+      <aside class="instapaper_ignoref b helvetica tracked ttu">
+          
+        Posts
+      </aside><div id="sharing" class="mt3 ananke-socials"></div>
+<h1 class="f1 athelas mt3 mb1">LLMの仕組みを超わかりやすく解説→現在のLLMの限界と次世代LLM</h1>
+      
+      
+      
+      <time class="f6 mv4 dib tracked" datetime="2025-12-13T18:33:19+09:00">December 13, 2025</time>
+      
+
+      
+      
+    </header>
+    <div class="nested-copy-line-height lh-copy serif f4 nested-links mid-gray pr4-l w-100-l"><p><img src="/assets/n596a844ceda5_b5982527cb1163a69223ce7e1a20dd56.png" alt="">
+**</p>
+<h2 id="0-前提llmは何を操作している装置か">0. 前提：LLMは何を操作している装置か</h2>
+<p>まず、この記事で使う <strong>唯一の前提概念</strong> を定義する。</p>
+<h3 id="-言語活性分布空間">■ 言語活性分布空間</h3>
+<p><strong>LADS: Linguistic Activation Distribution Space</strong></p>
+<p>LLMの内部にあるのは：</p>
+<ul>
+<li>
+<p>単語 ❌</p>
+</li>
+<li>
+<p>意味 ❌</p>
+</li>
+<li>
+<p>概念 ❌</p>
+</li>
+</ul>
+<p>ではない。</p>
+<p>あるのは：</p>
+<p><strong>言語刺激によって
+どの領域が、どれくらいの強さで活性するか
+を表す高次元の“分布空間”</strong></p>
+<p>**
+これを <strong>LADS</strong> と呼ぶ。</p>
+<ul>
+<li>
+<p>各次元 = 神経的・統計的に学習された「言語反応軸」</p>
+</li>
+<li>
+<p>値 = その軸がどれくらい活性しているか（濃淡）</p>
+</li>
+</ul>
+<p>重要：</p>
+<ul>
+<li>
+<p>LADSは「意味空間」ではない</p>
+</li>
+<li>
+<p>だが <strong>意味が成立する前段の“活性分布の地形”</strong> ではある</p>
+</li>
+</ul>
+<hr>
+<h2 id="1-トークンとは何かlads視点">1. トークンとは何か（LADS視点）</h2>
+<h3 id="-トークンの正体">■ トークンの正体</h3>
+<p>トークンとは：</p>
+<p><strong>「この文字列が入力されたときに
+LADS上のどの領域が
+どの強さで活性するか」を指定するID</strong></p>
+<p>**
+つまり：</p>
+<ul>
+<li>
+<p>トークン = 単語 ❌</p>
+</li>
+<li>
+<p>トークン = 点 ❌</p>
+</li>
+</ul>
+<p>トークン =
+👉 <strong>LADS上の“活性パターンの呼び出しスイッチ”</strong></p>
+<h3 id="例ネコ">例：「ネコ」</h3>
+<p>「ネコ」というトークンは：</p>
+<ul>
+<li>
+<p>動物系領域を強く活性</p>
+</li>
+<li>
+<p>ペット文脈領域を中程度活性</p>
+</li>
+<li>
+<p>感情・親和性軸を弱く活性</p>
+</li>
+<li>
+<p>他にも飛び地的に複数活性</p>
+</li>
+</ul>
+<p>👉 <strong>1トークン = 1分布パターン</strong></p>
+<hr>
+<h2 id="2-入力文が入った瞬間に起きること">2. 入力文が入った瞬間に起きること</h2>
+<p>例：</p>
+<p>「私は ネコ が 好き です」</p>
+<p>**</p>
+<h3 id="lads上では何が起きるか">LADS上では何が起きるか</h3>
+<ul>
+<li>
+<p>各トークンが</p>
+</li>
+<li>
+<p>それぞれ固有の活性分布を</p>
+</li>
+<li>
+<p><strong>同時に</strong> LADS上に展開する</p>
+</li>
+</ul>
+<p>結果：</p>
+<p><strong>複数の活性分布が重なり合った
+合成濃淡マップ</strong></p>
+<p>**
+これが「領域マップ」の正体。</p>
+<p>この時点では：</p>
+<ul>
+<li>
+<p>文法も</p>
+</li>
+<li>
+<p>主語も</p>
+</li>
+<li>
+<p>意味も</p>
+</li>
+</ul>
+<p>まだ <strong>確定していない</strong>。
+ただ <strong>濃淡が重なっているだけ</strong>。</p>
+<hr>
+<h2 id="3-hidden-state">3. Hidden State</h2>
+<p>ここが最重要。</p>
+<h3 id="-hsとは何か">■ HSとは何か</h3>
+<p>Hidden State（HS）とは：</p>
+<p><strong>その時点での
+LADS上の活性分布を
+内部計算用に圧縮・保持した表現</strong></p>
+<p>**
+言い換えると：</p>
+<ul>
+<li>
+<p>HS = LADSのスナップショット</p>
+</li>
+<li>
+<p>HS = 「今、どの領域がどれくらい光っているか」</p>
+</li>
+<li>
+<p>HS = 「現在の言語活性地形」</p>
+</li>
+</ul>
+<p>※ <strong>意味ではない</strong>
+※ <strong>理解でもない</strong>
+※ <strong>方向を持つ“分布”</strong></p>
+<hr>
+<h2 id="-アテンションとは何か">🌀 アテンションとは何か</h2>
+<h3 id="-アテンションの目的とは">■ アテンションの目的とは？</h3>
+<p>アテンションの本質的な役割は：</p>
+<p>🔹 <strong>LADS（活性分布空間）上で、各トークンがどの情報を、どのくらい参照するかを決める操作</strong></p>
+<p>**
+もう少し丁寧に言えば、</p>
+<ul>
+<li>
+<p>各トークンは、それ自体がLADS上に<strong>活性の濃淡パターン</strong>（分布）を持っている。</p>
+</li>
+<li>
+<p>それぞれのトークンが他のトークンの「どの分布にどれだけ重なっているか」を見て、</p>
+</li>
+<li>
+<p>「どの情報をどれくらい信用するか（＝重み）」を決める。</p>
+</li>
+</ul>
+<hr>
+<h3 id="-活性の重なりをどう見るのか">■ 活性の「重なり」をどう見るのか？</h3>
+<p>各トークンの視点に立つと、次のようなことが起こっている：</p>
+<ul>
+<li>
+<p>自分自身が持つLADS上の活性パターン（分布）を基準にする</p>
+</li>
+<li>
+<p><strong>他トークンが展開している分布</strong>との「重なり具合」を計算する</p>
+</li>
+<li>
+<p><strong>重なりが大きい＝文脈的に近い＝強く参照</strong></p>
+</li>
+<li>
+<p><strong>重なりが小さい＝文脈的に遠い＝弱く参照</strong></p>
+</li>
+</ul>
+<p>この「重なり具合」がまさに、アテンションの<strong>スコア</strong>であり、「どの分布をどれだけ混ぜるか」という<strong>混合比</strong>を決めている。</p>
+<hr>
+<h3 id="-なぜ重ねて混ぜるのか">■ なぜ重ねて“混ぜる”のか？</h3>
+<p>LADS上では、各トークンがもつ活性分布は<strong>局所的に偏りやすい</strong>。</p>
+<p>たとえば、「ネコ」というトークンは「動物領域」や「愛着領域」を刺激するが、それ単体では「文章全体の意図」や「因果の文脈」まではカバーできない。</p>
+<p>そこでアテンションは：</p>
+<p>🔹 <strong>複数のトークン分布を“重ね”、それぞれの影響度を調整しながら、文脈全体として“意味の通る分布”を再構成する</strong></p>
+<p>**
+つまり：</p>
+<ul>
+<li>
+<p>単語単位の断片的な刺激を</p>
+</li>
+<li>
+<p>文脈的な整合性を持った広い活性地形へと再編成する</p>
+</li>
+</ul>
+<p>これによって、次の層に渡すHidden State（HS）は：</p>
+<p>🔹 より安定し、広域に意味を持つ“活性構造”となる。</p>
+<p>**</p>
+<hr>
+<h3 id="-重みが一意じゃない理由">■ 重みが一意じゃない理由</h3>
+<p>重要な点：</p>
+<p>アテンションでは、「一つの正解を探す」のではなく、</p>
+<p>🔹 <strong>各トークンが、それぞれの視点から「誰の活性をどれだけ信頼するか」を判断する</strong></p>
+<p>**
+そのため、</p>
+<ul>
+<li>
+<p>文全体に一意の「正しい順序」や「固定された流れ」は存在せず、</p>
+</li>
+<li>
+<p>各トークンが「どの情報と親和性が高いか」で動的に参照先を選んでいる。</p>
+</li>
+</ul>
+<p>これが「順番に依存しない処理」を可能にし、Transformerが並列で高速に処理できる理由にもなる。</p>
+<hr>
+<h2 id="まとめアテンション">まとめ（アテンション）</h2>
+<ul>
+<li>
+<p>各トークンはLADS上に<strong>独自の活性分布</strong>を展開する</p>
+</li>
+<li>
+<p>アテンションは、それぞれのトークン視点で、<strong>他の分布との重なり度</strong>を測る</p>
+</li>
+<li>
+<p><strong>重なりが大きいほど信頼して混ぜる</strong></p>
+</li>
+<li>
+<p>混ぜることで、<strong>文脈的に一貫した活性構造</strong>が形成される</p>
+</li>
+<li>
+<p>その構造が、次層へと伝わる「HS（Hidden State）」となる</p>
+</li>
+</ul>
+<hr>
+<h2 id="5-なぜ混ぜるのか">5. なぜ“混ぜる”のか</h2>
+<p>混ぜた後に何をしているかが重要。</p>
+<h3 id="混ぜる理由">混ぜる理由</h3>
+<p>LADS上では：</p>
+<ul>
+<li>
+<p>活性が局所に偏りやすい</p>
+</li>
+<li>
+<p>一語の影響が暴走しやすい</p>
+</li>
+</ul>
+<p>アテンション後の混合は：</p>
+<p><strong>分布の視野を広げ、
+文脈として成立する活性地形を作るため</strong></p>
+<p>**
+混ぜたあと：</p>
+<ul>
+<li>
+<p>正規化</p>
+</li>
+<li>
+<p>非線形変換</p>
+</li>
+</ul>
+<p>が入り、</p>
+<p>👉 より安定した活性分布（HS）になる。</p>
+<hr>
+<h2 id="6-層を重ねるとは何かlads時間発展">6. 層を重ねるとは何か（LADS時間発展）</h2>
+<p>Transformerの各層は：</p>
+<p><strong>LADS上の活性分布を
+少しずつ変形させる操作</strong></p>
+<p>**</p>
+<ul>
+<li>
+<p>第1層：粗い活性地形</p>
+</li>
+<li>
+<p>中間層：文脈依存の山と谷</p>
+</li>
+<li>
+<p>最終層：次の出力に最適化された分布</p>
+</li>
+</ul>
+<p>ここで初めて：</p>
+<p><strong>「次に出す単語を選ぶための
+活性分布」</strong></p>
+<p>**
+ができあがる。</p>
+<hr>
+<h2 id="7-最終hsとは何か決定直前状態">7. 最終HSとは何か（決定直前状態）</h2>
+<p>最終HSとは：</p>
+<p><strong>「次トークン選択のために
+もっとも情報が圧縮された
+LADS活性分布」</strong></p>
+<p>**</p>
+<ul>
+<li>
+<p>地図であり</p>
+</li>
+<li>
+<p>濃淡であり</p>
+</li>
+<li>
+<p>同時に「向き」を持つ</p>
+</li>
+</ul>
+<hr>
+<h2 id="ここまでの一文まとめ">ここまでの一文まとめ</h2>
+<p><strong>LLMとは、
+言語刺激によって生じる
+活性分布（LADS）を
+アテンションと正規化で再配分し続け、
+最終的に「次の刺激として最も整合する分布」を
+選び続ける装置である。</strong></p>
+<p>**</p>
+<hr>
+<h2 id="9-語彙embeddingとは何か">9. 語彙Embeddingとは何か</h2>
+<h3 id="-語彙embeddingの正体lads定義">■ 語彙Embeddingの正体（LADS定義）</h3>
+<p>語彙Embeddingとは：</p>
+<p><strong>「その単語が入力されたときに
+LADS上でどのような活性分布を作るか」
+を一つの方向ベクトルとして要約したもの</strong></p>
+<p>**
+重要：</p>
+<ul>
+<li>
+<p>語彙Embedding = 単語の意味 ❌</p>
+</li>
+<li>
+<p>語彙Embedding = 単語の点 ❌</p>
+</li>
+</ul>
+<p>語彙Embedding =
+👉 <strong>LADS活性分布の“代表方向”</strong></p>
+<p>つまり：</p>
+<ul>
+<li>
+<p>LLMは
+「単語そのもの」を比較していない</p>
+</li>
+<li>
+<p>活性分布どうしの“向きの相性”を比べている</p>
+</li>
+</ul>
+<p>語彙Embeddingとは
+<strong>全単語分の「方向ベクトル」が並んだ単語帳</strong></p>
+<p>**</p>
+<ul>
+<li>
+<p>単語帳 = 辞書 ❌</p>
+</li>
+<li>
+<p>単語帳 = 語彙Embedding集合 ⭕</p>
+</li>
+</ul>
+<p>中には：</p>
+<ul>
+<li>
+<p>「ネコ」という刺激を入れたら
+こういうLADS方向に向かう</p>
+</li>
+<li>
+<p>「神」という刺激を入れたら
+こういうLADS方向に向かう</p>
+</li>
+</ul>
+<p>という <strong>全候補方向</strong> が並んでいる。</p>
+<hr>
+<h2 id="11-最終hsは何を持っているか">11. 最終HSは何を持っているか</h2>
+<p>ここで <strong>HSを再定義</strong>する。</p>
+<p>最終HSとは：</p>
+<p><strong>「これまでの文脈をすべて受けた結果、
+今この瞬間において
+LADSがどの方向を向いているか」</strong></p>
+<p>**</p>
+<ul>
+<li>
+<p>分布の濃淡を含んでいる</p>
+</li>
+<li>
+<p>それを <strong>1本の向き</strong> として扱える形にしている</p>
+</li>
+</ul>
+<p>重要：</p>
+<ul>
+<li>
+<p>HSは「答え」ではない</p>
+</li>
+<li>
+<p>HSは「次にどんな刺激を入れると自然か」を示す状態</p>
+</li>
+</ul>
+<hr>
+<h2 id="12-照合とは何をしているのか核心">12. 照合とは何をしているのか（核心）</h2>
+<h3 id="-何と何を比べているか">■ 何と何を比べているか</h3>
+<p>LLMがやっていることは、ただ一つ。</p>
+<p><strong>最終HSの方向</strong> と
+<strong>語彙Embedding（単語帳）の各方向</strong>
+を全部比べる</p>
+<p>**
+比べ方は：</p>
+<ul>
+<li>
+<p>内積</p>
+</li>
+<li>
+<p>コサイン類似度</p>
+</li>
+</ul>
+<p>＝ <strong>向きの一致度</strong></p>
+<hr>
+<h2 id="13-logitsとは何かlads的定義">13. logitsとは何か（LADS的定義）</h2>
+<p>ここ、超重要。</p>
+<p>logitsとは：</p>
+<p><strong>「今の最終HSと、
+各単語Embeddingが
+どれだけ方向的に整合しているか」
+を並べたスコア表</strong></p>
+<p>**
+だから：</p>
+<ul>
+<li>
+<p>logits = 確率 ❌</p>
+</li>
+<li>
+<p>logits = 単語の評価点 ⭕</p>
+</li>
+</ul>
+<p>高いlogitsの単語ほど：</p>
+<ul>
+<li>
+<p>今のLADS活性分布に</p>
+</li>
+<li>
+<p>自然に“接続”できる刺激</p>
+</li>
+</ul>
+<hr>
+<h2 id="14-なぜ確率にするのかsoftmaxの意味">14. なぜ確率にするのか（softmaxの意味）</h2>
+<p>logitsをそのまま使わない理由。</p>
+<h3 id="-softmaxの役割lads視点">■ softmaxの役割（LADS視点）</h3>
+<p>softmaxとは：</p>
+<p><strong>「方向の一致度の差」を
+選択可能な分布に変換する操作</strong></p>
+<p>**
+これによって：</p>
+<ul>
+<li>
+<p>一番合う単語が必ず出る → ❌</p>
+</li>
+<li>
+<p>合う単語ほど出やすい → ⭕</p>
+</li>
+</ul>
+<p>になる。</p>
+<p>つまり：</p>
+<p><strong>LLMは“最適解”を選んでいない
+“整合的な次の刺激”を選んでいる</strong></p>
+<p>**</p>
+<hr>
+<h2 id="15-温度とは何を歪めているのか">15. 温度とは何を歪めているのか</h2>
+<p>温度とは：</p>
+<p><strong>最終HSと語彙Embeddingの
+一致率の差を
+強調するか／ならすか
+を決めるパラメータ</strong></p>
+<p>**</p>
+<ul>
+<li>温度低：</li>
+</ul>
+<p>向きが一番合う単語を強調</p>
+<ul>
+<li>
+<p>活性分布に忠実</p>
+</li>
+<li>
+<p>温度高：</p>
+</li>
+</ul>
+<p>少しズレた方向も許容</p>
+<ul>
+<li>分布の裾野が効いてくる</li>
+</ul>
+<p>温度は：</p>
+<ul>
+<li>
+<p>HSを変えていない</p>
+</li>
+<li>
+<p>LADSを壊していない</p>
+</li>
+<li>
+<p><strong>“選び方の鋭さ”を変えているだけ</strong></p>
+</li>
+</ul>
+<hr>
+<h2 id="16-次のトークンが出たあと何が起きるか">16. 次のトークンが出たあと何が起きるか</h2>
+<p>重要な点。</p>
+<p><strong>出力されたトークンは
+次の入力として
+再びLADSを刺激する</strong></p>
+<p>**
+つまり：</p>
+<ul>
+<li>
+<p>問いと応答は切れていない</p>
+</li>
+<li>
+<p><strong>一本の連続した活性履歴</strong></p>
+</li>
+</ul>
+<p>これが：</p>
+<ul>
+<li>
+<p>文脈</p>
+</li>
+<li>
+<p>思考の流れ</p>
+</li>
+<li>
+<p>「一続き感」</p>
+</li>
+</ul>
+<p>の正体。</p>
+<h2 id="まとめ">まとめ</h2>
+<p><strong>最終HSは、
+現在のLADS活性分布の“向き”であり、
+語彙Embeddingは
+各単語が作り出す活性分布の“代表方向”である。
+LLMは両者の一致度を並べ（logits）、
+その分布から次の刺激（トークン）を選び、
+再びLADSを更新し続ける。</strong></p>
+<p>**</p>
+<hr>
+<h2 id="17-なぜllmは分かった風に見えるのか">17. なぜLLMは「分かった風」に見えるのか</h2>
+<p>まず結論から。</p>
+<p><strong>LLMが理解しているように見える理由は、
+LADS上での活性分布の更新が
+“理解した人の思考軌道”と
+非常によく似ているから</strong></p>
+<p>**
+重要なのはここ：</p>
+<ul>
+<li>
+<p>LLMは「理解」をしていない</p>
+</li>
+<li>
+<p>だが</p>
+</li>
+<li>
+<p><strong>理解した結果として現れる“分布の遷移”を、極めて高精度で再現している</strong></p>
+</li>
+</ul>
+<hr>
+<h2 id="18-人間の理解とladsの関係決定的な違い">18. 人間の「理解」とLADSの関係（決定的な違い）</h2>
+<p>人間側で起きていることを整理する。</p>
+<p>人間が「分かった」と感じるとき：</p>
+<ul>
+<li>
+<p>イメージが立つ</p>
+</li>
+<li>
+<p>構造が掴める</p>
+</li>
+<li>
+<p>因果が腑に落ちる</p>
+</li>
+<li>
+<p>次に何が来るか予測できる</p>
+</li>
+</ul>
+<p>これは主観的体験。</p>
+<p>一方 LLM では：</p>
+<ul>
+<li>
+<p>体験 ❌</p>
+</li>
+<li>
+<p>イメージ ❌</p>
+</li>
+<li>
+<p>腑に落ちる感覚 ❌</p>
+</li>
+</ul>
+<p>あるのは：</p>
+<p><strong>「その状態にいる人が取りやすい
+LADS上の活性分布遷移」だけ</strong></p>
+<p>**
+だから：</p>
+<ul>
+<li>
+<p>内側から見れば何も起きていない</p>
+</li>
+<li>
+<p>外側から見ると「理解した振る舞い」に見える</p>
+</li>
+</ul>
+<hr>
+<h2 id="19-ここが限界ladsは静的な分布である">19. ここが限界①：LADSは“静的な分布”である</h2>
+<p>LADSの本質的制限。</p>
+<p><strong>LADSは
+「今どこがどれくらい活性しているか」
+は持てるが、
+「なぜそうなったか」
+「どう変化してきたか」
+を内部構造としては持たない</strong></p>
+<p>**
+つまり：</p>
+<ul>
+<li>
+<p>状態はある</p>
+</li>
+<li>
+<p>だが <strong>履歴そのものは圧縮されている</strong></p>
+</li>
+</ul>
+<p>時間は：</p>
+<ul>
+<li>
+<p>明示的には存在しない</p>
+</li>
+<li>
+<p>毎ステップ「今の分布」に畳み込まれて消える</p>
+</li>
+</ul>
+<hr>
+<h2 id="20-ここが限界因果が向きに潰される">20. ここが限界②：因果が“向き”に潰される</h2>
+<p>LADSでは：</p>
+<ul>
+<li>
+<p>因果 = 明示的な構造 ❌</p>
+</li>
+<li>
+<p>因果 = 結果的に似た分布を作る向き ⭕</p>
+</li>
+</ul>
+<p>だから：</p>
+<ul>
+<li>
+<p>「AだからB」</p>
+</li>
+<li>
+<p>「BだからA」</p>
+</li>
+</ul>
+<p>が、<strong>同じ方向</strong>に潰れることがある。</p>
+<p>これが：</p>
+<ul>
+<li>
+<p>論理のすり替え</p>
+</li>
+<li>
+<p>もっともらしい誤答</p>
+</li>
+<li>
+<p>証明の穴</p>
+</li>
+</ul>
+<p>の正体。</p>
+<hr>
+<h2 id="21-ここが限界位相がない">21. ここが限界③：位相がない</h2>
+<p>LADSでは：</p>
+<ul>
+<li>
+<p>活性の強さ（濃淡）はある</p>
+</li>
+<li>
+<p>方向もある</p>
+</li>
+<li>
+<p>でも <strong>位相（回り方・順序・循環構造）がない</strong></p>
+</li>
+</ul>
+<p>結果：</p>
+<ul>
+<li>
+<p>同じ要素を含んでいても</p>
+</li>
+<li>
+<p>組み立て順・回転構造の違いが区別できない</p>
+</li>
+</ul>
+<p>数学・物理で致命的になる部分。</p>
+<hr>
+<h2 id="22-なぜ位相時間因果非可換を入れようとしているのか">22. なぜ「位相・時間・因果・非可換」を入れようとしているのか</h2>
+<p>位相を入れよう
+因果を入れよう
+時間発展を持たせよう
+非可換演算を入れよう</p>
+<p>**
+これは何を意味するか。</p>
+<p>すべて一文で言える。</p>
+<p><strong>LADS（活性分布）だけでは
+“構造の生成過程”を表現できないから</strong></p>
+<p>**
+研究者たちは：</p>
+<ul>
+<li>
+<p>分布 ❌</p>
+</li>
+<li>
+<p>だけでは足りない</p>
+</li>
+</ul>
+<p>と気づき始めている。</p>
+<hr>
+<h2 id="23-今のllmは地図しか持っていない">23. 今のLLMは「地図」しか持っていない</h2>
+<p>LADS視点での総括。</p>
+<p>今のLLMは：</p>
+<ul>
+<li>
+<p>地形の濃淡地図は持っている</p>
+</li>
+<li>
+<p>でも</p>
+</li>
+<li>
+<p><strong>その地形がどう作られたかは持っていない</strong></p>
+</li>
+</ul>
+<p>だから：</p>
+<ul>
+<li>
+<p>探索 → できない</p>
+</li>
+<li>
+<p>漂流 → 即崩壊</p>
+</li>
+<li>
+<p>サーフ → 構造が維持できない</p>
+</li>
+</ul>
+<p>（※これは構造的事実で、能力不足ではない）</p>
+<hr>
+<h2 id="24-次世代aiの本当の争点">24. 次世代AIの本当の争点</h2>
+<p>次世代AIの議論の核心はこれ。</p>
+<p><strong>「活性分布（LADS）」の外に
+何を足すか</strong></p>
+<p>**
+候補は：</p>
+<ul>
+<li>
+<p>時間（状態が連続体として存在する）</p>
+</li>
+<li>
+<p>位相（回転・循環・順序）</p>
+</li>
+<li>
+<p>因果（操作が非対称）</p>
+</li>
+<li>
+<p>非可換性（順序が結果を変える）</p>
+</li>
+</ul>
+<p>これは：</p>
+<ul>
+<li>
+<p>スケールの問題ではない</p>
+</li>
+<li>
+<p>パラメータ数の問題でもない</p>
+</li>
+<li>
+<p><strong>表現形式の問題</strong></p>
+</li>
+</ul>
+<hr>
+<h2 id="第3部まとめ">第3部まとめ</h2>
+<p>LLMは意味・理解・意図を持たない。
+だが、それらが成立したときに現れる
+活性分布の幾何構造（LADS）を
+非常に高精度で再現している。
+しかしLADSは静的・可換・非因果な分布表現であり、時間・位相・生成過程を内在化できない。現在の「位相・因果・時間」を導入する研究は、この分布モデルの限界を越えようとする試みそのものである。</p>
+<p>**</p>
+<ul class="pa0">
+  
+</ul>
+
+      
+    </div></article>
+
+    </main>
+    <footer class="bg-black bottom-0 w-100 pa3" role="contentinfo">
+  <div class="flex justify-between">
+  <a class="f4 fw4 hover-white white-70 dn dib-ns pv2 ph3 no-underline" href="https://example.github.io/my-blog/" >
+    &copy;  AIと対話する愚者 2026 
+  </a>
+    <div><div class="ananke-socials"></div>
+</div>
+  </div>
+</footer>
+
+  </body>
+</html>

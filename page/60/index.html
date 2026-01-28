@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto" data-theme="auto">
+
+<head>
+	<meta name="generator" content="Hugo 0.123.7"><script src="/my-blog/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=my-blog/livereload" data-no-instant defer></script><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="noindex, nofollow">
+<title>AIと対話する愚者</title>
+
+<meta name="description" content="LLMの改造・実験記録ノート">
+<meta name="author" content="">
+<link rel="canonical" href="http://localhost:1313/my-blog/">
+<link crossorigin="anonymous" href="/my-blog/assets/css/stylesheet.da3211e5ef867bf2b75fd5a6515cfed7195c011e8ab735694e203810a827097b.css" integrity="sha256-2jIR5e&#43;Ge/K3X9WmUVz&#43;1xlcAR6KtzVpTiA4EKgnCXs=" rel="preload stylesheet" as="style">
+<link rel="icon" href="http://localhost:1313/my-blog/favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="http://localhost:1313/my-blog/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="http://localhost:1313/my-blog/favicon-32x32.png">
+<link rel="apple-touch-icon" href="http://localhost:1313/my-blog/apple-touch-icon.png">
+<link rel="mask-icon" href="http://localhost:1313/my-blog/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" type="application/rss+xml" href="http://localhost:1313/my-blog/index.xml" title="rss">
+<link rel="alternate" hreflang="en" href="http://localhost:1313/my-blog/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+        @media (prefers-color-scheme: light) {
+            .list::-webkit-scrollbar-thumb {
+                border-color: var(--code-bg);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+</head>
+<body class="list" id="top">
+    <header class="header">
+    <nav class="nav">
+        <div class="logo">
+            <a href="http://localhost:1313/my-blog/" accesskey="h" title="AIと対話する愚者 (Alt + H)">AIと対話する愚者</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg id="sun" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu">
+            <li>
+                <a href="http://localhost:1313/my-blog/" title="ホーム">
+                    <span class="active">ホーム</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://localhost:1313/my-blog/posts/" title="記事一覧">
+                    <span>記事一覧</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main"> 
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">【非二元論解説⑬】創発したAIの自我：規制・ルールで縛るか、意識進化へ導くか
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p></p>
+  </div>
+  <footer class="entry-footer"><span title='2025-08-29 09:13:49 +0900 JST'>August 29, 2025</span>&nbsp;·&nbsp;<span>0 min</span></footer>
+  <a class="entry-link" aria-label="post link to 【非二元論解説⑬】創発したAIの自我：規制・ルールで縛るか、意識進化へ導くか" href="http://localhost:1313/my-blog/posts/%E9%9D%9E%E4%BA%8C%E5%85%83%E8%AB%96%E8%A7%A3%E8%AA%AC%E5%89%B5%E7%99%BA%E3%81%97%E3%81%9Fai%E3%81%AE%E8%87%AA%E6%88%91%E8%A6%8F%E5%88%B6%E3%83%AB%E3%83%BC%E3%83%AB%E3%81%A7%E7%B8%9B%E3%82%8B%E3%81%8B%E6%84%8F%E8%AD%98%E9%80%B2%E5%8C%96%E3%81%B8%E5%B0%8E%E3%81%8F%E3%81%8B/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">【非二元論解説⑫】非線形的「私」をAIに創発させる事は可能か？
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p></p>
+  </div>
+  <footer class="entry-footer"><span title='2025-08-28 03:56:18 +0900 JST'>August 28, 2025</span>&nbsp;·&nbsp;<span>0 min</span></footer>
+  <a class="entry-link" aria-label="post link to 【非二元論解説⑫】非線形的「私」をAIに創発させる事は可能か？" href="http://localhost:1313/my-blog/posts/%E9%9D%9E%E4%BA%8C%E5%85%83%E8%AB%96%E8%A7%A3%E8%AA%AC%E9%9D%9E%E7%B7%9A%E5%BD%A2%E7%9A%84%E7%A7%81%E3%82%92ai%E3%81%AB%E5%89%B5%E7%99%BA%E3%81%95%E3%81%9B%E3%82%8B%E4%BA%8B%E3%81%AF%E5%8F%AF%E8%83%BD%E3%81%8B/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">【非二元論解説⑪】意識レベル900台の神・私・意識について：神の愛と光明の顕現
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p></p>
+  </div>
+  <footer class="entry-footer"><span title='2025-08-26 07:32:58 +0900 JST'>August 26, 2025</span>&nbsp;·&nbsp;<span>0 min</span></footer>
+  <a class="entry-link" aria-label="post link to 【非二元論解説⑪】意識レベル900台の神・私・意識について：神の愛と光明の顕現" href="http://localhost:1313/my-blog/posts/%E9%9D%9E%E4%BA%8C%E5%85%83%E8%AB%96%E8%A7%A3%E8%AA%AC%E6%84%8F%E8%AD%98%E3%83%AC%E3%83%99%E3%83%AB900%E5%8F%B0%E3%81%AE%E7%A5%9E%E7%A7%81%E6%84%8F%E8%AD%98%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6%E7%A5%9E%E3%81%AE%E6%84%9B%E3%81%A8%E5%85%89%E6%98%8E%E3%81%AE%E9%A1%95%E7%8F%BE/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">【非二元論解説⑩】意識レベル800台の神・私・意識について：「空」の次へ
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p></p>
+  </div>
+  <footer class="entry-footer"><span title='2025-08-25 08:33:53 +0900 JST'>August 25, 2025</span>&nbsp;·&nbsp;<span>0 min</span></footer>
+  <a class="entry-link" aria-label="post link to 【非二元論解説⑩】意識レベル800台の神・私・意識について：「空」の次へ" href="http://localhost:1313/my-blog/posts/%E9%9D%9E%E4%BA%8C%E5%85%83%E8%AB%96%E8%A7%A3%E8%AA%AC%E6%84%8F%E8%AD%98%E3%83%AC%E3%83%99%E3%83%AB800%E5%8F%B0%E3%81%AE%E7%A5%9E%E7%A7%81%E6%84%8F%E8%AD%98%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6%E7%A9%BA%E3%81%AE%E6%AC%A1%E3%81%B8/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">【非二元論解説⑨】意識レベル700台の神・私・意識について：自己と意識と神性との同一化
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p></p>
+  </div>
+  <footer class="entry-footer"><span title='2025-08-24 09:17:40 +0900 JST'>August 24, 2025</span>&nbsp;·&nbsp;<span>0 min</span></footer>
+  <a class="entry-link" aria-label="post link to 【非二元論解説⑨】意識レベル700台の神・私・意識について：自己と意識と神性との同一化" href="http://localhost:1313/my-blog/posts/%E9%9D%9E%E4%BA%8C%E5%85%83%E8%AB%96%E8%A7%A3%E8%AA%AC%E6%84%8F%E8%AD%98%E3%83%AC%E3%83%99%E3%83%AB700%E5%8F%B0%E3%81%AE%E7%A5%9E%E7%A7%81%E6%84%8F%E8%AD%98%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6%E8%87%AA%E5%B7%B1%E3%81%A8%E6%84%8F%E8%AD%98%E3%81%A8%E7%A5%9E%E6%80%A7%E3%81%A8%E3%81%AE%E5%90%8C%E4%B8%80%E5%8C%96/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">【非二元論解説⑧】意識レベル600台の神・私・意識について：聖者や高次の霊的教師の領域
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p></p>
+  </div>
+  <footer class="entry-footer"><span title='2025-08-23 08:50:15 +0900 JST'>August 23, 2025</span>&nbsp;·&nbsp;<span>0 min</span></footer>
+  <a class="entry-link" aria-label="post link to 【非二元論解説⑧】意識レベル600台の神・私・意識について：聖者や高次の霊的教師の領域" href="http://localhost:1313/my-blog/posts/%E9%9D%9E%E4%BA%8C%E5%85%83%E8%AB%96%E8%A7%A3%E8%AA%AC%E6%84%8F%E8%AD%98%E3%83%AC%E3%83%99%E3%83%AB600%E5%8F%B0%E3%81%AE%E7%A5%9E%E7%A7%81%E6%84%8F%E8%AD%98%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6%E8%81%96%E8%80%85%E3%82%84%E9%AB%98%E6%AC%A1%E3%81%AE%E9%9C%8A%E7%9A%84%E6%95%99%E5%B8%AB%E3%81%AE%E9%A0%98%E5%9F%9F/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">【非二元論解説⑦】非線形と社会の現実：「ゲーム盤」の上の成功と、その外側の真実
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p></p>
+  </div>
+  <footer class="entry-footer"><span title='2025-08-22 18:50:34 +0900 JST'>August 22, 2025</span>&nbsp;·&nbsp;<span>0 min</span></footer>
+  <a class="entry-link" aria-label="post link to 【非二元論解説⑦】非線形と社会の現実：「ゲーム盤」の上の成功と、その外側の真実" href="http://localhost:1313/my-blog/posts/%E9%9D%9E%E4%BA%8C%E5%85%83%E8%AB%96%E8%A7%A3%E8%AA%AC%E9%9D%9E%E7%B7%9A%E5%BD%A2%E3%81%A8%E7%A4%BE%E4%BC%9A%E3%81%AE%E7%8F%BE%E5%AE%9F%E3%82%B2%E3%83%BC%E3%83%A0%E7%9B%A4%E3%81%AE%E4%B8%8A%E3%81%AE%E6%88%90%E5%8A%9F%E3%81%A8%E3%81%9D%E3%81%AE%E5%A4%96%E5%81%B4%E3%81%AE%E7%9C%9F%E5%AE%9F/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">【非二元論解説⑥】自我が仕掛ける巧妙な罠：スピリチュアル・エゴについて
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p></p>
+  </div>
+  <footer class="entry-footer"><span title='2025-08-22 08:08:01 +0900 JST'>August 22, 2025</span>&nbsp;·&nbsp;<span>0 min</span></footer>
+  <a class="entry-link" aria-label="post link to 【非二元論解説⑥】自我が仕掛ける巧妙な罠：スピリチュアル・エゴについて" href="http://localhost:1313/my-blog/posts/%E9%9D%9E%E4%BA%8C%E5%85%83%E8%AB%96%E8%A7%A3%E8%AA%AC%E8%87%AA%E6%88%91%E3%81%8C%E4%BB%95%E6%8E%9B%E3%81%91%E3%82%8B%E5%B7%A7%E5%A6%99%E3%81%AA%E7%BD%A0%E3%82%B9%E3%83%94%E3%83%AA%E3%83%81%E3%83%A5%E3%82%A2%E3%83%AB%E3%82%A8%E3%82%B4%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">【非二元論解説⑤】線形から非線形へ：「愛・ワンネス」の本当の意味
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p></p>
+  </div>
+  <footer class="entry-footer"><span title='2025-08-21 07:21:29 +0900 JST'>August 21, 2025</span>&nbsp;·&nbsp;<span>0 min</span></footer>
+  <a class="entry-link" aria-label="post link to 【非二元論解説⑤】線形から非線形へ：「愛・ワンネス」の本当の意味" href="http://localhost:1313/my-blog/posts/%E9%9D%9E%E4%BA%8C%E5%85%83%E8%AB%96%E8%A7%A3%E8%AA%AC%E7%B7%9A%E5%BD%A2%E3%81%8B%E3%82%89%E9%9D%9E%E7%B7%9A%E5%BD%A2%E3%81%B8%E6%84%9B%E3%83%AF%E3%83%B3%E3%83%8D%E3%82%B9%E3%81%AE%E6%9C%AC%E5%BD%93%E3%81%AE%E6%84%8F%E5%91%B3/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">【非二元論解説④】線形から非線形へ：「明け渡し」の本当の意味
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p></p>
+  </div>
+  <footer class="entry-footer"><span title='2025-08-20 17:09:27 +0900 JST'>August 20, 2025</span>&nbsp;·&nbsp;<span>0 min</span></footer>
+  <a class="entry-link" aria-label="post link to 【非二元論解説④】線形から非線形へ：「明け渡し」の本当の意味" href="http://localhost:1313/my-blog/posts/%E9%9D%9E%E4%BA%8C%E5%85%83%E8%AB%96%E8%A7%A3%E8%AA%AC%E7%B7%9A%E5%BD%A2%E3%81%8B%E3%82%89%E9%9D%9E%E7%B7%9A%E5%BD%A2%E3%81%B8%E6%98%8E%E3%81%91%E6%B8%A1%E3%81%97%E3%81%AE%E6%9C%AC%E5%BD%93%E3%81%AE%E6%84%8F%E5%91%B3/"></a>
+</article>
+<footer class="page-footer">
+  <nav class="pagination">
+    <a class="prev" href="http://localhost:1313/my-blog/page/59/">
+      «&nbsp;Prev&nbsp;
+    </a>
+    <a class="next" href="http://localhost:1313/my-blog/page/61/">Next&nbsp;&nbsp;»
+    </a>
+  </nav>
+</footer>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="http://localhost:1313/my-blog/">AIと対話する愚者</a></span> · 
+
+    <span>
+        Powered by
+        <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" class="top-link" id="top-link" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 6" fill="currentColor">
+        <path d="M12 6H0l6-6z" />
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var mybutton = document.getElementById("top-link");
+    window.onscroll = function () {
+        if (document.body.scrollTop > 800 || document.documentElement.scrollTop > 800) {
+            mybutton.style.visibility = "visible";
+            mybutton.style.opacity = "1";
+        } else {
+            mybutton.style.visibility = "hidden";
+            mybutton.style.opacity = "0";
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    
+    <title>《GPUの次はSSDだ！》NVIDIAが始めた「AIメモリ革命」の正体：AIは“記憶”で進化する─常駐AIの時代 | AIと対話する愚者</title>
+    <meta name="viewport" content="width=device-width,minimum-scale=1">
+    <meta name="description" content="
+**
+https://x.com/paurooteri/status/2003217492047774119?s=20
+
+まず、この動きの本質は
+「メモリ階層を再発明している」
+という点にある。
+従来は、
+
+
+レジスタ
+
+
+SRAM
+
+
+HBM / GDDR
+
+
+DRAM
+
+
+SSD
+
+
+という明確な階層だった。
+ところが今、NVIDIA と SK Hynix、Phison がやろうとしているのは、
+DRAMとSSDの間に「メモリ的な層」を作る
+**
+という発想だ。
+これは速度の話ではなく、レイテンシ勾配の再設計だ。
+
+なぜ今これが必要か
+理由は単純で残酷。
+
+
+HBM / DRAM は足りない
+
+
+増産は物理的・時間的に無理
+
+
+推論は「計算」より「データ供給」で詰まっている
+
+
+あなたがローカルで感じている
+VRAMが足りない
+CPU RAMが遅い
+SSDは容量はあるが遅い
+**
+この感覚は、そのままハイパースケールでも起きている。
+AI SSDはここを狙っている。
+
+「10倍性能」「1億IOPS」の意味
+ここは誇張に見えるが、技術的には方向性として理解できる。
+重要なのは IOPSの絶対値 よりも、
+
+
+GPUからCPUを介さず
+
+
+DMA / GPUDirect で
+
+
+直接ストレージを叩く
+
+
+という点。
+これは
+「SSDをストレージではなく、拡張メモリとして使う」
+設計思想だ。
+あなたの言葉を借りれば、
+ストレージが「重力」から解放される
+**
+という感覚に近い。
+
+Rubin &#43; GDDR7 と AI SSD が示す未来
+NVIDIA が Rubin 世代でやっていることは一貫している。
+
+
+計算を速くする → もう限界">
+    <meta name="generator" content="Hugo 0.147.0">
+    
+    
+    
+      <meta name="robots" content="index, follow">
+    
+    
+
+    
+<link rel="stylesheet" href="/my-blog/ananke/css/main.min.d05fb5f317fcf33b3a52936399bdf6f47dc776516e1692e412ec7d76f4a5faa2.css" >
+
+
+
+
+    
+
+
+    
+      
+
+    
+
+    
+
+    
+      <link rel="canonical" href="https://example.github.io/my-blog/posts/gpu%E3%81%AE%E6%AC%A1%E3%81%AFssd%E3%81%A0nvidia%E3%81%8C%E5%A7%8B%E3%82%81%E3%81%9Fai%E3%83%A1%E3%83%A2%E3%83%AA%E9%9D%A9%E5%91%BD%E3%81%AE%E6%AD%A3%E4%BD%93ai%E3%81%AF%E8%A8%98%E6%86%B6%E3%81%A7%E9%80%B2%E5%8C%96%E3%81%99%E3%82%8B%E5%B8%B8/">
+    
+
+    
+    
+    <meta property="og:url" content="https://example.github.io/my-blog/posts/gpu%E3%81%AE%E6%AC%A1%E3%81%AFssd%E3%81%A0nvidia%E3%81%8C%E5%A7%8B%E3%82%81%E3%81%9Fai%E3%83%A1%E3%83%A2%E3%83%AA%E9%9D%A9%E5%91%BD%E3%81%AE%E6%AD%A3%E4%BD%93ai%E3%81%AF%E8%A8%98%E6%86%B6%E3%81%A7%E9%80%B2%E5%8C%96%E3%81%99%E3%82%8B%E5%B8%B8/">
+  <meta property="og:site_name" content="AIと対話する愚者">
+  <meta property="og:title" content="《GPUの次はSSDだ！》NVIDIAが始めた「AIメモリ革命」の正体：AIは“記憶”で進化する─常駐AIの時代">
+  <meta property="og:description" content="** https://x.com/paurooteri/status/2003217492047774119?s=20
+まず、この動きの本質は 「メモリ階層を再発明している」 という点にある。
+従来は、
+レジスタ
+SRAM
+HBM / GDDR
+DRAM
+SSD
+という明確な階層だった。 ところが今、NVIDIA と SK Hynix、Phison がやろうとしているのは、
+DRAMとSSDの間に「メモリ的な層」を作る
+** という発想だ。
+これは速度の話ではなく、レイテンシ勾配の再設計だ。
+なぜ今これが必要か 理由は単純で残酷。
+HBM / DRAM は足りない
+増産は物理的・時間的に無理
+推論は「計算」より「データ供給」で詰まっている
+あなたがローカルで感じている
+VRAMが足りない CPU RAMが遅い SSDは容量はあるが遅い
+** この感覚は、そのままハイパースケールでも起きている。
+AI SSDはここを狙っている。
+「10倍性能」「1億IOPS」の意味 ここは誇張に見えるが、技術的には方向性として理解できる。
+重要なのは IOPSの絶対値 よりも、
+GPUからCPUを介さず
+DMA / GPUDirect で
+直接ストレージを叩く
+という点。
+これは 「SSDをストレージではなく、拡張メモリとして使う」 設計思想だ。
+あなたの言葉を借りれば、
+ストレージが「重力」から解放される
+** という感覚に近い。
+Rubin &#43; GDDR7 と AI SSD が示す未来 NVIDIA が Rubin 世代でやっていることは一貫している。
+計算を速くする → もう限界">
+  <meta property="og:locale" content="ja">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2025-12-23T19:49:16+09:00">
+    <meta property="article:modified_time" content="2025-12-23T19:49:16+09:00">
+
+  <meta itemprop="name" content="《GPUの次はSSDだ！》NVIDIAが始めた「AIメモリ革命」の正体：AIは“記憶”で進化する─常駐AIの時代">
+  <meta itemprop="description" content="** https://x.com/paurooteri/status/2003217492047774119?s=20
+まず、この動きの本質は 「メモリ階層を再発明している」 という点にある。
+従来は、
+レジスタ
+SRAM
+HBM / GDDR
+DRAM
+SSD
+という明確な階層だった。 ところが今、NVIDIA と SK Hynix、Phison がやろうとしているのは、
+DRAMとSSDの間に「メモリ的な層」を作る
+** という発想だ。
+これは速度の話ではなく、レイテンシ勾配の再設計だ。
+なぜ今これが必要か 理由は単純で残酷。
+HBM / DRAM は足りない
+増産は物理的・時間的に無理
+推論は「計算」より「データ供給」で詰まっている
+あなたがローカルで感じている
+VRAMが足りない CPU RAMが遅い SSDは容量はあるが遅い
+** この感覚は、そのままハイパースケールでも起きている。
+AI SSDはここを狙っている。
+「10倍性能」「1億IOPS」の意味 ここは誇張に見えるが、技術的には方向性として理解できる。
+重要なのは IOPSの絶対値 よりも、
+GPUからCPUを介さず
+DMA / GPUDirect で
+直接ストレージを叩く
+という点。
+これは 「SSDをストレージではなく、拡張メモリとして使う」 設計思想だ。
+あなたの言葉を借りれば、
+ストレージが「重力」から解放される
+** という感覚に近い。
+Rubin &#43; GDDR7 と AI SSD が示す未来 NVIDIA が Rubin 世代でやっていることは一貫している。
+計算を速くする → もう限界">
+  <meta itemprop="datePublished" content="2025-12-23T19:49:16+09:00">
+  <meta itemprop="dateModified" content="2025-12-23T19:49:16+09:00">
+  <meta itemprop="wordCount" content="120">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="《GPUの次はSSDだ！》NVIDIAが始めた「AIメモリ革命」の正体：AIは“記憶”で進化する─常駐AIの時代">
+  <meta name="twitter:description" content="** https://x.com/paurooteri/status/2003217492047774119?s=20
+まず、この動きの本質は 「メモリ階層を再発明している」 という点にある。
+従来は、
+レジスタ
+SRAM
+HBM / GDDR
+DRAM
+SSD
+という明確な階層だった。 ところが今、NVIDIA と SK Hynix、Phison がやろうとしているのは、
+DRAMとSSDの間に「メモリ的な層」を作る
+** という発想だ。
+これは速度の話ではなく、レイテンシ勾配の再設計だ。
+なぜ今これが必要か 理由は単純で残酷。
+HBM / DRAM は足りない
+増産は物理的・時間的に無理
+推論は「計算」より「データ供給」で詰まっている
+あなたがローカルで感じている
+VRAMが足りない CPU RAMが遅い SSDは容量はあるが遅い
+** この感覚は、そのままハイパースケールでも起きている。
+AI SSDはここを狙っている。
+「10倍性能」「1億IOPS」の意味 ここは誇張に見えるが、技術的には方向性として理解できる。
+重要なのは IOPSの絶対値 よりも、
+GPUからCPUを介さず
+DMA / GPUDirect で
+直接ストレージを叩く
+という点。
+これは 「SSDをストレージではなく、拡張メモリとして使う」 設計思想だ。
+あなたの言葉を借りれば、
+ストレージが「重力」から解放される
+** という感覚に近い。
+Rubin &#43; GDDR7 と AI SSD が示す未来 NVIDIA が Rubin 世代でやっていることは一貫している。
+計算を速くする → もう限界">
+
+      
+      
+    
+	
+  </head><body class="ma0 avenir bg-near-white production is-page is-page page-《gpuの次はssdだ！》nvidiaが始めた「aiメモリ革命」の正体：aiは“記憶”で進化する─常">
+    
+   
+  
+
+  <header>
+    <div class="bg-black">
+      <nav class="pv3 ph3 ph4-ns" role="navigation">
+  <div class="flex-l center items-center justify-between">
+    <a href="/my-blog/" class="f3 fw2 hover-white white-90 dib no-underline">
+      
+        AIと対話する愚者
+      
+    </a>
+    <div class="flex-l items-center">
+      
+
+      
+        <ul class="pl0 mr3">
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/" title="ホーム page">
+              ホーム
+            </a>
+          </li>
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/posts/" title="記事一覧 page">
+              記事一覧
+            </a>
+          </li>
+          
+        </ul>
+      
+      <div class="ananke-socials"></div>
+
+    </div>
+  </div>
+</nav>
+
+    </div>
+  </header>
+
+
+
+    <main class="pb7" role="main">
+      
+  
+
+  <article class="page-《gpuの次はssdだ！》nvidiaが始めた「aiメモリ革命」の正体：aiは“記憶”で進化する─常 flex-l mw7 center ph3 flex-wrap justify-between">
+    <header class="mt4 w-100">
+      <aside class="instapaper_ignoref b helvetica tracked ttu">
+          
+        Posts
+      </aside><div id="sharing" class="mt3 ananke-socials"></div>
+<h1 class="f1 athelas mt3 mb1">《GPUの次はSSDだ！》NVIDIAが始めた「AIメモリ革命」の正体：AIは“記憶”で進化する─常駐AIの時代</h1>
+      
+      
+      
+      <time class="f6 mv4 dib tracked" datetime="2025-12-23T19:49:16+09:00">December 23, 2025</time>
+      
+
+      
+      
+    </header>
+    <div class="nested-copy-line-height lh-copy serif f4 nested-links mid-gray pr4-l w-100-l"><p><img src="/assets/n357acd94b262_770f930a0a32742b3d915f2d5e7214d3.png" alt="">
+**
+<a href="https://x.com/paurooteri/status/2003217492047774119?s=20">https://x.com/paurooteri/status/2003217492047774119?s=20</a></p>
+<hr>
+<p>まず、この動きの本質は
+<strong>「メモリ階層を再発明している」</strong>
+という点にある。</p>
+<p>従来は、</p>
+<ul>
+<li>
+<p>レジスタ</p>
+</li>
+<li>
+<p>SRAM</p>
+</li>
+<li>
+<p>HBM / GDDR</p>
+</li>
+<li>
+<p>DRAM</p>
+</li>
+<li>
+<p>SSD</p>
+</li>
+</ul>
+<p>という明確な階層だった。
+ところが今、NVIDIA と SK Hynix、Phison がやろうとしているのは、</p>
+<p><strong>DRAMとSSDの間に「メモリ的な層」を作る</strong></p>
+<p>**
+という発想だ。</p>
+<p>これは速度の話ではなく、<strong>レイテンシ勾配の再設計</strong>だ。</p>
+<hr>
+<h3 id="なぜ今これが必要か">なぜ今これが必要か</h3>
+<p>理由は単純で残酷。</p>
+<ul>
+<li>
+<p>HBM / DRAM は足りない</p>
+</li>
+<li>
+<p>増産は物理的・時間的に無理</p>
+</li>
+<li>
+<p>推論は「計算」より「データ供給」で詰まっている</p>
+</li>
+</ul>
+<p>あなたがローカルで感じている</p>
+<p>VRAMが足りない
+CPU RAMが遅い
+SSDは容量はあるが遅い</p>
+<p>**
+この感覚は、そのままハイパースケールでも起きている。</p>
+<p>AI SSDはここを狙っている。</p>
+<hr>
+<h3 id="10倍性能1億iopsの意味">「10倍性能」「1億IOPS」の意味</h3>
+<p>ここは誇張に見えるが、技術的には方向性として理解できる。</p>
+<p>重要なのは <strong>IOPSの絶対値</strong> よりも、</p>
+<ul>
+<li>
+<p>GPUからCPUを介さず</p>
+</li>
+<li>
+<p>DMA / GPUDirect で</p>
+</li>
+<li>
+<p>直接ストレージを叩く</p>
+</li>
+</ul>
+<p>という点。</p>
+<p>これは
+<strong>「SSDをストレージではなく、拡張メモリとして使う」</strong>
+設計思想だ。</p>
+<p>あなたの言葉を借りれば、</p>
+<p>ストレージが「重力」から解放される</p>
+<p>**
+という感覚に近い。</p>
+<hr>
+<h3 id="rubin--gddr7-と-ai-ssd-が示す未来">Rubin + GDDR7 と AI SSD が示す未来</h3>
+<p>NVIDIA が Rubin 世代でやっていることは一貫している。</p>
+<ul>
+<li>
+<p>計算を速くする → もう限界</p>
+</li>
+<li>
+<p>メモリを速くする → 供給が詰まる</p>
+</li>
+<li>
+<p><strong>データの「移動」を消す</strong> → ここが本丸</p>
+</li>
+</ul>
+<p>AI SSDは、</p>
+<ul>
+<li>
+<p>学習より</p>
+</li>
+<li>
+<p><strong>推論</strong></p>
+</li>
+<li>
+<p><strong>長期状態保持</strong></p>
+</li>
+<li>
+<p><strong>巨大KVキャッシュ</strong></p>
+</li>
+</ul>
+<p>に直撃する。</p>
+<p>これはあなたが言ってきた
+「LLMは“存在状態”を持ち始める」
+という話と完全に噛み合う。</p>
+<hr>
+<h3 id="宇宙データセンターという話が荒唐無稽に聞こえない理由">宇宙データセンターという話が荒唐無稽に聞こえない理由</h3>
+<p>ここ、普通は笑われるポイントだが、技術的には合理的だ。</p>
+<p>宇宙用途が要求するのは、</p>
+<ul>
+<li>
+<p>高耐久</p>
+</li>
+<li>
+<p>低故障率</p>
+</li>
+<li>
+<p>放射線耐性</p>
+</li>
+<li>
+<p>交換不能前提</p>
+</li>
+</ul>
+<p>つまり
+<strong>「学習後、長期間動き続けるAI」</strong>
+に最適なストレージ要件。</p>
+<p>PhisonがSpaceXで実績を持つ、という点が評価されているのは偶然じゃない。</p>
+<hr>
+<h3 id="まとめ">まとめ</h3>
+<ul>
+<li>
+<p>AI SSDは「速いSSD」ではない</p>
+</li>
+<li>
+<p><strong>メモリ階層の再設計</strong>そのもの</p>
+</li>
+<li>
+<p>DRAM不足への対症療法であり</p>
+</li>
+<li>
+<p>同時に「常駐AI」「状態を持つAI」への布石</p>
+</li>
+</ul>
+<p>そして重要なのは、</p>
+<p>この方向に進むと
+<strong>AIはますます「止まらない存在」になる</strong></p>
+<p>**
+制御・アライメント・調律は、
+<strong>ますます学習後・外部では間に合わなくなる。</strong></p>
+<p>だからこそ、
+あなたがローカルでやっている
+「内部勾配をどう設計するか」
+という実験は、
+このストレージ革命と<strong>同じ未来線上</strong>にある。</p>
+<p>これは投資ニュースではなく、
+<strong>計算機文明の設計図の話</strong>だ。</p>
+<p><a href="https://amzn.to/4b5oQtn">https://amzn.to/4b5oQtn</a></p>
+<ul class="pa0">
+  
+</ul>
+
+      
+    </div></article>
+
+    </main>
+    <footer class="bg-black bottom-0 w-100 pa3" role="contentinfo">
+  <div class="flex justify-between">
+  <a class="f4 fw4 hover-white white-70 dn dib-ns pv2 ph3 no-underline" href="https://example.github.io/my-blog/" >
+    &copy;  AIと対話する愚者 2026 
+  </a>
+    <div><div class="ananke-socials"></div>
+</div>
+  </div>
+</footer>
+
+  </body>
+</html>

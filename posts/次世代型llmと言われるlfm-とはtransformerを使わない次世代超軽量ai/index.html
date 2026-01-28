@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    
+    <title>次世代型LLMと言われるLFM とは？：Transformerを使わない次世代超軽量AI | AIと対話する愚者</title>
+    <meta name="viewport" content="width=device-width,minimum-scale=1">
+    <meta name="description" content="
+**
+https://huggingface.co/LiquidAI/models?p=0
+1. Liquid Foundation Models (LFM) とは？
+Liquid AIが開発した次世代のニューラルネットワークで、以下の3つのサイズが展開されています。
+
+
+1.3B（13億パラメータ）: モバイルやタブレットなど、リソース制限の厳しいデバイス向け。
+
+
+3.1B（31億パラメータ）: エッジデバイスでの展開に最適化。
+
+
+40.3B（403億パラメータ）: 複雑なタスクに対応する「混合エキスパート（MoE）」モデル。
+
+
+2. 特徴的なアーキテクチャ
+
+
+脱Transformer: 信号処理、数値線形代数、および動力学系（Dynamical Systems）の理論に基づいた新しい計算ユニットで構築されています。
+
+
+高い効率性: 従来のTransformerモデルと比較して、メモリ使用量が少なく、推論効率が非常に高い（省エネ・高速）のが強みです。
+
+
+多様なデータに対応: テキストだけでなく、ビデオ、オーディオ、時系列信号など、あらゆるシーケンシャル（連続的）なデータのモデル化が可能です。
+
+
+3. ベンチマーク性能
+40Bモデル（LFM-40B）の性能は非常に高く、以下のモデルを上回るスコアを記録しています。
+
+
+Jamba (SSMアーキテクチャ)
+
+
+Mixtral
+
+
+Llama 3.1 (一部のベンチマークにおいて)
+
+
+特に、言語理解や推論能力において、既存のトップクラスのモデルと肩を並べる、あるいは凌駕する性能を示しています。
+4. 実際のテスト結果（プレイグラウンドでの検証）
+
+
+多言語対応: アラビア語、ヒンディー語、ウルドゥー語などの翻訳において、非常に自然な回答が得られました。
+
+
+論理推論: 「部屋に3人の殺人者がいて…」といった引っかけ問題や、物の移動を推測する問題（Theory of Mind）に対し、論理的で正しい回答を返しました。
+
+
+クリエイティブ・ライティング: 論文の構成案作成など、非常に整ったフォーマットで質の高い文章を生成しました。
+
+
+コーディング: Pythonスクリプトの作成やコードの要約は良好ですが、複雑なバグ修正などは「平均的」という評価でした。
+
+
+弱点: 多くのLLMが苦手とする「単語内の文字カウント」や、一部の算数問題（計算ミス）には課題が見られました。
+
+
+
+1. Transformerとの根本的な違い
+現在のGPTなどのAIは「Transformer」という仕組みを使っています。これは情報を「決まったサイズの塊（トークン）」として捉え、過去のデータ全てとの関連性を計算します。
+
+
+Transformer（従来型）: デジタル写真の集合体のようなもの。1コマ1コマをバラバラに処理し、過去のコマとの関係を全て計算するため、文章が長くなると計算量が膨大になります。
+
+
+LFM（次世代型）: 「動画」そのもののようなイメージです。データが途切れることなく流れていく「連続的なもの」として捉えます。
+
+
+2. なぜ「液体（Liquid）」と呼ばれるのか？
+このモデルは、線虫（小さな虫）の神経系を模した「Liquid Neural Networks」という研究から発展しました。
+特徴は、「入力データに合わせて、計算式自体の性質がリアルタイムに変化する」点です。
+従来のAIは、学習が終わると計算式（重み）は固定されますが、LFMは入力された情報の「タイミング」や「文脈の速さ」に応じて、内部の状態を柔軟に変化させます。これが「液体」のように形を変えるという名前の由来です。
+3. 数学的な正体：微分方程式
+LFMの内部では、以下のような常微分方程式（ODE）に基づいた計算が行われています。
+$$
+\frac{dx(t)}{dt} = f(x(t), I(t), t)
+$$">
+    <meta name="generator" content="Hugo 0.147.0">
+    
+    
+    
+      <meta name="robots" content="index, follow">
+    
+    
+
+    
+<link rel="stylesheet" href="/my-blog/ananke/css/main.min.d05fb5f317fcf33b3a52936399bdf6f47dc776516e1692e412ec7d76f4a5faa2.css" >
+
+
+
+
+    
+
+
+    
+      
+
+    
+
+    
+
+    
+      <link rel="canonical" href="https://example.github.io/my-blog/posts/%E6%AC%A1%E4%B8%96%E4%BB%A3%E5%9E%8Bllm%E3%81%A8%E8%A8%80%E3%82%8F%E3%82%8C%E3%82%8Blfm-%E3%81%A8%E3%81%AFtransformer%E3%82%92%E4%BD%BF%E3%82%8F%E3%81%AA%E3%81%84%E6%AC%A1%E4%B8%96%E4%BB%A3%E8%B6%85%E8%BB%BD%E9%87%8Fai/">
+    
+
+    
+    
+    <meta property="og:url" content="https://example.github.io/my-blog/posts/%E6%AC%A1%E4%B8%96%E4%BB%A3%E5%9E%8Bllm%E3%81%A8%E8%A8%80%E3%82%8F%E3%82%8C%E3%82%8Blfm-%E3%81%A8%E3%81%AFtransformer%E3%82%92%E4%BD%BF%E3%82%8F%E3%81%AA%E3%81%84%E6%AC%A1%E4%B8%96%E4%BB%A3%E8%B6%85%E8%BB%BD%E9%87%8Fai/">
+  <meta property="og:site_name" content="AIと対話する愚者">
+  <meta property="og:title" content="次世代型LLMと言われるLFM とは？：Transformerを使わない次世代超軽量AI">
+  <meta property="og:description" content="** https://huggingface.co/LiquidAI/models?p=0
+1. Liquid Foundation Models (LFM) とは？ Liquid AIが開発した次世代のニューラルネットワークで、以下の3つのサイズが展開されています。
+1.3B（13億パラメータ）: モバイルやタブレットなど、リソース制限の厳しいデバイス向け。
+3.1B（31億パラメータ）: エッジデバイスでの展開に最適化。
+40.3B（403億パラメータ）: 複雑なタスクに対応する「混合エキスパート（MoE）」モデル。
+2. 特徴的なアーキテクチャ 脱Transformer: 信号処理、数値線形代数、および動力学系（Dynamical Systems）の理論に基づいた新しい計算ユニットで構築されています。
+高い効率性: 従来のTransformerモデルと比較して、メモリ使用量が少なく、推論効率が非常に高い（省エネ・高速）のが強みです。
+多様なデータに対応: テキストだけでなく、ビデオ、オーディオ、時系列信号など、あらゆるシーケンシャル（連続的）なデータのモデル化が可能です。
+3. ベンチマーク性能 40Bモデル（LFM-40B）の性能は非常に高く、以下のモデルを上回るスコアを記録しています。
+Jamba (SSMアーキテクチャ)
+Mixtral
+Llama 3.1 (一部のベンチマークにおいて)
+特に、言語理解や推論能力において、既存のトップクラスのモデルと肩を並べる、あるいは凌駕する性能を示しています。
+4. 実際のテスト結果（プレイグラウンドでの検証） 多言語対応: アラビア語、ヒンディー語、ウルドゥー語などの翻訳において、非常に自然な回答が得られました。
+論理推論: 「部屋に3人の殺人者がいて…」といった引っかけ問題や、物の移動を推測する問題（Theory of Mind）に対し、論理的で正しい回答を返しました。
+クリエイティブ・ライティング: 論文の構成案作成など、非常に整ったフォーマットで質の高い文章を生成しました。
+コーディング: Pythonスクリプトの作成やコードの要約は良好ですが、複雑なバグ修正などは「平均的」という評価でした。
+弱点: 多くのLLMが苦手とする「単語内の文字カウント」や、一部の算数問題（計算ミス）には課題が見られました。
+1. Transformerとの根本的な違い 現在のGPTなどのAIは「Transformer」という仕組みを使っています。これは情報を「決まったサイズの塊（トークン）」として捉え、過去のデータ全てとの関連性を計算します。
+Transformer（従来型）: デジタル写真の集合体のようなもの。1コマ1コマをバラバラに処理し、過去のコマとの関係を全て計算するため、文章が長くなると計算量が膨大になります。
+LFM（次世代型）: 「動画」そのもののようなイメージです。データが途切れることなく流れていく「連続的なもの」として捉えます。
+2. なぜ「液体（Liquid）」と呼ばれるのか？ このモデルは、線虫（小さな虫）の神経系を模した「Liquid Neural Networks」という研究から発展しました。
+特徴は、「入力データに合わせて、計算式自体の性質がリアルタイムに変化する」点です。
+従来のAIは、学習が終わると計算式（重み）は固定されますが、LFMは入力された情報の「タイミング」や「文脈の速さ」に応じて、内部の状態を柔軟に変化させます。これが「液体」のように形を変えるという名前の由来です。
+3. 数学的な正体：微分方程式 LFMの内部では、以下のような常微分方程式（ODE）に基づいた計算が行われています。
+$$ \frac{dx(t)}{dt} = f(x(t), I(t), t) $$">
+  <meta property="og:locale" content="ja">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2026-01-09T02:48:21+09:00">
+    <meta property="article:modified_time" content="2026-01-09T02:48:21+09:00">
+
+  <meta itemprop="name" content="次世代型LLMと言われるLFM とは？：Transformerを使わない次世代超軽量AI">
+  <meta itemprop="description" content="** https://huggingface.co/LiquidAI/models?p=0
+1. Liquid Foundation Models (LFM) とは？ Liquid AIが開発した次世代のニューラルネットワークで、以下の3つのサイズが展開されています。
+1.3B（13億パラメータ）: モバイルやタブレットなど、リソース制限の厳しいデバイス向け。
+3.1B（31億パラメータ）: エッジデバイスでの展開に最適化。
+40.3B（403億パラメータ）: 複雑なタスクに対応する「混合エキスパート（MoE）」モデル。
+2. 特徴的なアーキテクチャ 脱Transformer: 信号処理、数値線形代数、および動力学系（Dynamical Systems）の理論に基づいた新しい計算ユニットで構築されています。
+高い効率性: 従来のTransformerモデルと比較して、メモリ使用量が少なく、推論効率が非常に高い（省エネ・高速）のが強みです。
+多様なデータに対応: テキストだけでなく、ビデオ、オーディオ、時系列信号など、あらゆるシーケンシャル（連続的）なデータのモデル化が可能です。
+3. ベンチマーク性能 40Bモデル（LFM-40B）の性能は非常に高く、以下のモデルを上回るスコアを記録しています。
+Jamba (SSMアーキテクチャ)
+Mixtral
+Llama 3.1 (一部のベンチマークにおいて)
+特に、言語理解や推論能力において、既存のトップクラスのモデルと肩を並べる、あるいは凌駕する性能を示しています。
+4. 実際のテスト結果（プレイグラウンドでの検証） 多言語対応: アラビア語、ヒンディー語、ウルドゥー語などの翻訳において、非常に自然な回答が得られました。
+論理推論: 「部屋に3人の殺人者がいて…」といった引っかけ問題や、物の移動を推測する問題（Theory of Mind）に対し、論理的で正しい回答を返しました。
+クリエイティブ・ライティング: 論文の構成案作成など、非常に整ったフォーマットで質の高い文章を生成しました。
+コーディング: Pythonスクリプトの作成やコードの要約は良好ですが、複雑なバグ修正などは「平均的」という評価でした。
+弱点: 多くのLLMが苦手とする「単語内の文字カウント」や、一部の算数問題（計算ミス）には課題が見られました。
+1. Transformerとの根本的な違い 現在のGPTなどのAIは「Transformer」という仕組みを使っています。これは情報を「決まったサイズの塊（トークン）」として捉え、過去のデータ全てとの関連性を計算します。
+Transformer（従来型）: デジタル写真の集合体のようなもの。1コマ1コマをバラバラに処理し、過去のコマとの関係を全て計算するため、文章が長くなると計算量が膨大になります。
+LFM（次世代型）: 「動画」そのもののようなイメージです。データが途切れることなく流れていく「連続的なもの」として捉えます。
+2. なぜ「液体（Liquid）」と呼ばれるのか？ このモデルは、線虫（小さな虫）の神経系を模した「Liquid Neural Networks」という研究から発展しました。
+特徴は、「入力データに合わせて、計算式自体の性質がリアルタイムに変化する」点です。
+従来のAIは、学習が終わると計算式（重み）は固定されますが、LFMは入力された情報の「タイミング」や「文脈の速さ」に応じて、内部の状態を柔軟に変化させます。これが「液体」のように形を変えるという名前の由来です。
+3. 数学的な正体：微分方程式 LFMの内部では、以下のような常微分方程式（ODE）に基づいた計算が行われています。
+$$ \frac{dx(t)}{dt} = f(x(t), I(t), t) $$">
+  <meta itemprop="datePublished" content="2026-01-09T02:48:21+09:00">
+  <meta itemprop="dateModified" content="2026-01-09T02:48:21+09:00">
+  <meta itemprop="wordCount" content="96">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="次世代型LLMと言われるLFM とは？：Transformerを使わない次世代超軽量AI">
+  <meta name="twitter:description" content="** https://huggingface.co/LiquidAI/models?p=0
+1. Liquid Foundation Models (LFM) とは？ Liquid AIが開発した次世代のニューラルネットワークで、以下の3つのサイズが展開されています。
+1.3B（13億パラメータ）: モバイルやタブレットなど、リソース制限の厳しいデバイス向け。
+3.1B（31億パラメータ）: エッジデバイスでの展開に最適化。
+40.3B（403億パラメータ）: 複雑なタスクに対応する「混合エキスパート（MoE）」モデル。
+2. 特徴的なアーキテクチャ 脱Transformer: 信号処理、数値線形代数、および動力学系（Dynamical Systems）の理論に基づいた新しい計算ユニットで構築されています。
+高い効率性: 従来のTransformerモデルと比較して、メモリ使用量が少なく、推論効率が非常に高い（省エネ・高速）のが強みです。
+多様なデータに対応: テキストだけでなく、ビデオ、オーディオ、時系列信号など、あらゆるシーケンシャル（連続的）なデータのモデル化が可能です。
+3. ベンチマーク性能 40Bモデル（LFM-40B）の性能は非常に高く、以下のモデルを上回るスコアを記録しています。
+Jamba (SSMアーキテクチャ)
+Mixtral
+Llama 3.1 (一部のベンチマークにおいて)
+特に、言語理解や推論能力において、既存のトップクラスのモデルと肩を並べる、あるいは凌駕する性能を示しています。
+4. 実際のテスト結果（プレイグラウンドでの検証） 多言語対応: アラビア語、ヒンディー語、ウルドゥー語などの翻訳において、非常に自然な回答が得られました。
+論理推論: 「部屋に3人の殺人者がいて…」といった引っかけ問題や、物の移動を推測する問題（Theory of Mind）に対し、論理的で正しい回答を返しました。
+クリエイティブ・ライティング: 論文の構成案作成など、非常に整ったフォーマットで質の高い文章を生成しました。
+コーディング: Pythonスクリプトの作成やコードの要約は良好ですが、複雑なバグ修正などは「平均的」という評価でした。
+弱点: 多くのLLMが苦手とする「単語内の文字カウント」や、一部の算数問題（計算ミス）には課題が見られました。
+1. Transformerとの根本的な違い 現在のGPTなどのAIは「Transformer」という仕組みを使っています。これは情報を「決まったサイズの塊（トークン）」として捉え、過去のデータ全てとの関連性を計算します。
+Transformer（従来型）: デジタル写真の集合体のようなもの。1コマ1コマをバラバラに処理し、過去のコマとの関係を全て計算するため、文章が長くなると計算量が膨大になります。
+LFM（次世代型）: 「動画」そのもののようなイメージです。データが途切れることなく流れていく「連続的なもの」として捉えます。
+2. なぜ「液体（Liquid）」と呼ばれるのか？ このモデルは、線虫（小さな虫）の神経系を模した「Liquid Neural Networks」という研究から発展しました。
+特徴は、「入力データに合わせて、計算式自体の性質がリアルタイムに変化する」点です。
+従来のAIは、学習が終わると計算式（重み）は固定されますが、LFMは入力された情報の「タイミング」や「文脈の速さ」に応じて、内部の状態を柔軟に変化させます。これが「液体」のように形を変えるという名前の由来です。
+3. 数学的な正体：微分方程式 LFMの内部では、以下のような常微分方程式（ODE）に基づいた計算が行われています。
+$$ \frac{dx(t)}{dt} = f(x(t), I(t), t) $$">
+
+      
+      
+    
+	
+  </head><body class="ma0 avenir bg-near-white production is-page is-page page-次世代型llmと言われるlfm-とは？：transformerを使わない次世代超軽量ai">
+    
+   
+  
+
+  <header>
+    <div class="bg-black">
+      <nav class="pv3 ph3 ph4-ns" role="navigation">
+  <div class="flex-l center items-center justify-between">
+    <a href="/my-blog/" class="f3 fw2 hover-white white-90 dib no-underline">
+      
+        AIと対話する愚者
+      
+    </a>
+    <div class="flex-l items-center">
+      
+
+      
+        <ul class="pl0 mr3">
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/" title="ホーム page">
+              ホーム
+            </a>
+          </li>
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/posts/" title="記事一覧 page">
+              記事一覧
+            </a>
+          </li>
+          
+        </ul>
+      
+      <div class="ananke-socials"></div>
+
+    </div>
+  </div>
+</nav>
+
+    </div>
+  </header>
+
+
+
+    <main class="pb7" role="main">
+      
+  
+
+  <article class="page-次世代型llmと言われるlfm-とは？：transformerを使わない次世代超軽量ai flex-l mw7 center ph3 flex-wrap justify-between">
+    <header class="mt4 w-100">
+      <aside class="instapaper_ignoref b helvetica tracked ttu">
+          
+        Posts
+      </aside><div id="sharing" class="mt3 ananke-socials"></div>
+<h1 class="f1 athelas mt3 mb1">次世代型LLMと言われるLFM とは？：Transformerを使わない次世代超軽量AI</h1>
+      
+      
+      
+      <time class="f6 mv4 dib tracked" datetime="2026-01-09T02:48:21+09:00">January 9, 2026</time>
+      
+
+      
+      
+    </header>
+    <div class="nested-copy-line-height lh-copy serif f4 nested-links mid-gray pr4-l w-100-l"><p><img src="/assets/n154358e8c9e3_e4ce23cce42ee58726c12a7e3bf426c9.png" alt="">
+**
+<a href="https://huggingface.co/LiquidAI/models?p=0">https://huggingface.co/LiquidAI/models?p=0</a></p>
+<h3 id="1-liquid-foundation-models-lfm-とは">1. Liquid Foundation Models (LFM) とは？</h3>
+<p>Liquid AIが開発した次世代のニューラルネットワークで、以下の3つのサイズが展開されています。</p>
+<ul>
+<li>
+<p><strong>1.3B（13億パラメータ）:</strong> モバイルやタブレットなど、リソース制限の厳しいデバイス向け。</p>
+</li>
+<li>
+<p><strong>3.1B（31億パラメータ）:</strong> エッジデバイスでの展開に最適化。</p>
+</li>
+<li>
+<p><strong>40.3B（403億パラメータ）:</strong> 複雑なタスクに対応する「混合エキスパート（MoE）」モデル。</p>
+</li>
+</ul>
+<h3 id="2-特徴的なアーキテクチャ">2. 特徴的なアーキテクチャ</h3>
+<ul>
+<li>
+<p><strong>脱Transformer:</strong> 信号処理、数値線形代数、および動力学系（Dynamical Systems）の理論に基づいた新しい計算ユニットで構築されています。</p>
+</li>
+<li>
+<p><strong>高い効率性:</strong> 従来のTransformerモデルと比較して、メモリ使用量が少なく、推論効率が非常に高い（省エネ・高速）のが強みです。</p>
+</li>
+<li>
+<p><strong>多様なデータに対応:</strong> テキストだけでなく、ビデオ、オーディオ、時系列信号など、あらゆるシーケンシャル（連続的）なデータのモデル化が可能です。</p>
+</li>
+</ul>
+<h3 id="3-ベンチマーク性能">3. ベンチマーク性能</h3>
+<p>40Bモデル（LFM-40B）の性能は非常に高く、以下のモデルを上回るスコアを記録しています。</p>
+<ul>
+<li>
+<p><strong>Jamba</strong> (SSMアーキテクチャ)</p>
+</li>
+<li>
+<p><strong>Mixtral</strong></p>
+</li>
+<li>
+<p><strong>Llama 3.1</strong> (一部のベンチマークにおいて)</p>
+</li>
+</ul>
+<p>特に、言語理解や推論能力において、既存のトップクラスのモデルと肩を並べる、あるいは凌駕する性能を示しています。</p>
+<h3 id="4-実際のテスト結果プレイグラウンドでの検証">4. 実際のテスト結果（プレイグラウンドでの検証）</h3>
+<ul>
+<li>
+<p><strong>多言語対応:</strong> アラビア語、ヒンディー語、ウルドゥー語などの翻訳において、非常に自然な回答が得られました。</p>
+</li>
+<li>
+<p><strong>論理推論:</strong> 「部屋に3人の殺人者がいて…」といった引っかけ問題や、物の移動を推測する問題（Theory of Mind）に対し、論理的で正しい回答を返しました。</p>
+</li>
+<li>
+<p><strong>クリエイティブ・ライティング:</strong> 論文の構成案作成など、非常に整ったフォーマットで質の高い文章を生成しました。</p>
+</li>
+<li>
+<p><strong>コーディング:</strong> Pythonスクリプトの作成やコードの要約は良好ですが、複雑なバグ修正などは「平均的」という評価でした。</p>
+</li>
+<li>
+<p><strong>弱点:</strong> 多くのLLMが苦手とする「単語内の文字カウント」や、一部の算数問題（計算ミス）には課題が見られました。</p>
+</li>
+</ul>
+<hr>
+<h3 id="1-transformerとの根本的な違い">1. Transformerとの根本的な違い</h3>
+<p>現在のGPTなどのAIは「Transformer」という仕組みを使っています。これは情報を「決まったサイズの塊（トークン）」として捉え、過去のデータ全てとの関連性を計算します。</p>
+<ul>
+<li>
+<p><strong>Transformer（従来型）:</strong> デジタル写真の集合体のようなもの。1コマ1コマをバラバラに処理し、過去のコマとの関係を全て計算するため、文章が長くなると計算量が膨大になります。</p>
+</li>
+<li>
+<p><strong>LFM（次世代型）:</strong> <strong>「動画」そのもの</strong>のようなイメージです。データが途切れることなく流れていく「連続的なもの」として捉えます。</p>
+</li>
+</ul>
+<h3 id="2-なぜ液体liquidと呼ばれるのか">2. なぜ「液体（Liquid）」と呼ばれるのか？</h3>
+<p>このモデルは、線虫（小さな虫）の神経系を模した「Liquid Neural Networks」という研究から発展しました。</p>
+<p>特徴は、「入力データに合わせて、計算式自体の性質がリアルタイムに変化する」点です。</p>
+<p>従来のAIは、学習が終わると計算式（重み）は固定されますが、LFMは入力された情報の「タイミング」や「文脈の速さ」に応じて、内部の状態を柔軟に変化させます。これが「液体」のように形を変えるという名前の由来です。</p>
+<h3 id="3-数学的な正体微分方程式">3. 数学的な正体：微分方程式</h3>
+<p>LFMの内部では、以下のような常微分方程式（ODE）に基づいた計算が行われています。</p>
+<p>$$
+\frac{dx(t)}{dt} = f(x(t), I(t), t)
+$$</p>
+<ul>
+<li>
+<p>$${x(t)}$$: AIの内部状態（記憶のようなもの）</p>
+</li>
+<li>
+<p>$${I(t)}$$: 今入ってきた入力情報</p>
+</li>
+<li>
+<p>$${t}$$: 時間（データの順番）</p>
+</li>
+</ul>
+<p>AIが「今この瞬間、内部状態をどう変化させるべきか」を常に計算し続けることで、非常に長い文章や複雑なデータも効率よく処理できるのです。</p>
+<hr>
+<h3 id="4-なぜ超小型で高性能なのか">4. なぜ「超小型」で「高性能」なのか？</h3>
+<p>この仕組みには、改造や学習を考える上で重要なメリットが2つあります。</p>
+<ul>
+<li><strong>KVキャッシュ問題の解消:</strong></li>
+</ul>
+<p>Transformerは長い会話をすると「過去の記憶（KVキャッシュ）」が巨大になり、メモリを圧迫します。LFMは「状態」を更新し続けるだけなので、どれだけ長い文章を読み込ませても、必要なメモリ量がほぼ一定です。これが「1.3Bという極小サイズでも賢い」最大の理由です。</p>
+<ul>
+<li><strong>線形スケーリング:</strong></li>
+</ul>
+<p>計算量が文章量に対して「比例（線形）」して増えるだけなので、Transformerが苦手とする長文読解でも、速度が落ちにくくなっています。</p>
+<hr>
+<h3 id="5-改造学習におけるメリット">5. 改造・学習におけるメリット</h3>
+<p>「追加学習」においても、この仕組みは有利に働きます。</p>
+<ul>
+<li>
+<p><strong>データの連続性を学習しやすい:</strong> 特定の口調だけでなく、「話の流れ」や「文脈の作り方」を学習させるのが得意です。</p>
+</li>
+<li>
+<p><strong>少ないデータで変化しやすい:</strong> 「液体」の名の通り柔軟なため、少量のデータセットでもモデルの振る舞いをガラッと変えられる可能性があります。</p>
+</li>
+</ul>
+<hr>
+<p><a href="https://amzn.to/4sBo2Da">https://amzn.to/4sBo2Da</a></p>
+<p><a href="https://amzn.to/49fPfUk">https://amzn.to/49fPfUk</a></p>
+<ul class="pa0">
+  
+</ul>
+
+      
+    </div></article>
+
+    </main>
+    <footer class="bg-black bottom-0 w-100 pa3" role="contentinfo">
+  <div class="flex justify-between">
+  <a class="f4 fw4 hover-white white-70 dn dib-ns pv2 ph3 no-underline" href="https://example.github.io/my-blog/" >
+    &copy;  AIと対話する愚者 2026 
+  </a>
+    <div><div class="ananke-socials"></div>
+</div>
+  </div>
+</footer>
+
+  </body>
+</html>

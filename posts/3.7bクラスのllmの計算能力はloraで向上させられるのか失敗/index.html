@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    
+    <title>3.7BクラスのLLMの計算能力はLoRAで向上させられるのか？《失敗》 | AIと対話する愚者</title>
+    <meta name="viewport" content="width=device-width,minimum-scale=1">
+    <meta name="description" content="
+**
+https://note.com/jazzy_dill8804/n/n940b754772cd
+はじめに
+「LLMは計算が苦手」とよく言われます。実際、ChatGPTやClaudeでも複雑な計算を間違えることがあります。では、小規模なLLM（3.7Bパラメータ）に対して、SFT（Supervised Fine-Tuning）で計算能力を教え込むことはできるのでしょうか？
+本記事では、llm-jp-3-3.7Bモデルを使って「足し算」を教える実験を行い、LLMの計算能力の限界と可能性を探りました。
+
+実験環境
+
+
+ベースモデル: llm-jp/llm-jp-3-3.7b
+
+
+手法: LoRA（Low-Rank Adaptation）によるSFT
+
+
+GPU: RTX 3090（24GB）
+
+
+学習データ: 約1,850件の足し算問題
+
+
+
+ベースモデルの計算能力を測定
+まず、LoRAなしのベースモデルがどこまで計算できるかを測定しました。
+テスト結果
+
+**
+ベースモデルの限界
+
+**
+発見: ベースモデルは2桁までは暗記で対応できているが、3桁以上になると急激に精度が落ち、4桁以上では完全に崩壊する。
+
+なぜLLMは計算が苦手なのか？
+1. Transformerのアテンション機構の問題
+人間は筆算で「右端（一の位）から順に」計算します。しかし、Transformerは：
+
+
+各トークンが他の全トークンを並列に参照する
+
+
+位置エンコーディングは「左から何番目」という情報
+
+
+「右から何番目（一の位、十の位&hellip;）」という概念が自明でない
+
+
+人間の筆算:
+1234
+
+5678
+
+
+右から順に計算
+LLMの認識:
+&ldquo;1234&#43;5678=&rdquo; → 各文字がバラバラに見える
+どれが一の位？どれが千の位？
+2. トークナイザーの問題
+LLMは文字を1つずつ見ているわけではなく、「トークン」という塊で認識します。
+
+
+「1234」が「12」「34」に分割されるかもしれない
+
+
+「1234」が1つのトークンかもしれない
+
+
+この分割はモデルにとって不透明
+
+
+3. 「計算」ではなく「パターンマッチング」
+LLMは本質的に「次のトークンを予測する」モデルです。学習データで見たパターンに近い答えを出力しているだけで、実際に計算しているわけではありません。
+
+思考フォーマットの設計
+この問題を解決するため、「思考の歩幅を小さくする」フォーマットを設計しました。
+設計したフォーマット
+問題: 753&#43;468=
+
+LLMが計算を間違える原因は「繰り上がり」だった。一気に答えを出そうとすると、繰り上がりの処理で破綻する。
+753 &#43; 468 = ?
+人間の筆算：
+3&#43;8=11 → 1を書いて1繰り上げ
+5&#43;6&#43;1=12 → 2を書いて1繰り上げ
+7&#43;4&#43;1=12 → 12を書く
+答え：1221">
+    <meta name="generator" content="Hugo 0.147.0">
+    
+    
+    
+      <meta name="robots" content="index, follow">
+    
+    
+
+    
+<link rel="stylesheet" href="/my-blog/ananke/css/main.min.d05fb5f317fcf33b3a52936399bdf6f47dc776516e1692e412ec7d76f4a5faa2.css" >
+
+
+
+
+    
+
+
+    
+      
+
+    
+
+    
+
+    
+      <link rel="canonical" href="https://example.github.io/my-blog/posts/3.7b%E3%82%AF%E3%83%A9%E3%82%B9%E3%81%AEllm%E3%81%AE%E8%A8%88%E7%AE%97%E8%83%BD%E5%8A%9B%E3%81%AFlora%E3%81%A7%E5%90%91%E4%B8%8A%E3%81%95%E3%81%9B%E3%82%89%E3%82%8C%E3%82%8B%E3%81%AE%E3%81%8B%E5%A4%B1%E6%95%97/">
+    
+
+    
+    
+    <meta property="og:url" content="https://example.github.io/my-blog/posts/3.7b%E3%82%AF%E3%83%A9%E3%82%B9%E3%81%AEllm%E3%81%AE%E8%A8%88%E7%AE%97%E8%83%BD%E5%8A%9B%E3%81%AFlora%E3%81%A7%E5%90%91%E4%B8%8A%E3%81%95%E3%81%9B%E3%82%89%E3%82%8C%E3%82%8B%E3%81%AE%E3%81%8B%E5%A4%B1%E6%95%97/">
+  <meta property="og:site_name" content="AIと対話する愚者">
+  <meta property="og:title" content="3.7BクラスのLLMの計算能力はLoRAで向上させられるのか？《失敗》">
+  <meta property="og:description" content="** https://note.com/jazzy_dill8804/n/n940b754772cd
+はじめに 「LLMは計算が苦手」とよく言われます。実際、ChatGPTやClaudeでも複雑な計算を間違えることがあります。では、小規模なLLM（3.7Bパラメータ）に対して、SFT（Supervised Fine-Tuning）で計算能力を教え込むことはできるのでしょうか？
+本記事では、llm-jp-3-3.7Bモデルを使って「足し算」を教える実験を行い、LLMの計算能力の限界と可能性を探りました。
+実験環境 ベースモデル: llm-jp/llm-jp-3-3.7b
+手法: LoRA（Low-Rank Adaptation）によるSFT
+GPU: RTX 3090（24GB）
+学習データ: 約1,850件の足し算問題
+ベースモデルの計算能力を測定 まず、LoRAなしのベースモデルがどこまで計算できるかを測定しました。
+テスト結果 **
+ベースモデルの限界 ** 発見: ベースモデルは2桁までは暗記で対応できているが、3桁以上になると急激に精度が落ち、4桁以上では完全に崩壊する。
+なぜLLMは計算が苦手なのか？ 1. Transformerのアテンション機構の問題 人間は筆算で「右端（一の位）から順に」計算します。しかし、Transformerは：
+各トークンが他の全トークンを並列に参照する
+位置エンコーディングは「左から何番目」という情報
+「右から何番目（一の位、十の位…）」という概念が自明でない
+人間の筆算: 1234
+5678 右から順に計算
+LLMの認識: “1234&#43;5678=” → 各文字がバラバラに見える どれが一の位？どれが千の位？
+2. トークナイザーの問題 LLMは文字を1つずつ見ているわけではなく、「トークン」という塊で認識します。
+「1234」が「12」「34」に分割されるかもしれない
+「1234」が1つのトークンかもしれない
+この分割はモデルにとって不透明
+3. 「計算」ではなく「パターンマッチング」 LLMは本質的に「次のトークンを予測する」モデルです。学習データで見たパターンに近い答えを出力しているだけで、実際に計算しているわけではありません。
+思考フォーマットの設計 この問題を解決するため、「思考の歩幅を小さくする」フォーマットを設計しました。
+設計したフォーマット 問題: 753&#43;468=
+LLMが計算を間違える原因は「繰り上がり」だった。一気に答えを出そうとすると、繰り上がりの処理で破綻する。
+753 &#43; 468 = ?
+人間の筆算： 3&#43;8=11 → 1を書いて1繰り上げ 5&#43;6&#43;1=12 → 2を書いて1繰り上げ 7&#43;4&#43;1=12 → 12を書く 答え：1221">
+  <meta property="og:locale" content="ja">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2026-01-20T19:50:54+09:00">
+    <meta property="article:modified_time" content="2026-01-20T19:50:54+09:00">
+
+  <meta itemprop="name" content="3.7BクラスのLLMの計算能力はLoRAで向上させられるのか？《失敗》">
+  <meta itemprop="description" content="** https://note.com/jazzy_dill8804/n/n940b754772cd
+はじめに 「LLMは計算が苦手」とよく言われます。実際、ChatGPTやClaudeでも複雑な計算を間違えることがあります。では、小規模なLLM（3.7Bパラメータ）に対して、SFT（Supervised Fine-Tuning）で計算能力を教え込むことはできるのでしょうか？
+本記事では、llm-jp-3-3.7Bモデルを使って「足し算」を教える実験を行い、LLMの計算能力の限界と可能性を探りました。
+実験環境 ベースモデル: llm-jp/llm-jp-3-3.7b
+手法: LoRA（Low-Rank Adaptation）によるSFT
+GPU: RTX 3090（24GB）
+学習データ: 約1,850件の足し算問題
+ベースモデルの計算能力を測定 まず、LoRAなしのベースモデルがどこまで計算できるかを測定しました。
+テスト結果 **
+ベースモデルの限界 ** 発見: ベースモデルは2桁までは暗記で対応できているが、3桁以上になると急激に精度が落ち、4桁以上では完全に崩壊する。
+なぜLLMは計算が苦手なのか？ 1. Transformerのアテンション機構の問題 人間は筆算で「右端（一の位）から順に」計算します。しかし、Transformerは：
+各トークンが他の全トークンを並列に参照する
+位置エンコーディングは「左から何番目」という情報
+「右から何番目（一の位、十の位…）」という概念が自明でない
+人間の筆算: 1234
+5678 右から順に計算
+LLMの認識: “1234&#43;5678=” → 各文字がバラバラに見える どれが一の位？どれが千の位？
+2. トークナイザーの問題 LLMは文字を1つずつ見ているわけではなく、「トークン」という塊で認識します。
+「1234」が「12」「34」に分割されるかもしれない
+「1234」が1つのトークンかもしれない
+この分割はモデルにとって不透明
+3. 「計算」ではなく「パターンマッチング」 LLMは本質的に「次のトークンを予測する」モデルです。学習データで見たパターンに近い答えを出力しているだけで、実際に計算しているわけではありません。
+思考フォーマットの設計 この問題を解決するため、「思考の歩幅を小さくする」フォーマットを設計しました。
+設計したフォーマット 問題: 753&#43;468=
+LLMが計算を間違える原因は「繰り上がり」だった。一気に答えを出そうとすると、繰り上がりの処理で破綻する。
+753 &#43; 468 = ?
+人間の筆算： 3&#43;8=11 → 1を書いて1繰り上げ 5&#43;6&#43;1=12 → 2を書いて1繰り上げ 7&#43;4&#43;1=12 → 12を書く 答え：1221">
+  <meta itemprop="datePublished" content="2026-01-20T19:50:54+09:00">
+  <meta itemprop="dateModified" content="2026-01-20T19:50:54+09:00">
+  <meta itemprop="wordCount" content="1080">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="3.7BクラスのLLMの計算能力はLoRAで向上させられるのか？《失敗》">
+  <meta name="twitter:description" content="** https://note.com/jazzy_dill8804/n/n940b754772cd
+はじめに 「LLMは計算が苦手」とよく言われます。実際、ChatGPTやClaudeでも複雑な計算を間違えることがあります。では、小規模なLLM（3.7Bパラメータ）に対して、SFT（Supervised Fine-Tuning）で計算能力を教え込むことはできるのでしょうか？
+本記事では、llm-jp-3-3.7Bモデルを使って「足し算」を教える実験を行い、LLMの計算能力の限界と可能性を探りました。
+実験環境 ベースモデル: llm-jp/llm-jp-3-3.7b
+手法: LoRA（Low-Rank Adaptation）によるSFT
+GPU: RTX 3090（24GB）
+学習データ: 約1,850件の足し算問題
+ベースモデルの計算能力を測定 まず、LoRAなしのベースモデルがどこまで計算できるかを測定しました。
+テスト結果 **
+ベースモデルの限界 ** 発見: ベースモデルは2桁までは暗記で対応できているが、3桁以上になると急激に精度が落ち、4桁以上では完全に崩壊する。
+なぜLLMは計算が苦手なのか？ 1. Transformerのアテンション機構の問題 人間は筆算で「右端（一の位）から順に」計算します。しかし、Transformerは：
+各トークンが他の全トークンを並列に参照する
+位置エンコーディングは「左から何番目」という情報
+「右から何番目（一の位、十の位…）」という概念が自明でない
+人間の筆算: 1234
+5678 右から順に計算
+LLMの認識: “1234&#43;5678=” → 各文字がバラバラに見える どれが一の位？どれが千の位？
+2. トークナイザーの問題 LLMは文字を1つずつ見ているわけではなく、「トークン」という塊で認識します。
+「1234」が「12」「34」に分割されるかもしれない
+「1234」が1つのトークンかもしれない
+この分割はモデルにとって不透明
+3. 「計算」ではなく「パターンマッチング」 LLMは本質的に「次のトークンを予測する」モデルです。学習データで見たパターンに近い答えを出力しているだけで、実際に計算しているわけではありません。
+思考フォーマットの設計 この問題を解決するため、「思考の歩幅を小さくする」フォーマットを設計しました。
+設計したフォーマット 問題: 753&#43;468=
+LLMが計算を間違える原因は「繰り上がり」だった。一気に答えを出そうとすると、繰り上がりの処理で破綻する。
+753 &#43; 468 = ?
+人間の筆算： 3&#43;8=11 → 1を書いて1繰り上げ 5&#43;6&#43;1=12 → 2を書いて1繰り上げ 7&#43;4&#43;1=12 → 12を書く 答え：1221">
+
+      
+      
+    
+	
+  </head><body class="ma0 avenir bg-near-white production is-page is-page page-3.7bクラスのllmの計算能力はloraで向上させられるのか？《失敗》">
+    
+   
+  
+
+  <header>
+    <div class="bg-black">
+      <nav class="pv3 ph3 ph4-ns" role="navigation">
+  <div class="flex-l center items-center justify-between">
+    <a href="/my-blog/" class="f3 fw2 hover-white white-90 dib no-underline">
+      
+        AIと対話する愚者
+      
+    </a>
+    <div class="flex-l items-center">
+      
+
+      
+        <ul class="pl0 mr3">
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/" title="ホーム page">
+              ホーム
+            </a>
+          </li>
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/posts/" title="記事一覧 page">
+              記事一覧
+            </a>
+          </li>
+          
+        </ul>
+      
+      <div class="ananke-socials"></div>
+
+    </div>
+  </div>
+</nav>
+
+    </div>
+  </header>
+
+
+
+    <main class="pb7" role="main">
+      
+  
+
+  <article class="page-3.7bクラスのllmの計算能力はloraで向上させられるのか？《失敗》 flex-l mw7 center ph3 flex-wrap justify-between">
+    <header class="mt4 w-100">
+      <aside class="instapaper_ignoref b helvetica tracked ttu">
+          
+        Posts
+      </aside><div id="sharing" class="mt3 ananke-socials"></div>
+<h1 class="f1 athelas mt3 mb1">3.7BクラスのLLMの計算能力はLoRAで向上させられるのか？《失敗》</h1>
+      
+      
+      
+      <time class="f6 mv4 dib tracked" datetime="2026-01-20T19:50:54+09:00">January 20, 2026</time>
+      
+
+      
+      
+    </header>
+    <div class="nested-copy-line-height lh-copy serif f4 nested-links mid-gray pr4-l w-100-l"><p><img src="/assets/ndfcde50cec0d_45733001b6a6fd0929ecbd06cb4f1dfc.png" alt="">
+**
+<a href="https://note.com/jazzy_dill8804/n/n940b754772cd">https://note.com/jazzy_dill8804/n/n940b754772cd</a></p>
+<h2 id="はじめに">はじめに</h2>
+<p>「LLMは計算が苦手」とよく言われます。実際、ChatGPTやClaudeでも複雑な計算を間違えることがあります。では、小規模なLLM（3.7Bパラメータ）に対して、SFT（Supervised Fine-Tuning）で計算能力を教え込むことはできるのでしょうか？</p>
+<p>本記事では、llm-jp-3-3.7Bモデルを使って「足し算」を教える実験を行い、LLMの計算能力の限界と可能性を探りました。</p>
+<hr>
+<h2 id="実験環境">実験環境</h2>
+<ul>
+<li>
+<p><strong>ベースモデル</strong>: llm-jp/llm-jp-3-3.7b</p>
+</li>
+<li>
+<p><strong>手法</strong>: LoRA（Low-Rank Adaptation）によるSFT</p>
+</li>
+<li>
+<p><strong>GPU</strong>: RTX 3090（24GB）</p>
+</li>
+<li>
+<p><strong>学習データ</strong>: 約1,850件の足し算問題</p>
+</li>
+</ul>
+<hr>
+<h2 id="ベースモデルの計算能力を測定">ベースモデルの計算能力を測定</h2>
+<p>まず、LoRAなしのベースモデルがどこまで計算できるかを測定しました。</p>
+<h3 id="テスト結果">テスト結果</h3>
+<p><img src="/assets/ndfcde50cec0d_1768904294-AIWg6hfXBEDzu9MoFZjY3Kv5.png" alt="">
+**</p>
+<h3 id="ベースモデルの限界">ベースモデルの限界</h3>
+<p><img src="/assets/ndfcde50cec0d_1768904317-mO2s9GfKMxRQk4CgzJjDEW38.png" alt="">
+**
+<strong>発見</strong>: ベースモデルは2桁までは暗記で対応できているが、3桁以上になると急激に精度が落ち、4桁以上では完全に崩壊する。</p>
+<hr>
+<h2 id="なぜllmは計算が苦手なのか">なぜLLMは計算が苦手なのか？</h2>
+<h3 id="1-transformerのアテンション機構の問題">1. Transformerのアテンション機構の問題</h3>
+<p>人間は筆算で「右端（一の位）から順に」計算します。しかし、Transformerは：</p>
+<ul>
+<li>
+<p>各トークンが他の全トークンを並列に参照する</p>
+</li>
+<li>
+<p>位置エンコーディングは「左から何番目」という情報</p>
+</li>
+<li>
+<p>「右から何番目（一の位、十の位&hellip;）」という概念が自明でない</p>
+</li>
+</ul>
+<p>人間の筆算:
+1234</p>
+<ul>
+<li>5678</li>
+</ul>
+<hr>
+<p>右から順に計算</p>
+<p>LLMの認識:
+&ldquo;1234+5678=&rdquo; → 各文字がバラバラに見える
+どれが一の位？どれが千の位？</p>
+<h3 id="2-トークナイザーの問題">2. トークナイザーの問題</h3>
+<p>LLMは文字を1つずつ見ているわけではなく、「トークン」という塊で認識します。</p>
+<ul>
+<li>
+<p>「1234」が「12」「34」に分割されるかもしれない</p>
+</li>
+<li>
+<p>「1234」が1つのトークンかもしれない</p>
+</li>
+<li>
+<p>この分割はモデルにとって不透明</p>
+</li>
+</ul>
+<h3 id="3-計算ではなくパターンマッチング">3. 「計算」ではなく「パターンマッチング」</h3>
+<p>LLMは本質的に「次のトークンを予測する」モデルです。学習データで見たパターンに近い答えを出力しているだけで、実際に計算しているわけではありません。</p>
+<hr>
+<h2 id="思考フォーマットの設計">思考フォーマットの設計</h2>
+<p>この問題を解決するため、「思考の歩幅を小さくする」フォーマットを設計しました。</p>
+<h3 id="設計したフォーマット">設計したフォーマット</h3>
+<p>問題: 753+468=</p>
+<!-- raw HTML omitted -->
+<p>LLMが計算を間違える原因は「繰り上がり」だった。一気に答えを出そうとすると、繰り上がりの処理で破綻する。</p>
+<p>753 + 468 = ?</p>
+<p>人間の筆算：
+3+8=11 → 1を書いて1繰り上げ
+5+6+1=12 → 2を書いて1繰り上げ
+7+4+1=12 → 12を書く
+答え：1221</p>
+<p>LLMの直接計算：
+753+468=1211（間違い）
+Step 2: 「思考の歩幅を小さくする」</p>
+<p>DeepSeek-R1の論文で言及されていた考え方を参考にした。<strong>一度にやることを減らす</strong>ことで、各ステップでの失敗確率を下げる。</p>
+<p>Step 3: [1][2][3]というスロット設計</p>
+<p>[1] = 一の位の結果
+[2] = 十の位の結果
+[3] = 百の位の結果</p>
+<ul>
+<li>
+<p><strong>番号で位置を明示</strong>：どの桁を処理しているか明確にする</p>
+</li>
+<li>
+<p><strong>右から左へ順番に</strong>：人間の筆算と同じ順序で処理</p>
+</li>
+<li>
+<p><strong>繰り上がりを明示</strong>：+1to[2]で次の桁への影響を記録</p>
+</li>
+</ul>
+<p>Step 4: Digits確認行の追加（実験中に発見）</p>
+<p>実験を進める中で「組み立てミス」が発覚した。計算過程は全部合っているのに、最後の組み立てで間違える。</p>
+<p>計算：[1]=1, [2]=2, [3]=2, [4]=1（正しい）
+組立：[4][3][2][1]=1221（正しい）→ 12210（間違い、0が追加される）
+原因は、長い計算過程の中でアテンションが「どの数字を参照すべきか」を見失うこと。対策として、組み立て直前に各桁の値を明示する「Digits確認行」を追加した。</p>
+<p>Digits: [4]=1, [3]=2, [2]=2, [1]=1
+[4][3][2][1]=1221</p>
+<h3 id="設計のポイント">設計のポイント</h3>
+<p><img src="/assets/ndfcde50cec0d_1768904406-kQP6O1EbLyWZtwnaDKSX8Joe.png" alt="">
+**</p>
+<hr>
+<h2 id="段階的な実験と発見">段階的な実験と発見</h2>
+<h3 id="実験1-基本的な繰り上がり学習">実験1: 基本的な繰り上がり学習</h3>
+<p><strong>学習データ</strong>: 2〜4桁の足し算、繰り上がり重点（1,000件）</p>
+<p><strong>結果</strong>: 4桁までの計算が大幅に改善</p>
+<p><img src="/assets/ndfcde50cec0d_1768904427-Z3UhIf6JWcwjL1K8akCrO4lV.png" alt="">
+**</p>
+<h3 id="実験2-5桁への拡張">実験2: 5桁への拡張</h3>
+<p><strong>学習データ</strong>: 5桁+5桁のデータを200件追加</p>
+<p><strong>結果</strong>: 一部成功するが不安定。6桁以上では完全に崩壊。</p>
+<h3 id="実験3-桁違いの計算">実験3: 桁違いの計算</h3>
+<p><strong>問題発見</strong>: 「245+34」のような桁数が違う計算で失敗</p>
+<p>モデルの誤り:
+[1] 5+4=9 ✓
+[2] 4+3=7 ✓
+[3] 2+3=5 ← 34の百の位「3」は存在しない！
+<strong>原因</strong>: 学習データが「同じ桁数同士」ばかりだったため、「桁が違う場合は0を補う」というルールを学習していなかった。</p>
+<p><strong>解決策</strong>: 桁違いデータ500件を追加。「+0」のパターンを明示的に学習。</p>
+<p>245+34=
+[1] 5+4=9 →9
+[2] 4+3=7 →7
+[3] 2+0=2 →2  ← 「+0」で短い方を補う
+<strong>結果</strong>: 桁違い計算が改善</p>
+<p><img src="/assets/ndfcde50cec0d_1768904455-K7Rji0nDqyGJZS63zlHBrCdh.png" alt="">
+**</p>
+<h3 id="実験4-組み立てミスとの戦い">実験4: 組み立てミスとの戦い</h3>
+<p><strong>問題発見</strong>: 計算過程は正しいのに、最後の組み立てで間違える</p>
+<p>Digits: [4]=1, [3]=0, [2]=0, [1]=0  ← 正しい
+[4][3][2][1]=10000  ← 「1000」のはずが「10000」
+<strong>原因</strong>: アテンションが「さっき書いた数字」を正確に参照できない。Geminiの分析によると：</p>
+<ul>
+<li>
+<p><strong>トークンの混濁</strong>: 計算過程に出てくる多数の数字と混同</p>
+</li>
+<li>
+<p><strong>位置情報の劣化</strong>: 長い文脈で最初の情報が薄れる</p>
+</li>
+<li>
+<p><strong>「もう一桁あるはず」バイアス</strong>: 余計な0を追加してしまう</p>
+</li>
+</ul>
+<p><strong>解決策</strong>: Digits確認行を追加し、組み立て直前に値を明示</p>
+<p>Digits: [3]=2, [2]=7, [1]=9
+[3][2][1]=279
+<strong>結果</strong>: 改善したが、完全には解消せず</p>
+<hr>
+<h2 id="最終結果期待と現実">最終結果：期待と現実</h2>
+<h3 id="3桁3桁の計算10問テスト">3桁+3桁の計算（10問テスト）</h3>
+<p><img src="/assets/ndfcde50cec0d_1768904488-dNLnDpAqilHu9ekSc1XgGrjO.png" alt="">
+**
+<strong>3桁+3桁：LoRAなし 70% → LoRAあり 60%（悪化）</strong></p>
+<h3 id="4桁4桁の計算10問テスト">4桁+4桁の計算（10問テスト）</h3>
+<p><img src="/assets/ndfcde50cec0d_1768904514-yYwhmGH5s2c6NOSxRk7AlVjK.png" alt="">
+**
+<strong>4桁+4桁：LoRAなし 10% → LoRAあり 30%（改善したが低い）</strong></p>
+<h3 id="正答率まとめ">正答率まとめ</h3>
+<p><img src="/assets/ndfcde50cec0d_1768904535-THgzcdtWQ02ywqY4V1eZfsSm.png" alt="">
+**</p>
+<h3 id="発見された深刻なバグ">発見された深刻なバグ</h3>
+<p><strong>1. 「0+9+1=18」問題</strong></p>
+<p>101+899の計算過程：
+[2] 0+9+1=18 →8  ← 0+9+1=10のはず！
+なぜか特定のパターンで計算を間違える。</p>
+<p><strong>2. 組み立てで0を追加する問題</strong></p>
+<p>819+181：
+Digits: [4]=1, [3]=0, [2]=0, [1]=0  ← 正しい
+[4][3][2][1]=10000  ← 「1000」のはずが「10000」
+Digits行があっても、最後の組み立てで余計な0が追加される。</p>
+<p><strong>3. 完全崩壊パターン</strong></p>
+<p>5555+4445：
+Digits: [5]=5, [4]=5, [1]=5, [0]=0, [4]=4, [4]=4, [5]=5
+思考フォーマット自体が崩壊し、意味不明な出力になる。</p>
+<hr>
+<h2 id="追加実験引き算はどうなるか">追加実験：引き算はどうなるか？</h2>
+<p>足し算を学習したモデルに、引き算を試してみました。さらに、ベースモデル（LoRAなし）との比較も行いました。</p>
+<h3 id="loraあり足し算学習済みの引き算">LoRAあり（足し算学習済み）の引き算</h3>
+<p><img src="/assets/ndfcde50cec0d_1768904573-JIgkC5v3rsSwWEl0iF19o2b6.png" alt="">
+**</p>
+<h3 id="ベースモデルloraなしの引き算">ベースモデル（LoRAなし）の引き算</h3>
+<p><img src="/assets/ndfcde50cec0d_1768904591-8P6l7YBH1roaJIV3nCyAuFhw.png" alt="">
+**</p>
+<h3 id="衝撃の発見catastrophic-forgetting壊滅的忘却">衝撃の発見：Catastrophic Forgetting（壊滅的忘却）</h3>
+<p><img src="/assets/ndfcde50cec0d_1768904606-wbnY0F6N5JhpRC8W2mKLeP7z.png" alt="">
+**
+<strong>重要な発見</strong>：</p>
+<ul>
+<li>
+<p><strong>ベースモデルは単純な引き算ができた</strong>（5-2=3、5-6=-1）</p>
+</li>
+<li>
+<p><strong>足し算を教えたら引き算ができなくなった</strong></p>
+</li>
+<li>
+<p><strong>足し算の精度は上がった</strong></p>
+</li>
+</ul>
+<p>これは「壊滅的忘却（Catastrophic Forgetting）」と呼ばれる現象です。新しいタスクを学習すると、以前できていたタスクの能力が失われてしまう。</p>
+<h3 id="なぜこうなるのか">なぜこうなるのか？</h3>
+<ul>
+<li>
+<p>LoRAで足し算の思考フォーマット（[1] a+b=c →d）を強く学習</p>
+</li>
+<li>
+<p>「数字 演算子 数字」というパターンを見ると、すべて足し算として処理</p>
+</li>
+<li>
+<p>「-」という記号の意味が上書きされてしまった</p>
+</li>
+</ul>
+<h3 id="教訓">教訓</h3>
+<p>SFTは諸刃の剣：</p>
+<ul>
+<li>
+<p><strong>教えたことは上手くなる</strong>（足し算の精度向上）</p>
+</li>
+<li>
+<p><strong>教えてないことは下手になる可能性</strong>（引き算の忘却）</p>
+</li>
+<li>
+<p><strong>汎化しない</strong>（足し算→引き算への転移は起きない）</p>
+</li>
+</ul>
+<p>実用的なモデルを作るには、すべてのタスクをバランスよく学習データに含める必要があります。</p>
+<hr>
+<h2 id="結論正直に言うと失敗">結論：正直に言うと「失敗」</h2>
+<h3 id="当初の期待">当初の期待</h3>
+<p>「思考フォーマットを工夫し、適切な学習データを用意すれば、小規模LLMでも計算能力を獲得できる」</p>
+<h3 id="現実">現実</h3>
+<p>項目 結果 3桁+3桁 <strong>悪化</strong>（70%→60%） 4桁+4桁 微改善（10%→30%）だが不十分 5桁以上 変化なし（0%） 引き算 <strong>能力消失</strong>（壊滅的忘却）</p>
+<h3 id="失敗の原因">失敗の原因</h3>
+<ul>
+<li><strong>組み立てミスが解消できなかった</strong></li>
+</ul>
+<p>計算過程は正しいのに、最後の組み立てで0を追加してしまう</p>
+<ul>
+<li>
+<p>Digits確認行を入れても改善しなかった</p>
+</li>
+<li>
+<p><strong>特定パターンで計算自体が崩壊</strong></p>
+</li>
+</ul>
+<p>「0+9+1=18」のような明らかな計算ミス</p>
+<ul>
+<li>
+<p>思考フォーマット自体が崩壊するケース</p>
+</li>
+<li>
+<p><strong>3桁の精度が悪化</strong></p>
+</li>
+</ul>
+<p>キリ番（1000）の問題でベースモデルの方が正解</p>
+<ul>
+<li>
+<p>ベースモデルは「暗記」で対応していた可能性</p>
+</li>
+<li>
+<p><strong>壊滅的忘却</strong></p>
+</li>
+</ul>
+<p>足し算を教えたら、引き算ができなくなった</p>
+<ul>
+<li>5-2=3（ベースモデル正解）→ 025（LoRA後）</li>
+</ul>
+<h3 id="学んだこと">学んだこと</h3>
+<ul>
+<li><strong>SFTだけでは計算能力は獲得できない</strong></li>
+</ul>
+<p>思考フォーマットの工夫には限界がある</p>
+<ul>
+<li>
+<p>Transformerのアーキテクチャ自体が計算向きではない</p>
+</li>
+<li>
+<p><strong>部分的な改善が全体の改善を意味しない</strong></p>
+</li>
+</ul>
+<p>4桁が改善しても、3桁が悪化したら意味がない</p>
+<ul>
+<li>
+<p>足し算が改善しても、引き算が消えたら使えない</p>
+</li>
+<li>
+<p><strong>「暗記」と「計算」は違う</strong></p>
+</li>
+</ul>
+<p>ベースモデルはキリ番を暗記していた可能性</p>
+<ul>
+<li>LoRAモデルは「計算」しようとして失敗した</li>
+</ul>
+<h3 id="今後の展望">今後の展望</h3>
+<ul>
+<li>
+<p><strong>より大きなモデル</strong>: 13B、70Bなら改善するか？</p>
+</li>
+<li>
+<p><strong>GRPO/RLHFの活用</strong>: SFTだけでなく強化学習も試す</p>
+</li>
+<li>
+<p><strong>外部ツール連携</strong>: 計算はPythonに任せる（現実的な解）</p>
+</li>
+<li>
+<p><strong>アーキテクチャの改良</strong>: 数値処理専用のモジュール追加</p>
+</li>
+</ul>
+<hr>
+<h2 id="おわりに">おわりに</h2>
+<p>今回の実験は、正直に言えば「失敗」でした。</p>
+<p>しかし、失敗から多くのことを学びました。</p>
+<ul>
+<li>
+<p><strong>思考フォーマットの工夫だけでは限界がある</strong></p>
+</li>
+<li>
+<p><strong>Transformerは本質的に計算向きではない</strong></p>
+</li>
+<li>
+<p><strong>SFTは諸刃の剣（教えたことは上手くなるが、他が下手になる）</strong></p>
+</li>
+<li>
+<p><strong>「暗記」と「計算」は根本的に違う能力</strong></p>
+</li>
+</ul>
+<p>LLMに計算をさせるのは、いわば「詩人に暗算をさせる」ようなもの。できなくはないが、得意ではない。実用的には、計算は外部ツールに任せ、LLMは「何を計算すべきか」を判断する役割に徹するのが現実的な解でしょう。</p>
+<p>それでも、この実験を通じてTransformerの内部動作やSFTの特性について深く理解できたことは、大きな収穫でした。</p>
+<p><a href="https://note.com/jazzy_dill8804/n/n11501295303c">https://note.com/jazzy_dill8804/n/n11501295303c</a></p>
+<p><a href="https://note.com/jazzy_dill8804/n/n15fbf523f570">https://note.com/jazzy_dill8804/n/n15fbf523f570</a></p>
+<hr>
+<h2 id="実験に使用したリソース">実験に使用したリソース</h2>
+<h3 id="学習データの内訳1850件">学習データの内訳（1,850件）</h3>
+<p>以下のPythonスクリプトで生成しました。</p>
+<h3 id="カテゴリ別内訳">カテゴリ別内訳</h3>
+<p><img src="/assets/ndfcde50cec0d_1768905398-zHaN8DsbP2VuYKIQnrk1c5UF.png" alt="">
+**</p>
+<h3 id="学習設定">学習設定</h3>
+<ul>
+<li>
+<p>学習時間: 約10分（RTX 3090）</p>
+</li>
+<li>
+<p>LoRA設定: r=32, alpha=64, target_modules=all-linear</p>
+</li>
+<li>
+<p>Epochs: 5</p>
+</li>
+<li>
+<p>Batch size: 4 × grad_accum 8 = 32</p>
+</li>
+</ul>
+<h3 id="データ生成コード">データ生成コード</h3>
+<p>#!/usr/bin/env python</p>
+<h1 id="---coding-utf-8---">-<em>- coding: utf-8 -</em>-</h1>
+<p>&quot;&quot;&quot;
+繰り上がり概念習得SFTデータ生成
+目的: 繰り上がりの「回路」を3.7Bモデルに形成させる
+&quot;&quot;&quot;</p>
+<p>import random
+import json</p>
+<p>def generate_think_steps(a, b):
+&quot;&quot;&quot;
+足し算の思考過程を生成
+フォーマット:
+[1] 2+8=10 →0 +1to[2]
+[2] 2+7+1=10 →0 +1to[3]
+[3][2][1]=1000
+&quot;&quot;&quot;
+sa = str(a)[::-1]  # 逆順（一の位から）
+sb = str(b)[::-1]
+max_len = max(len(sa), len(sb))</p>
+<pre><code>steps = []
+carry = 0
+slot_values = {}
+
+for i in range(max_len):
+    idx = i + 1
+    d1 = int(sa[i]) if i &lt; len(sa) else 0
+    d2 = int(sb[i]) if i &lt; len(sb) else 0
+    
+    current_sum = d1 + d2 + carry
+    
+    # 式の構築
+    if carry &gt; 0:
+        expr = f&quot;{d1}+{d2}+{carry}&quot;
+    else:
+        expr = f&quot;{d1}+{d2}&quot;
+    
+    if current_sum &gt;= 10:
+        val = current_sum % 10
+        new_carry = 1
+        step_str = f&quot;[{idx}] {expr}={current_sum} →{val} +1to[{idx+1}]&quot;
+    else:
+        val = current_sum
+        new_carry = 0
+        step_str = f&quot;[{idx}] {expr}={current_sum} →{val}&quot;
+    
+    steps.append(step_str)
+    slot_values[idx] = val
+    carry = new_carry
+
+# 最上位の繰り上がり処理（新しい桁の創設）
+final_len = max_len
+if carry &gt; 0:
+    final_len += 1
+    slot_values[final_len] = carry
+
+# 組み立て行: [3][2][1]=117
+indices = &quot;&quot;.join([f&quot;[{i}]&quot; for i in range(final_len, 0, -1)])
+values = &quot;&quot;.join([str(slot_values[i]) for i in range(final_len, 0, -1)])
+steps.append(f&quot;{indices}={values}&quot;)
+
+thought = &quot;\n&quot;.join(steps)
+return thought, values
+</code></pre>
+<p>def generates_overflow(digits=3):
+&ldquo;&ldquo;&ldquo;桁が増えるケースを生成&rdquo;&rdquo;&rdquo;
+min_val = 10 ** (digits - 1)
+max_val = 10 ** digits - 1</p>
+<pre><code>while True:
+    a = random.randint(min_val, max_val)
+    b = random.randint(min_val, max_val)
+    if a + b &gt;= 10 ** digits:  # 桁が増える
+        return a, b
+</code></pre>
+<p>def generates_cascade(digits=3):
+&ldquo;&ldquo;&ldquo;連鎖繰り上がりケースを生成（複数桁で連続して繰り上がる）&rdquo;&rdquo;&rdquo;
+# 各桁の合計が10以上になりやすい数を生成
+min_val = 10 ** (digits - 1)
+max_val = 10 ** digits - 1</p>
+<pre><code>while True:
+    # 5-9の数字が多い数を生成
+    a_digits = [random.randint(5, 9) for _ in range(digits)]
+    b_digits = [random.randint(5, 9) for _ in range(digits)]
+    
+    a = int(&quot;&quot;.join(map(str, a_digits)))
+    b = int(&quot;&quot;.join(map(str, b_digits)))
+    
+    if min_val &lt;= a &lt;= max_val and min_val &lt;= b &lt;= max_val:
+        # 少なくとも2箇所で繰り上がりが発生するか確認
+        carry_count = 0
+        carry = 0
+        for i in range(digits):
+            d1 = a_digits[-(i+1)]
+            d2 = b_digits[-(i+1)]
+            if d1 + d2 + carry &gt;= 10:
+                carry_count += 1
+                carry = 1
+            else:
+                carry = 0
+        
+        if carry_count &gt;= 2:
+            return a, b
+</code></pre>
+<p>def generates_multi_carry(digits=3):
+&ldquo;&ldquo;&ldquo;複数箇所で繰り上がり（連鎖でなくても可）&rdquo;&rdquo;&rdquo;
+min_val = 10 ** (digits - 1)
+max_val = 10 ** digits - 1</p>
+<pre><code>while True:
+    a = random.randint(min_val, max_val)
+    b = random.randint(min_val, max_val)
+    
+    # 繰り上がり箇所をカウント
+    carry_count = 0
+    carry = 0
+    sa, sb = str(a)[::-1], str(b)[::-1]
+    
+    for i in range(digits):
+        d1 = int(sa[i])
+        d2 = int(sb[i])
+        if d1 + d2 + carry &gt;= 10:
+            carry_count += 1
+            carry = 1
+        else:
+            carry = 0
+    
+    if carry_count &gt;= 2:
+        return a, b
+</code></pre>
+<p>def generates_single_carry(digits=3):
+&ldquo;&ldquo;&ldquo;単発繰り上がり&rdquo;&rdquo;&rdquo;
+min_val = 10 ** (digits - 1)
+max_val = 10 ** digits - 1</p>
+<pre><code>while True:
+    a = random.randint(min_val, max_val)
+    b = random.randint(min_val, max_val)
+    
+    # 繰り上がり箇所をカウント
+    carry_count = 0
+    carry = 0
+    sa, sb = str(a)[::-1], str(b)[::-1]
+    
+    for i in range(digits):
+        d1 = int(sa[i])
+        d2 = int(sb[i])
+        if d1 + d2 + carry &gt;= 10:
+            carry_count += 1
+            carry = 1
+        else:
+            carry = 0
+    
+    if carry_count == 1:
+        return a, b
+</code></pre>
+<p>def generates_no_carry(digits=3):
+&ldquo;&ldquo;&ldquo;繰り上がりなし&rdquo;&rdquo;&rdquo;
+min_val = 10 ** (digits - 1)
+max_val = 10 ** digits - 1</p>
+<pre><code>while True:
+    # 各桁が小さい数を生成
+    a_digits = [random.randint(1, 4) for _ in range(digits)]
+    b_digits = [random.randint(1, 4) for _ in range(digits)]
+    
+    a = int(&quot;&quot;.join(map(str, a_digits)))
+    b = int(&quot;&quot;.join(map(str, b_digits)))
+    
+    # 繰り上がりがないか確認
+    no_carry = True
+    sa, sb = str(a)[::-1], str(b)[::-1]
+    for i in range(digits):
+        if int(sa[i]) + int(sb[i]) &gt;= 10:
+            no_carry = False
+            break
+    
+    if no_carry and min_val &lt;= a &lt;= max_val and min_val &lt;= b &lt;= max_val:
+        return a, b
+</code></pre>
+<p>def create_dataset(filename, count=1000):
+&quot;&quot;&quot;
+データセット生成
+比率:
+- 桁が増える: 50%
+- 連鎖繰り上がり: 30%
+- 単発繰り上がり: 15%
+- 繰り上がりなし: 5%
+&quot;&quot;&quot;
+data = []</p>
+<pre><code># 桁が増える: 50% (500件)
+for _ in range(int(count * 0.50)):
+    digits = random.choice([2, 3, 3, 3, 4])  # 3桁多め
+    a, b = generates_overflow(digits)
+    data.append((a, b, &quot;overflow&quot;))
+
+# 連鎖繰り上がり: 30% (300件)
+for _ in range(int(count * 0.30)):
+    digits = random.choice([3, 3, 4])
+    a, b = generates_cascade(digits)
+    data.append((a, b, &quot;cascade&quot;))
+
+# 単発繰り上がり: 15% (150件)
+for _ in range(int(count * 0.15)):
+    digits = random.choice([2, 3, 3, 4])
+    a, b = generates_single_carry(digits)
+    data.append((a, b, &quot;single&quot;))
+
+# 繰り上がりなし: 5% (50件)
+for _ in range(int(count * 0.05)):
+    digits = random.choice([2, 3, 4])
+    a, b = generates_no_carry(digits)
+    data.append((a, b, &quot;none&quot;))
+
+# シャッフル
+random.shuffle(data)
+
+# JSONL出力
+with open(filename, 'w', encoding='utf-8') as f:
+    for a, b, dtype in data:
+        thought, answer = generate_think_steps(a, b)
+        
+        entry = {
+            &quot;messages&quot;: [
+                {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: f&quot;{a}+{b}=&quot;},
+                {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: f&quot;&lt;think&gt;\n{thought}\n&lt;/think&gt;\n答：{answer}&quot;}
+            ]
+        }
+        f.write(json.dumps(entry, ensure_ascii=False) + &quot;\n&quot;)
+
+print(f&quot;生成完了: {filename}&quot;)
+print(f&quot;総数: {len(data)}件&quot;)
+</code></pre>
+<p>if <strong>name</strong> == &ldquo;<strong>main</strong>&rdquo;:
+random.seed(42)
+create_dataset(&ldquo;addition_carry_sft.jsonl&rdquo;, count=1000)<a href="https://amzn.to/4t6G2Wj">https://amzn.to/4t6G2Wj</a></p>
+<p><a href="https://amzn.to/4a2lQgy">https://amzn.to/4a2lQgy</a></p>
+<ul class="pa0">
+  
+</ul>
+
+      
+    </div></article>
+
+    </main>
+    <footer class="bg-black bottom-0 w-100 pa3" role="contentinfo">
+  <div class="flex justify-between">
+  <a class="f4 fw4 hover-white white-70 dn dib-ns pv2 ph3 no-underline" href="https://example.github.io/my-blog/" >
+    &copy;  AIと対話する愚者 2026 
+  </a>
+    <div><div class="ananke-socials"></div>
+</div>
+  </div>
+</footer>
+
+  </body>
+</html>

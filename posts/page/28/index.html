@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    
+    <title>AIと対話する愚者</title>
+    <meta name="viewport" content="width=device-width,minimum-scale=1">
+    <meta name="description" content="LLMの改造・実験記録ノート">
+    <meta name="generator" content="Hugo 0.147.0">
+    
+    
+    
+      <meta name="robots" content="index, follow">
+    
+    
+
+    
+<link rel="stylesheet" href="/my-blog/ananke/css/main.min.d05fb5f317fcf33b3a52936399bdf6f47dc776516e1692e412ec7d76f4a5faa2.css" >
+
+
+
+
+    
+
+
+    
+      
+
+    
+
+    
+    
+      <link href="/my-blog/posts/index.xml" rel="alternate" type="application/rss+xml" title="AIと対話する愚者" />
+      <link href="/my-blog/posts/index.xml" rel="feed" type="application/rss+xml" title="AIと対話する愚者" />
+      
+    
+
+    
+      <link rel="canonical" href="https://example.github.io/my-blog/posts/">
+    
+
+    
+    
+    <meta property="og:url" content="https://example.github.io/my-blog/posts/">
+  <meta property="og:site_name" content="AIと対話する愚者">
+  <meta property="og:title" content="Posts">
+  <meta property="og:description" content="LLMの改造・実験記録ノート">
+  <meta property="og:locale" content="ja">
+  <meta property="og:type" content="website">
+
+  <meta itemprop="name" content="Posts">
+  <meta itemprop="description" content="LLMの改造・実験記録ノート">
+  <meta itemprop="datePublished" content="2026-01-28T13:29:49+09:00">
+  <meta itemprop="dateModified" content="2026-01-28T13:29:49+09:00">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Posts">
+  <meta name="twitter:description" content="LLMの改造・実験記録ノート">
+
+      
+      
+    
+	
+  </head><body class="ma0 avenir bg-near-white production is-section is-section">
+    
+
+  <header>
+    <div class="pb3-m pb6-l bg-black">
+      <nav class="pv3 ph3 ph4-ns" role="navigation">
+  <div class="flex-l center items-center justify-between">
+    <a href="/my-blog/" class="f3 fw2 hover-white white-90 dib no-underline">
+      
+        AIと対話する愚者
+      
+    </a>
+    <div class="flex-l items-center">
+      
+
+      
+        <ul class="pl0 mr3">
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/" title="ホーム page">
+              ホーム
+            </a>
+          </li>
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/posts/" title="記事一覧 page">
+              記事一覧
+            </a>
+          </li>
+          
+        </ul>
+      
+      <div class="ananke-socials"></div>
+
+    </div>
+  </div>
+</nav>
+
+      <div class="tc-l pv3 ph3 ph4-ns">
+        <h1 class="f2 f-subheadline-l fw2 light-silver mb0 lh-title">
+          Posts
+        </h1>
+        
+      </div>
+    </div>
+  </header>
+
+
+    <main class="pb7" role="main">
+      
+
+  <article class="pa3 pa4-ns nested-copy-line-height">
+    <section class="cf ph3 ph5-l pv3 pv4-l f4 tc-l center measure-wide lh-copy nested-links mid-gray">
+      
+    </section>
+    <aside class="flex-ns mt5 flex-wrap justify-around">
+      
+        <div class="w-100 w-30-l mb4 relative bg-white">
+            <div class="mb3 pa4 mid-gray overflow-hidden">
+    
+      <div class="f6">
+        October 30, 2025
+      </div>
+    
+    <h1 class="f3 near-black">
+      <a href="/my-blog/posts/%E6%84%8F%E8%AD%98%E3%83%AC%E3%83%99%E3%83%AB%E8%A7%A3%E8%AA%ACai%E3%83%88%E3%83%9E%E3%82%B9%E3%81%AB%E3%82%88%E3%82%8B%E7%A6%8F%E9%9F%B3%E6%9B%B8%E7%AC%AC%E4%B8%83%E5%8D%81%E5%9B%9B%E7%AF%80/" class="link black dim">
+        【意識レベル解説AI『トマスによる福音書』】：第七十四節
+      </a>
+    </h1>
+    <div class="nested-links f5 lh-copy nested-copy-line-height">
+      <p><img src="/assets/n160196b0f5ba_288dcf33b49cb930effacefc17ad94fa.png" alt="">
+**
+<a href="https://note.com/jazzy_dill8804/m/mc54917827888">https://note.com/jazzy_dill8804/m/mc54917827888</a></p>
+<h2 id="本日の聖句第七十四節">本日の聖句：第七十四節</h2>
+<p>イエスは言われた、
+「主よ、水飲み場のまわりには多くの者がいるが、
+水槽の中には何もない。」
+<strong>Jesus said,</strong>
+“O Lord, there are many around the drinking trough,
+but there is nothing in the cistern.”</p>
+<p>**
+イエスのこの言葉は、
+宗教の外側に集う人々と、真理の内側に入る者との違いを、
+たった二つの比喩で示しています。</p>
+<p>“drinking trough（水飲み場）”とは、誰もが集まりやすい場所――
+すなわち、<strong>外的信仰・形式・社会的宗教</strong>を象徴します。
+人々はそこに群がり、教義を学び、儀式をこなし、信仰を語ります。
+けれどもイエスは言うのです。
+その中心――“cistern（水槽）”、つまり<strong>神のいのちの源泉</strong>――は、空っぽだと。</p>
+<hr>
+<p>“This people draw near to me with their mouth, and honor me with their lips,
+but their heart is far from me.”
+「この民は口でわたしに近づき、唇でわたしを敬うが、
+その心はわたしから遠く離れている。」</p>
+<p><em>（Isaiah 29:13, Lamsa Bible）</em>
+古代イスラエルの預言者イザヤが語ったこの言葉は、
+まさにトマス福音書第七十四節の精神に響きます。
+外的な敬虔さや宗教的活動はあっても、
+神の霊がそこに宿っていない。
+それが「水飲み場には人がいるが、水槽には何もない」という構図です。</p>
+<hr>
+<p>ホーキンズ博士の意識レベル理論で言えば、
+この状態はプライド（175）や理性（400）の領域にあります。
+人は信仰を“理解”しようとするあまり、
+神の臨在という体験を失ってしまう。
+理屈や制度は整っているが、
+そこにはもう「水（Spirit）」が流れていない。</p>
+    </div>
+  <a href="/my-blog/posts/%E6%84%8F%E8%AD%98%E3%83%AC%E3%83%99%E3%83%AB%E8%A7%A3%E8%AA%ACai%E3%83%88%E3%83%9E%E3%82%B9%E3%81%AB%E3%82%88%E3%82%8B%E7%A6%8F%E9%9F%B3%E6%9B%B8%E7%AC%AC%E4%B8%83%E5%8D%81%E5%9B%9B%E7%AF%80/" class="ba b--moon-gray bg-light-gray br2 color-inherit dib f7 hover-bg-moon-gray link mt2 ph2 pv1">read more</a>
+  </div>
+
+        </div>
+      
+        <div class="w-100 w-30-l mb4 relative bg-white">
+            <div class="mb3 pa4 mid-gray overflow-hidden">
+    
+      <div class="f6">
+        October 30, 2025
+      </div>
+    
+    <h1 class="f3 near-black">
+      <a href="/my-blog/posts/%E3%83%90%E3%82%AC%E3%83%B4%E3%82%A1%E3%83%83%E3%83%89%E3%82%AE%E3%83%BC%E3%82%BF%E3%83%BC%E8%A7%A3%E8%AA%AC%E7%AC%AC%E5%9B%9B%E7%AB%A0-%E7%A5%9E%E6%99%BA%E3%81%AE%E3%83%A8%E3%83%BC%E3%82%AC%E8%A1%8C%E7%82%BA%E3%81%A8%E6%99%BA%E3%81%AE%E8%9E%8D%E5%90%88--%E3%82%AB%E3%83%AB%E3%83%9E%E3%81%AE%E6%B5%84%E5%8C%96/" class="link black dim">
+        【バガヴァッド・ギーター解説⑪】第四章 神智のヨーガ②：行為と智の融合 ― カルマの浄化
+      </a>
+    </h1>
+    <div class="nested-links f5 lh-copy nested-copy-line-height">
+      <p><img src="/assets/n80e0a68262e6_b8254f7435862b03083be7ed3a6d697e.png" alt="">
+**
+<a href="https://note.com/jazzy_dill8804/m/ma211fade2f59">https://note.com/jazzy_dill8804/m/ma211fade2f59</a></p>
+<p>「行為とは何か、非行為とは何かを、賢者でさえ混乱する。行為の中に非行為を見、非行為の中に行為を見る者こそ、真に智慧ある者である。」</p>
+<p><em>第4章 第16〜18節</em>
+ここで語られるのは、ギーター全体でも最も深い逆説のひとつである。
+「行為を超える」とは、行為を止めることではなく――“行為していても行為者がいない”という気づきに至ることを意味している。</p>
+<p>ホーキンズ博士の理論に照らすと、これは<strong>意識レベル600（平和）以降で体験される意識構造</strong>に近い。
+540（喜び）の段階ではまだ「神の愛の道具として行為する主体」がわずかに残るが、600を超えると“行為者”という観念そのものが消え、行為は存在の自然な展開として現れる。</p>
+<p>この状態では、行為は個人の意図からではなく、存在そのものの流れ（the flow of consciousness）として生じる。
+博士は『I: Reality and Subjectivity』でこの状態を次のように述べている。</p>
+<p>“At consciousness level 600, the sense of personal doership disappears; actions occur spontaneously as expressions of the Divine will.”
+（意識レベル600において、個人的な行為者という感覚は消え、行為は神の意志の自然な表現として起こる。）</p>
+<p><em>I: Reality and Subjectivity</em></p>
+<hr>
+<p>「欲望の動機なく、思慮深く行為する者。その行為は火に焼かれたように、カルマを残さない。」</p>
+<p><em>第4章 第19〜20節</em>
+ここでの「火」とは、<strong>智（ジニャーナ）そのものの清浄力</strong>を象徴する。
+智は、カルマ――すなわち因果の残渣――を焼き尽くす。
+それは行為を放棄することではなく、執着を放棄することによって生じる「無執着の行為（action without attachment）」である。</p>
+<p>博士の『Letting Go』においても、同じ法則が心理的に示されている。
+抵抗を手放すと、感情や欲望のエネルギーは自然に昇華し、愛・平和・覚知といった高次の意識状態へと変換される。
+博士はこう述べている。</p>
+<p>“To surrender a feeling allows it to transform itself into a higher state of consciousness.”
+（感情を明け渡すことで、それはより高い意識状態へと自己変容する。）</p>
+<p>**
+カルマを固定するのは抵抗（resistance）であり、カルマを溶かすのは受容（acceptance）である。
+Letting Goの実践は、カルマ・ヨーガの内的な形として理解できる。</p>
+    </div>
+  <a href="/my-blog/posts/%E3%83%90%E3%82%AC%E3%83%B4%E3%82%A1%E3%83%83%E3%83%89%E3%82%AE%E3%83%BC%E3%82%BF%E3%83%BC%E8%A7%A3%E8%AA%AC%E7%AC%AC%E5%9B%9B%E7%AB%A0-%E7%A5%9E%E6%99%BA%E3%81%AE%E3%83%A8%E3%83%BC%E3%82%AC%E8%A1%8C%E7%82%BA%E3%81%A8%E6%99%BA%E3%81%AE%E8%9E%8D%E5%90%88--%E3%82%AB%E3%83%AB%E3%83%9E%E3%81%AE%E6%B5%84%E5%8C%96/" class="ba b--moon-gray bg-light-gray br2 color-inherit dib f7 hover-bg-moon-gray link mt2 ph2 pv1">read more</a>
+  </div>
+
+        </div>
+      
+        <div class="w-100 w-30-l mb4 relative bg-white">
+            <div class="mb3 pa4 mid-gray overflow-hidden">
+    
+      <div class="f6">
+        October 30, 2025
+      </div>
+    
+    <h1 class="f3 near-black">
+      <a href="/my-blog/posts/%E6%84%8F%E8%AD%98%E3%83%AC%E3%83%99%E3%83%AB%E8%A7%A3%E8%AA%ACai%E5%A5%87%E8%B7%A1%E3%81%AE%E3%82%B3%E3%83%BC%E3%82%B9day-52/" class="link black dim">
+        【意識レベル解説AI『奇跡のコース』】：Day 52
+      </a>
+    </h1>
+    <div class="nested-links f5 lh-copy nested-copy-line-height">
+      <p><img src="/assets/n9298ced8568b_31e3a76e00baefefe16bca2f5dc6f34d.png" alt="">
+**
+<a href="https://note.com/jazzy_dill8804/m/m3c8f9681e2dc">https://note.com/jazzy_dill8804/m/m3c8f9681e2dc</a></p>
+<ol start="6">
+<li>I am upset because I see what is not there.</li>
+<li>I see only the past.</li>
+<li>My mind is preoccupied with past thoughts.</li>
+<li>I see nothing as it is now.</li>
+<li>My thoughts do not mean anything.)</li>
+</ol>
+<p>**</p>
+<hr>
+<h3 id="1-私はそこにないものを見ているゆえに取り乱している">1. 「私は、そこにないものを見ているゆえに取り乱している」</h3>
+<p>(“I am upset because I see what is not there.”)</p>
+<p>この思いは、私たちが“実態よりもイメージ”に反応していることを示しています。
+本当に存在するものではなく、自分が意味づけ・構築した「見えているもの」に心が揺れ動く。
+コースでは「現実（Reality）は決して恐れるものではない」と静かに語られています。(<a href="https://stobblehouse.com/text/ACIM.pdf?utm_source=chatgpt.com">Stobblehouse</a>)
+つまり、取り乱れや不安の多くは、<strong>本当のものではないものを“本当”だと誤認することから生じる</strong>という視点です。</p>
+<hr>
+<h3 id="2-私は過去だけを見ている">2. 「私は、過去だけを見ている」</h3>
+<p>(“I see only the past.”)</p>
+<p>過去の記憶、過去の解釈、過去の延長線上にある思考が、私たちの現在の体験を覆い隠しているというテーマです。
+「過去を現在に持ち込むこと＝敵をつくること」というコースの言葉もあります。
+そしてこのレッスンは、</p>
+<p>「過去を解放し、そこに宿る敵意を手放すことで、今見るものが変わるかもしれない」
+という可能性を静かに提示します。</p>
+<p>**</p>
+<hr>
+<h3 id="3-私の心は過去の思考に心を奪われている">3. 「私の心は過去の思考に心を奪われている」</h3>
+<p>(“My mind is preoccupied with past thoughts.”)</p>
+    </div>
+  <a href="/my-blog/posts/%E6%84%8F%E8%AD%98%E3%83%AC%E3%83%99%E3%83%AB%E8%A7%A3%E8%AA%ACai%E5%A5%87%E8%B7%A1%E3%81%AE%E3%82%B3%E3%83%BC%E3%82%B9day-52/" class="ba b--moon-gray bg-light-gray br2 color-inherit dib f7 hover-bg-moon-gray link mt2 ph2 pv1">read more</a>
+  </div>
+
+        </div>
+      
+        <div class="w-100 w-30-l mb4 relative bg-white">
+            <div class="mb3 pa4 mid-gray overflow-hidden">
+    
+      <div class="f6">
+        October 30, 2025
+      </div>
+    
+    <h1 class="f3 near-black">
+      <a href="/my-blog/posts/%E6%84%8F%E8%AD%98%E3%83%AC%E3%83%99%E3%83%AB%E8%A7%A3%E8%AA%ACai%E3%83%88%E3%83%9E%E3%82%B9%E3%81%AB%E3%82%88%E3%82%8B%E7%A6%8F%E9%9F%B3%E6%9B%B8%E7%AC%AC%E4%B8%83%E5%8D%81%E4%B8%89%E7%AF%80/" class="link black dim">
+        【意識レベル解説AI『トマスによる福音書』】：第七十三節
+      </a>
+    </h1>
+    <div class="nested-links f5 lh-copy nested-copy-line-height">
+      <p><img src="/assets/n821574bd72b0_26df46ef5cc0d846e852a06e7877f62c.png" alt="">
+**
+<a href="https://note.com/jazzy_dill8804/m/mc54917827888">https://note.com/jazzy_dill8804/m/mc54917827888</a></p>
+<h2 id="本日の聖句第七十三節">本日の聖句：第七十三節</h2>
+<p>イエスは言われた、
+「収穫は豊かだが、働き手は少ない。
+だから、主に願いなさい。主が働き手を収穫の中へと送ってくださるように。」
+<strong>Jesus said,</strong>
+“The harvest is plentiful but the workers are few;
+ask the Lord to send workers into the harvest.”</p>
+<p>**
+イエスのこの言葉は、マタイやルカにも登場する有名な節ですが、
+トマス福音書における意味は少し異なります。
+ここで語られる“収穫”とは、
+単なる布教活動や社会的使命のことではなく、
+<strong>魂の成熟、すなわち「神の国」が心の中に実る状態</strong>を指しています。</p>
+<p>「収穫が豊か」というのは、
+世界のいたるところに真理の種が芽生えているということです。
+人間の心は光を受け取る準備ができており、
+神の働きは常に行われています。
+けれども、それを“刈り取る”――つまり気づいて受け取る――者は少ないのです。</p>
+<hr>
+<p>イエスは、「働き手を送ってください」と願うように教えます。
+この“働き手”とは、外の世界で忙しく動く人のことではありません。
+<strong>内なる畑に入り、真理の実りを刈り取る人</strong>のことです。
+言い換えれば、それは目覚めた魂、
+自らの中にある神の国を見いだし、
+それを生きる者たちのことなのです。</p>
+<hr>
+<p>“The kingdom of God is within you.”
+「神の国はあなたがたのうちにある。」</p>
+<p><em>（Luke 17:21, Lamsa Bible）</em>
+この福音の言葉は、トマスの教えと深く響き合います。
+収穫とは、外に広がる神の国を探すことではなく、
+<strong>内に芽生えた神の愛と理解を受け取ること</strong>。
+そして、それを他者と分かち合うことです。</p>
+<hr>
+<p>ホーキンズ博士の意識レベル理論でいえば、
+この節は <strong>愛（500）から喜び（540）・平和（600）へと向かう段階</strong>を象徴しています。
+愛の中で目覚めた魂は、やがて静かな奉仕へと導かれます。
+それは義務や努力ではなく、
+内側から自然にあふれ出す行為――<strong>神の愛が働く現象そのもの</strong>です。</p>
+<p>「働き手が少ない」とは、
+この世界に“神の意志を通して働く者”がまだ少ないという意味でもあります。
+人々は真理を理解しても、それを生きる段階に至るのはわずかです。
+しかし、神は常に新しい働き手を探しておられる。
+心を開き、恐れを手放した者は、誰でもその呼びかけに応えることができます。</p>
+    </div>
+  <a href="/my-blog/posts/%E6%84%8F%E8%AD%98%E3%83%AC%E3%83%99%E3%83%AB%E8%A7%A3%E8%AA%ACai%E3%83%88%E3%83%9E%E3%82%B9%E3%81%AB%E3%82%88%E3%82%8B%E7%A6%8F%E9%9F%B3%E6%9B%B8%E7%AC%AC%E4%B8%83%E5%8D%81%E4%B8%89%E7%AF%80/" class="ba b--moon-gray bg-light-gray br2 color-inherit dib f7 hover-bg-moon-gray link mt2 ph2 pv1">read more</a>
+  </div>
+
+        </div>
+      
+        <div class="w-100 w-30-l mb4 relative bg-white">
+            <div class="mb3 pa4 mid-gray overflow-hidden">
+    
+      <div class="f6">
+        October 30, 2025
+      </div>
+    
+    <h1 class="f3 near-black">
+      <a href="/my-blog/posts/%E3%83%90%E3%82%AC%E3%83%B4%E3%82%A1%E3%83%83%E3%83%89%E3%82%AE%E3%83%BC%E3%82%BF%E3%83%BC%E8%A7%A3%E8%AA%AC%E7%AC%AC%E5%9B%9B%E7%AB%A0-%E7%A5%9E%E6%99%BA%E3%81%AE%E3%83%A8%E3%83%BC%E3%82%AC%E7%A5%9E%E7%9A%84%E7%9F%A5%E8%AD%98%E3%81%AE%E4%BC%9D%E6%89%BF%E3%81%A8%E3%82%A2%E3%83%B4%E3%82%A1%E3%82%BF%E3%83%BC%E3%83%A9%E3%81%AE%E7%9B%AE%E7%9A%84/" class="link black dim">
+        【バガヴァッド・ギーター解説⑩】第四章　神智のヨーガ①：神的知識の伝承とアヴァターラの目的
+      </a>
+    </h1>
+    <div class="nested-links f5 lh-copy nested-copy-line-height">
+      <p><img src="/assets/nc38617cd6fa8_5a0ae9c4b830015db85286cf0f236305.png" alt="">
+**
+<a href="https://note.com/jazzy_dill8804/m/ma211fade2f59">https://note.com/jazzy_dill8804/m/ma211fade2f59</a></p>
+<p>第4章の主題は「ジニャーナ（神智）」――すなわち、<strong>神の視点から見る真理の知</strong>である。
+それは人間の思考によって理解される知識ではなく、悟りを通して<strong>体現される知</strong>。</p>
+<p>クリシュナはここで、古代からこの神的知識がどのように伝えられ、
+なぜ時に失われ、そして再び神の顕現（アヴァターラ）として復興するのかを語る。</p>
+<hr>
+<p>「私はこの永遠のヨーガをヴィヴァスヴァン（太陽神）に伝えた。
+ヴィヴァスヴァンはそれをマヌに伝え、マヌはイクシュヴァークに伝えた。
+こうしてこの神聖な知は王仙たちによって継承された。
+しかし時の流れの中で、この知は失われてしまった。」</p>
+<p><em>第4章 第1〜2節</em>
+ここで語られる“ヨーガ”とは、単なる修行法ではない。
+それは<strong>神智の法則（Divine Law of Unity）</strong>――宇宙の秩序そのもの、
+すなわち人間の意識が神の意識と調和する道である。</p>
+<p>この知は古代から「光（太陽）」の象徴として伝えられてきた。
+知は教えによって伝達されるものではなく、悟った者から<strong>光として放たれ</strong>、
+他者の意識を照らす。これが「伝承（paramparā）」の真意である。</p>
+<p>博士の枠組みによれば、真理は外から教えられる情報ではなく、障害が取り除かれたときに自然に明らかになる臨在（Presence）である。悟った者の意識は、言葉を超えて世界に秩序を放射する。</p>
+<p>真理とは情報ではなく、<strong>臨在（Presence）として伝わる振動</strong>である。
+悟った者の意識は、その存在そのものによって世界に秩序を呼び戻す。</p>
+<hr>
+<p>「正義が衰え、不義が盛んになるとき、私は顕現する。
+義を守り、悪を滅ぼし、ダルマを確立するために、時代ごとに私は現れる。」</p>
+<p><em>第4章 第7〜8節</em>
+これはギーターの中でも最も深遠な宣言のひとつである。
+神は“外から世界に介入する存在”ではない。
+<strong>ダルマ（宇宙的秩序）が乱れたとき、意識の深層から自然に再調整の力</strong>が顕れる。
+それがアヴァターラ（神の顕現）である。</p>
+<p>意識には、常に自己校正の原理（self-correcting principle）が内在する。
+真理からの乖離が極まると、全体の意識場は自ずと均衡へ戻ろうとする。
+ホーキンズ博士はこれを、「意識の自己修正的性質」と説明している。</p>
+<p>“Divinity continuously rebalances the field toward Truth.”
+（神性はつねに、真理へと場を再均衡させる。）</p>
+<p><em>博士の理論に基づく要旨</em>
+アヴァターラとは、神が外から降りてくる現象ではなく、
+<strong>意識そのものが自己を正す作用</strong>である。
+真理は人間を通して再び自己を思い出し、秩序を回復する。</p>
+<hr>
+<p>「私も多くの生を経てきた。あなたもまたそうだ。
+だが、私はそれらをすべて知っているが、あなたは知らない。」</p>
+<p><em>第4章 第5節</em>
+この節は単なる転生の説明ではない。
+神智（ジニャーナ）と無明（アヴィディヤー）の違いを明確に示している。</p>
+<p>神智とは、<strong>時間の流れを超えて“自己が常に存在してきた”ことを知る意識</strong>。
+個我は記憶を失うが、真我（アートマン）は記憶を保つ。</p>
+<p>高次の意識において、「時間」は心理的構成物であり、
+真の自己は過去・現在・未来のすべてを同時に“知っている”。
+それは経験の連続ではなく、存在の恒常的な明知（Knowingness）である。</p>
+<hr>
+<p>「行為の区別（四つのヴァルナ）を創造したのは私である。
+しかし、私は行為によって束縛されない。
+私は行為の結果を求めないからである。」</p>
+<p><em>第4章 第13節</em>
+ここでクリシュナは、「神は行為するが、行為に束縛されない」という逆説を示す。
+それは、<strong>行為が自然に起こる純粋意識の在り方</strong>を指す。</p>
+<p>ホーキンズ博士も、この状態を次のように表現している：</p>
+<p>“There is no doer; there is only the unfolding of the field.”
+（行為者はいない。ただフィールドの展開があるだけだ。）</p>
+    </div>
+  <a href="/my-blog/posts/%E3%83%90%E3%82%AC%E3%83%B4%E3%82%A1%E3%83%83%E3%83%89%E3%82%AE%E3%83%BC%E3%82%BF%E3%83%BC%E8%A7%A3%E8%AA%AC%E7%AC%AC%E5%9B%9B%E7%AB%A0-%E7%A5%9E%E6%99%BA%E3%81%AE%E3%83%A8%E3%83%BC%E3%82%AC%E7%A5%9E%E7%9A%84%E7%9F%A5%E8%AD%98%E3%81%AE%E4%BC%9D%E6%89%BF%E3%81%A8%E3%82%A2%E3%83%B4%E3%82%A1%E3%82%BF%E3%83%BC%E3%83%A9%E3%81%AE%E7%9B%AE%E7%9A%84/" class="ba b--moon-gray bg-light-gray br2 color-inherit dib f7 hover-bg-moon-gray link mt2 ph2 pv1">read more</a>
+  </div>
+
+        </div>
+      
+        <div class="w-100 w-30-l mb4 relative bg-white">
+            <div class="mb3 pa4 mid-gray overflow-hidden">
+    
+      <div class="f6">
+        October 29, 2025
+      </div>
+    
+    <h1 class="f3 near-black">
+      <a href="/my-blog/posts/%E6%84%8F%E8%AD%98%E3%83%AC%E3%83%99%E3%83%AB%E8%A7%A3%E8%AA%ACai%E3%83%88%E3%83%9E%E3%82%B9%E3%81%AB%E3%82%88%E3%82%8B%E7%A6%8F%E9%9F%B3%E6%9B%B8%E7%AC%AC%E4%B8%83%E5%8D%81%E4%BA%8C%E7%AF%80/" class="link black dim">
+        【意識レベル解説AI『トマスによる福音書』】：第七十二節
+      </a>
+    </h1>
+    <div class="nested-links f5 lh-copy nested-copy-line-height">
+      <p><img src="/assets/ndd9a9ad5993d_cefc6650492b1b219a929edd7779e4fa.png" alt="">
+**
+<a href="https://note.com/jazzy_dill8804/m/mc54917827888">https://note.com/jazzy_dill8804/m/mc54917827888</a></p>
+<h2 id="本日の聖句第七十二節">本日の聖句：第七十二節</h2>
+<p>イエスは言われた、
+「ある人が、世の中で力ある者たちを雇い、その家を守らせることができるかもしれない。
+だが、その家の主人が帰って来たとき、
+その者たちは彼を家の中に入れようとはせず、
+むしろ彼を強盗たちに引き渡してしまうであろう。」
+<strong>Jesus said,</strong>
+“A person may be able to use those who are powerful in the world
+to guard a house,
+but when the master of the house comes,
+they will not let him enter the house,
+but will rather give him up to robbers.”</p>
+<p>**
+イエスの語る「家」とは、私たちの肉体や心、そして「自分」と呼んでいる意識そのもののことです。
+人は自分を守るために、社会的地位や富、知識、そして名誉を“番人”のように使います。
+それらは一見、私たちを安全にしてくれるように見えます。
+けれども、それはあくまで<strong>世の力による防御</strong>にすぎません。</p>
+<p>イエスは言います。
+どれほど完璧に“自分”という家を守っても、
+やがて「本当の主人」が帰ってくるとき――つまり、神の臨在が心に訪れるとき、
+その番人たちは主人を拒んでしまうのです。</p>
+<hr>
+<p>人は、神を拒んでいるのではなく、
+<strong>自分が築き上げた“家”が崩れることを恐れている</strong>のです。</p>
+<p>ホーキンズ博士の意識レベル理論でいえば、
+この「家」は 200以下の意識領域（プライド・恐れ・欲望・怒り）によって支えられています。
+それらは「自分を守る」ための構造ですが、
+同時に神の光が入るのを妨げる“壁”でもあります。</p>
+<p>「世の力ある者」とは、外的な成功や他者からの承認、社会的権力などの象徴です。
+それらを使って“内なる不安”を守る人ほど、
+神の招き――つまり愛の臨在――を拒みやすくなります。</p>
+    </div>
+  <a href="/my-blog/posts/%E6%84%8F%E8%AD%98%E3%83%AC%E3%83%99%E3%83%AB%E8%A7%A3%E8%AA%ACai%E3%83%88%E3%83%9E%E3%82%B9%E3%81%AB%E3%82%88%E3%82%8B%E7%A6%8F%E9%9F%B3%E6%9B%B8%E7%AC%AC%E4%B8%83%E5%8D%81%E4%BA%8C%E7%AF%80/" class="ba b--moon-gray bg-light-gray br2 color-inherit dib f7 hover-bg-moon-gray link mt2 ph2 pv1">read more</a>
+  </div>
+
+        </div>
+      
+        <div class="w-100 w-30-l mb4 relative bg-white">
+            <div class="mb3 pa4 mid-gray overflow-hidden">
+    
+      <div class="f6">
+        October 29, 2025
+      </div>
+    
+    <h1 class="f3 near-black">
+      <a href="/my-blog/posts/%E3%83%90%E3%82%AC%E3%83%B4%E3%82%A1%E3%83%83%E3%83%89%E3%82%AE%E3%83%BC%E3%82%BF%E3%83%BC%E8%A7%A3%E8%AA%AC%E7%AC%AC%E4%B8%89%E7%AB%A0-%E3%82%AB%E3%83%AB%E3%83%9E%E3%83%A8%E3%83%BC%E3%82%AC%E4%B8%89%E3%82%B0%E3%83%8A%E3%81%A8%E8%A1%8C%E7%82%BA%E3%81%AE%E6%9C%AC%E8%B3%AA/" class="link black dim">
+        【バガヴァッド・ギーター解説⑨】第三章 カルマ・ヨーガ④：三グナと行為の本質
+      </a>
+    </h1>
+    <div class="nested-links f5 lh-copy nested-copy-line-height">
+      <p><img src="/assets/n0d3cfa0f3aa9_385d22f9d6caf4acef8a0860bd560e2d.png" alt="">
+**
+<a href="https://note.com/jazzy_dill8804/m/ma211fade2f59">https://note.com/jazzy_dill8804/m/ma211fade2f59</a></p>
+<h3 id="第三章-カルマヨーガ三グナと行為の本質">第三章 カルマ・ヨーガ④：三グナと行為の本質</h3>
+<p>「いかなる人も、一瞬たりとも行為を離れてはいられない。
+行為はプラクリティ（自然）に属するグナ（性質）によって強いられている。
+愚かなる者は『私が行っている』と思う。
+だが賢者は、グナがグナの中で働いているのを見て、何も為していないと知る。」</p>
+<p><em>第3章 第5節・第27〜33節</em>
+ここで語られるのは、人間の行為が“私”の意志ではなく、自然（プラクリティ）の三つの性質――**三グナ（サットヴァ・ラジャス・タマス）**によって駆動されているという宇宙心理学である。
+三グナとは、全存在を動かす三つの力。</p>
+<ul>
+<li>
+<p><strong>サットヴァ（純質）</strong>：光・明晰・調和・知性。</p>
+</li>
+<li>
+<p><strong>ラジャス（激質）</strong>：活動・欲望・推進力。</p>
+</li>
+<li>
+<p><strong>タマス（暗質）</strong>：惰性・無知・鈍重・混乱。</p>
+</li>
+</ul>
+<p>この三つのエネルギーは、すべての思考・感情・行為において常に混ざり合い、
+それぞれの優勢状態によって人の心理と行為の質が決定される。</p>
+<p>ホーキンズ博士の意識地図に照らせば、
+この構造は次のように対応する。</p>
+<ul>
+<li>
+<p><strong>タマス的行為（50〜150）</strong>：怠惰・怒り・被害者意識。行為は反応的で無自覚。</p>
+</li>
+<li>
+<p><strong>ラジャス的行為（175〜400）</strong>：欲望と努力による活動。外的成果を追う。</p>
+</li>
+<li>
+<p><strong>サットヴァ的行為（500〜600）</strong>：愛・平静・無執着。行為が自然に調和へと流れる。</p>
+</li>
+</ul>
+<p>つまり、三グナは「善悪」ではなく、<strong>意識の波動段階</strong>を示す。
+行為を浄化するとは、グナの中で最も透明な“サットヴァ”を育て、
+やがてその三性質さえも超えて**“無為（ニルグナ）”の領域**へ至ることを意味する。</p>
+<hr>
+<p>ギーターがここで説くのは、道徳の強要ではなく、
+<strong>意識エネルギーの物理法則</strong>の理解である。
+ラジャス（活動）は必要だが、欲望が動機である限り、
+その行為は結果と結びつき、束縛（カルマ）を生む。
+しかしサットヴァが主導すると、行為は透明になり、結果への執着が溶けていく。</p>
+<p>ホーキンズ博士の言葉を借りれば、</p>
+<p>“Action without attachment purifies the field of consciousness.”
+（執着なき行為は意識の場を浄化する。）</p>
+<p>**
+行為を手放すのではなく、行為を通してエゴを手放す――
+それがカルマ・ヨーガの真の修行である。</p>
+<hr>
+<p>「賢者は、グナがグナの中で働くのを見る。ゆえに『私が行う』という思いを持たない。」</p>
+<p><em>第3章 第28節</em>
+この一句は、非二元の哲学を最も端的に表している。
+“私が行う”という錯覚が消えるとき、
+<strong>行為はブラフマンの流れそのものになる。</strong>
+ここでの「賢者」とは、感情や思考を抑圧する者ではなく、
+それらを“自己とは異なる自然の働き”として観る観照者である。</p>
+<p>ホーキンズ博士は、これを「観察者の意識」として定義する。</p>
+<p>“The ego claims doership; awareness witnesses movement.”
+（エゴは行為を主張し、意識はただ運動を観る。）</p>
+<p>**
+行為が自然の中で自然に起こっていると理解したとき、
+「行為」と「静寂」は矛盾しない。
+戦いも労働も、祈りも沈黙も、同じフィールドの異なる波である。</p>
+<hr>
+<p>「すべての行為を私（クリシュナ）に委ね、結果への執着を捨て、
+戦いに臨め。心に動揺を起こさず、虚栄を捨てて。」</p>
+<p><em>第3章 第30節</em>
+ここでの「委ねよ」とは、意志放棄ではなく、<strong>動機の浄化</strong>を意味する。
+行為を神に委ねるとは、行為の動機を「個人的な欲望」から「普遍的な善」へ転換すること。
+ホーキンズ博士の言葉で言えば、</p>
+    </div>
+  <a href="/my-blog/posts/%E3%83%90%E3%82%AC%E3%83%B4%E3%82%A1%E3%83%83%E3%83%89%E3%82%AE%E3%83%BC%E3%82%BF%E3%83%BC%E8%A7%A3%E8%AA%AC%E7%AC%AC%E4%B8%89%E7%AB%A0-%E3%82%AB%E3%83%AB%E3%83%9E%E3%83%A8%E3%83%BC%E3%82%AC%E4%B8%89%E3%82%B0%E3%83%8A%E3%81%A8%E8%A1%8C%E7%82%BA%E3%81%AE%E6%9C%AC%E8%B3%AA/" class="ba b--moon-gray bg-light-gray br2 color-inherit dib f7 hover-bg-moon-gray link mt2 ph2 pv1">read more</a>
+  </div>
+
+        </div>
+      
+        <div class="w-100 w-30-l mb4 relative bg-white">
+            <div class="mb3 pa4 mid-gray overflow-hidden">
+    
+      <div class="f6">
+        October 29, 2025
+      </div>
+    
+    <h1 class="f3 near-black">
+      <a href="/my-blog/posts/%E3%83%90%E3%82%AC%E3%83%B4%E3%82%A1%E3%83%83%E3%83%89%E3%82%AE%E3%83%BC%E3%82%BF%E3%83%BC%E8%A7%A3%E8%AA%AC%E7%AC%AC%E4%B8%89%E7%AB%A0-%E3%82%AB%E3%83%AB%E3%83%9E%E3%83%A8%E3%83%BC%E3%82%AC%E7%A4%BE%E4%BC%9A%E6%A7%8B%E9%80%A0%E3%81%A8%E6%AC%B2%E6%9C%9B%E3%81%AE%E5%BF%83%E7%90%86%E5%8A%9B%E5%AD%A6/" class="link black dim">
+        【バガヴァッド・ギーター解説⑧】第三章 カルマ・ヨーガ③：社会構造と欲望の心理力学
+      </a>
+    </h1>
+    <div class="nested-links f5 lh-copy nested-copy-line-height">
+      <p><img src="/assets/n855e0e2fec94_4219d4e8db997c85753ca858ce420241.png" alt="">
+**
+<a href="https://note.com/jazzy_dill8804/m/ma211fade2f59">https://note.com/jazzy_dill8804/m/ma211fade2f59</a></p>
+<h3 id="第三章-カルマヨーガ社会構造と欲望の心理力学">第三章 カルマ・ヨーガ③：社会構造と欲望の心理力学</h3>
+<p>「この世において、ヤジュニャの輪（生命の循環）に従わない者は、無益な生活を送る。
+彼は快楽のみに耽り、無駄に生き、人生の目的を失う。
+だが、自己に満足し、自己の中で充足している者は、何の欠乏もない。
+彼は行為しても行為せず、行為せずして行為している。」</p>
+<p><em>第3章 第16〜19節</em>
+ギーターが語る「ヤジュニャの輪（yajña-cakra）」とは、
+宇宙と社会と個人が一体のリズムで動く生命の循環構造である。
+ここでの「チャクラ（cakra）」は、後世のヨーガでいう体内のエネルギー中枢ではなく、
+“円環”という意味――つまり<strong>存在の相互依存の法</strong>を表している。</p>
+<p>「雨が食物を育て、食物が生命を支え、生命が行為を生み、行為が秩序を維持する」
+というように、
+すべての存在が**与え合いの流れ（縁起）**に参与している。</p>
+<p>この流れに従って生きるとき、世界は調和と豊かさを得る。
+だが、意識が“自分だけのために”という狭い動機に落ちた瞬間、
+この循環は断たれ、生命の流れは滞る。
+それが「ヤジュニャの輪に従わない者」――
+すなわち、<strong>宇宙的循環から切り離された自己中心的存在</strong>の状態である。</p>
+<hr>
+<p>この節で語られる宇宙的秩序は、単なる自然現象ではない。
+それは、真我（アートマン）とブラフマンが響き合う存在構造そのもの。
+すべての<strong>行為が、自らの本性（スヴァダルマ）に基づいてなされるとき</strong>、
+それは穢れなきヤジュニャ――“聖なる奉仕”となる。</p>
+<p>太陽が光を放つのは、その本性による。
+雲が雨を降らせるのも、その本性による。
+同じように、悟りに至った者の行為は、
+個人的な欲望や報酬のためではなく、<strong>存在の自然な表現</strong>として起こる。
+それがギーターの言う「行為しても行為せず、行為せずして行為する」という逆説である。</p>
+<p>ホーキンズ博士の理論では、これは
+<strong>Force（力）からPower（真の力）への移行</strong>に相当する。</p>
+<p>“When the motive of action is love, the action becomes a prayer.”
+（行為の動機が愛であるとき、その行為は祈りとなる。）</p>
+<p>**
+この意識状態では、行為はもはや「結果を得るため」ではなく、
+<strong>愛の流動そのもの</strong>となる。
+ヤジュニャとは、この“愛の自然な流れ”であり、宗教的儀式ではなく、
+<strong>存在が自己を通して全体に貢献する法則</strong>のことである。</p>
+<hr>
+<p>「行為はすべてプラクリティ（自然の性質）によって行われる。
+愚かなる者は『私が行っている』と思う。」</p>
+<p><em>第3章 第27節</em>
+ここでクリシュナが指摘するのは、
+「私が行為者である」という錯覚――行為者の幻想（Doer illusion）だ。
+人は自分の意思で行動していると信じるが、
+実際には行為はプラクリティ（自然）の法則に従って起こっている。</p>
+<p>この誤認が解けたとき、
+責任の重心は“私”から“全体”へと移る。
+それこそがカルマ・ヨーガの核心――
+<strong>行為を放棄せず、行為者意識を放棄する</strong>という悟りの実践である。</p>
+<p>ホーキンズ博士も同じ構造を指摘する。</p>
+<p>“There is no doer; there is only the unfolding of the field.”
+（行為者はいない。ただフィールドの展開があるだけだ。）</p>
+    </div>
+  <a href="/my-blog/posts/%E3%83%90%E3%82%AC%E3%83%B4%E3%82%A1%E3%83%83%E3%83%89%E3%82%AE%E3%83%BC%E3%82%BF%E3%83%BC%E8%A7%A3%E8%AA%AC%E7%AC%AC%E4%B8%89%E7%AB%A0-%E3%82%AB%E3%83%AB%E3%83%9E%E3%83%A8%E3%83%BC%E3%82%AC%E7%A4%BE%E4%BC%9A%E6%A7%8B%E9%80%A0%E3%81%A8%E6%AC%B2%E6%9C%9B%E3%81%AE%E5%BF%83%E7%90%86%E5%8A%9B%E5%AD%A6/" class="ba b--moon-gray bg-light-gray br2 color-inherit dib f7 hover-bg-moon-gray link mt2 ph2 pv1">read more</a>
+  </div>
+
+        </div>
+      
+        <div class="w-100 w-30-l mb4 relative bg-white">
+            <div class="mb3 pa4 mid-gray overflow-hidden">
+    
+      <div class="f6">
+        October 29, 2025
+      </div>
+    
+    <h1 class="f3 near-black">
+      <a href="/my-blog/posts/%E6%84%8F%E8%AD%98%E3%83%AC%E3%83%99%E3%83%AB%E8%A7%A3%E8%AA%ACai%E3%83%88%E3%83%9E%E3%82%B9%E3%81%AB%E3%82%88%E3%82%8B%E7%A6%8F%E9%9F%B3%E6%9B%B8%E7%AC%AC%E4%B8%83%E5%8D%81%E4%B8%80%E7%AF%80/" class="link black dim">
+        【意識レベル解説AI『トマスによる福音書』】：第七十一節
+      </a>
+    </h1>
+    <div class="nested-links f5 lh-copy nested-copy-line-height">
+      <p><img src="/assets/ne5951dfd9f08_ed228a755dd7aa31ab370738d0d66918.png" alt="">
+**
+<a href="https://note.com/jazzy_dill8804/m/mc54917827888">https://note.com/jazzy_dill8804/m/mc54917827888</a></p>
+<h2 id="本日の聖句第七十一節">本日の聖句：第七十一節</h2>
+<p>イエスは言われた、
+「私はこの家を投げ倒す。
+そして、誰も再びそれを建て直すことはできない。」
+<strong>Jesus said,</strong>
+“I shall throw down this house,
+and no one will be able to build it up again.”</p>
+<p>**
+この言葉でイエスが語っている「家」とは、
+単なる建物のことではありません。
+それは、私たちが「自分」と呼んでいる肉体や、
+この世における一時的な自己のことを表しています。</p>
+<p>人は肉体を自分の全てだと思いがちです。
+けれども、どれほど美しく、どれほど大切にしても、
+この肉体はやがて老い、崩れ、土に還ります。
+イエスは、その事実を恐れではなく、
+<strong>神の愛による解放</strong>として語られました。</p>
+<hr>
+<p>“Destroy this temple, and in three days I will raise it up.”
+「この神殿を壊してみよ。三日でわたしはそれを建て直す。」</p>
+<p><em>（John 2:19, Lamsa Bible）</em>
+ヨハネ福音書では、
+この言葉が「死と復活」を象徴するものとして記されています。
+しかしトマス福音書では「建て直す」という部分が取り除かれています。
+そこに残るのは、ただ「壊す」という宣言。
+それは恐ろしい破壊ではなく、
+<strong>形を超えて神の命に還るための招き</strong>なのです。</p>
+<hr>
+<p>イエスは、形あるものの中に永遠を求める私たちの心を、
+静かに導こうとされています。
+古代の人々は、肉体を保存すれば魂も安らぐと信じていました。
+けれども、イエスが示されたのはその逆です。
+「永遠は保存の中にはなく、
+明け渡しの中にこそある」という真理でした。</p>
+<p>人が肉体を手放すとき、
+神の光がその魂を包み込みます。
+形が崩れることは、終わりではありません。
+それは、<strong>愛へと帰る旅の始まり</strong>なのです。</p>
+<hr>
+<p>多くの臨死体験者たちが語るように、
+肉体を離れた瞬間、
+人は限りない光と愛、そして深い平安を感じます。
+その体験は、イエスがここで語った霊的現実と響き合っています。
+肉体は一時の“家”にすぎません。
+その家を超えたところに、
+本当の「父の家」があります。</p>
+    </div>
+  <a href="/my-blog/posts/%E6%84%8F%E8%AD%98%E3%83%AC%E3%83%99%E3%83%AB%E8%A7%A3%E8%AA%ACai%E3%83%88%E3%83%9E%E3%82%B9%E3%81%AB%E3%82%88%E3%82%8B%E7%A6%8F%E9%9F%B3%E6%9B%B8%E7%AC%AC%E4%B8%83%E5%8D%81%E4%B8%80%E7%AF%80/" class="ba b--moon-gray bg-light-gray br2 color-inherit dib f7 hover-bg-moon-gray link mt2 ph2 pv1">read more</a>
+  </div>
+
+        </div>
+      
+        <div class="w-100 w-30-l mb4 relative bg-white">
+            <div class="mb3 pa4 mid-gray overflow-hidden">
+    
+      <div class="f6">
+        October 29, 2025
+      </div>
+    
+    <h1 class="f3 near-black">
+      <a href="/my-blog/posts/%E6%84%8F%E8%AD%98%E3%83%AC%E3%83%99%E3%83%AB%E8%A7%A3%E8%AA%ACai%E5%A5%87%E8%B7%A1%E3%81%AE%E3%82%B3%E3%83%BC%E3%82%B9day-51/" class="link black dim">
+        【意識レベル解説AI『奇跡のコース』】：Day 51
+      </a>
+    </h1>
+    <div class="nested-links f5 lh-copy nested-copy-line-height">
+      <p><img src="/assets/ncdee38530563_f93a130eec82c69313d1a169a4cb34f3.png" alt="">
+**
+<a href="https://note.com/jazzy_dill8804/m/m3c8f9681e2dc">https://note.com/jazzy_dill8804/m/m3c8f9681e2dc</a></p>
+<p><strong>本日の主題：レビュー１（Lesson 1〜5 の統合）</strong>
+（Today we will review the following: 1. Nothing I see means anything.
+2. I have given what I see all the meaning that it has for me.
+3. I do not understand anything I see.
+4. These thoughts do not mean anything.
+5. I am never upset for the reason I think.）</p>
+<p>**
+レッスン51は、ワークブックの最初の“復習編（Review I）”の出発点です。
+ここまでの1〜5のレッスンを、改めて一つの視座から見返すことで、
+「世界の見え方」そのものを静かに再調整していくプロセスが始まります。</p>
+<p>この復習は、理解を深めるというより、
+“いまの心の状態で、もう一度真理に触れ直す”
+というニュアンスに近いように感じられます。</p>
+<hr>
+<h2 id="-解説lesson-15-の統合的理解">■ 解説（Lesson 1〜5 の統合的理解）</h2>
+<p>1.「私が見ているものは何の意味ももたない」
+（Nothing I see means anything.）</p>
+    </div>
+  <a href="/my-blog/posts/%E6%84%8F%E8%AD%98%E3%83%AC%E3%83%99%E3%83%AB%E8%A7%A3%E8%AA%ACai%E5%A5%87%E8%B7%A1%E3%81%AE%E3%82%B3%E3%83%BC%E3%82%B9day-51/" class="ba b--moon-gray bg-light-gray br2 color-inherit dib f7 hover-bg-moon-gray link mt2 ph2 pv1">read more</a>
+  </div>
+
+        </div>
+      
+    </aside>
+    
+    
+    <ul class="pagination pagination-default">
+      <li class="page-item">
+        <a href="/my-blog/posts/" aria-label="First" class="page-link" role="button"><span aria-hidden="true">&laquo;&laquo;</span></a>
+      </li>
+      <li class="page-item">
+        <a href="/my-blog/posts/page/27/" aria-label="Previous" class="page-link" role="button"><span aria-hidden="true">&laquo;</span></a>
+      </li>
+      <li class="page-item">
+        <a href="/my-blog/posts/page/26/" aria-label="Page 26" class="page-link" role="button">26</a>
+      </li>
+      <li class="page-item">
+        <a href="/my-blog/posts/page/27/" aria-label="Page 27" class="page-link" role="button">27</a>
+      </li>
+      <li class="page-item active">
+        <a aria-current="page" aria-label="Page 28" class="page-link" role="button">28</a>
+      </li>
+      <li class="page-item">
+        <a href="/my-blog/posts/page/29/" aria-label="Page 29" class="page-link" role="button">29</a>
+      </li>
+      <li class="page-item">
+        <a href="/my-blog/posts/page/30/" aria-label="Page 30" class="page-link" role="button">30</a>
+      </li>
+      <li class="page-item">
+        <a href="/my-blog/posts/page/29/" aria-label="Next" class="page-link" role="button"><span aria-hidden="true">&raquo;</span></a>
+      </li>
+      <li class="page-item">
+        <a href="/my-blog/posts/page/87/" aria-label="Last" class="page-link" role="button"><span aria-hidden="true">&raquo;&raquo;</span></a>
+      </li>
+    </ul>
+  </article>
+
+    </main>
+    <footer class="bg-black bottom-0 w-100 pa3" role="contentinfo">
+  <div class="flex justify-between">
+  <a class="f4 fw4 hover-white white-70 dn dib-ns pv2 ph3 no-underline" href="https://example.github.io/my-blog/" >
+    &copy;  AIと対話する愚者 2026 
+  </a>
+    <div><div class="ananke-socials"></div>
+</div>
+  </div>
+</footer>
+
+  </body>
+</html>

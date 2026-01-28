@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    
+    <title>【連載⑥】LM Studioで作る！完全無料ローカルLLMエージェント開発：Discord連携 - スマホからエージェントを操作する | AIと対話する愚者</title>
+    <meta name="viewport" content="width=device-width,minimum-scale=1">
+    <meta name="description" content="
+**
+https://note.com/jazzy_dill8804/n/n562740e1fe1f
+はじめに
+前回、エージェントに長期記憶を実装しました。名前を覚えて、好みを覚えて、次回も思い出してくれる。
+でも、使うには毎回PCの前に座って、ターミナルを開いて&hellip;ちょっと面倒ですよね。
+今回は、Discord Botを作って、スマホからいつでもエージェントと会話できるようにします。
+
+完成イメージ
+┌─────────────────────────────────────────┐
+│  📱 スマホ（Discord）                   │
+│                                         │
+│  あなた: Spotifyを開いて                │
+│  Bot: 🎵 Spotifyを開きました！          │
+│                                         │
+│  あなた: 今日のニュース調べて            │
+│  Bot: 📰 最新ニュースは&hellip;              │
+│                                         │
+└─────────────────────────────────────────┘
+│
+│ インターネット
+▼
+┌─────────────────────────────────────────┐
+│  🖥️ 自宅PC（WSL2）                      │
+│     エージェントが待機中                │
+│     LM Studio でローカルLLM稼働         │
+└─────────────────────────────────────────┘
+外出先からでも、自宅のPCを操作できます。
+
+なぜDiscordを選んだのか
+
+**
+Discordは完全無料で、設定も簡単。既に使っている人も多いでしょう。
+LINEは使いにくい設定しづらいというツイートを見たのもある。
+
+Step 1: Discord Developer Portalでアプリ作成
+1-1. Developer Portalにアクセス
+ブラウザで以下を開きます：">
+    <meta name="generator" content="Hugo 0.147.0">
+    
+    
+    
+      <meta name="robots" content="index, follow">
+    
+    
+
+    
+<link rel="stylesheet" href="/my-blog/ananke/css/main.min.d05fb5f317fcf33b3a52936399bdf6f47dc776516e1692e412ec7d76f4a5faa2.css" >
+
+
+
+
+    
+
+
+    
+      
+
+    
+
+    
+
+    
+      <link rel="canonical" href="https://example.github.io/my-blog/posts/%E9%80%A3%E8%BC%89lm-studio%E3%81%A7%E4%BD%9C%E3%82%8B%E5%AE%8C%E5%85%A8%E7%84%A1%E6%96%99%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABllm%E3%82%A8%E3%83%BC%E3%82%B8%E3%82%A7%E3%83%B3%E3%83%88%E9%96%8B%E7%99%BAdiscord%E9%80%A3%E6%90%BA---/">
+    
+
+    
+    
+    <meta property="og:url" content="https://example.github.io/my-blog/posts/%E9%80%A3%E8%BC%89lm-studio%E3%81%A7%E4%BD%9C%E3%82%8B%E5%AE%8C%E5%85%A8%E7%84%A1%E6%96%99%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABllm%E3%82%A8%E3%83%BC%E3%82%B8%E3%82%A7%E3%83%B3%E3%83%88%E9%96%8B%E7%99%BAdiscord%E9%80%A3%E6%90%BA---/">
+  <meta property="og:site_name" content="AIと対話する愚者">
+  <meta property="og:title" content="【連載⑥】LM Studioで作る！完全無料ローカルLLMエージェント開発：Discord連携 - スマホからエージェントを操作する">
+  <meta property="og:description" content="** https://note.com/jazzy_dill8804/n/n562740e1fe1f
+はじめに 前回、エージェントに長期記憶を実装しました。名前を覚えて、好みを覚えて、次回も思い出してくれる。
+でも、使うには毎回PCの前に座って、ターミナルを開いて…ちょっと面倒ですよね。
+今回は、Discord Botを作って、スマホからいつでもエージェントと会話できるようにします。
+完成イメージ ┌─────────────────────────────────────────┐ │ 📱 スマホ（Discord） │ │ │ │ あなた: Spotifyを開いて │ │ Bot: 🎵 Spotifyを開きました！ │ │ │ │ あなた: 今日のニュース調べて │ │ Bot: 📰 最新ニュースは… │ │ │ └─────────────────────────────────────────┘ │ │ インターネット ▼ ┌─────────────────────────────────────────┐ │ 🖥️ 自宅PC（WSL2） │ │ エージェントが待機中 │ │ LM Studio でローカルLLM稼働 │ └─────────────────────────────────────────┘ 外出先からでも、自宅のPCを操作できます。
+なぜDiscordを選んだのか ** Discordは完全無料で、設定も簡単。既に使っている人も多いでしょう。 LINEは使いにくい設定しづらいというツイートを見たのもある。
+Step 1: Discord Developer Portalでアプリ作成 1-1. Developer Portalにアクセス ブラウザで以下を開きます：">
+  <meta property="og:locale" content="ja">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2026-01-28T10:06:35+09:00">
+    <meta property="article:modified_time" content="2026-01-28T10:06:35+09:00">
+
+  <meta itemprop="name" content="【連載⑥】LM Studioで作る！完全無料ローカルLLMエージェント開発：Discord連携 - スマホからエージェントを操作する">
+  <meta itemprop="description" content="** https://note.com/jazzy_dill8804/n/n562740e1fe1f
+はじめに 前回、エージェントに長期記憶を実装しました。名前を覚えて、好みを覚えて、次回も思い出してくれる。
+でも、使うには毎回PCの前に座って、ターミナルを開いて…ちょっと面倒ですよね。
+今回は、Discord Botを作って、スマホからいつでもエージェントと会話できるようにします。
+完成イメージ ┌─────────────────────────────────────────┐ │ 📱 スマホ（Discord） │ │ │ │ あなた: Spotifyを開いて │ │ Bot: 🎵 Spotifyを開きました！ │ │ │ │ あなた: 今日のニュース調べて │ │ Bot: 📰 最新ニュースは… │ │ │ └─────────────────────────────────────────┘ │ │ インターネット ▼ ┌─────────────────────────────────────────┐ │ 🖥️ 自宅PC（WSL2） │ │ エージェントが待機中 │ │ LM Studio でローカルLLM稼働 │ └─────────────────────────────────────────┘ 外出先からでも、自宅のPCを操作できます。
+なぜDiscordを選んだのか ** Discordは完全無料で、設定も簡単。既に使っている人も多いでしょう。 LINEは使いにくい設定しづらいというツイートを見たのもある。
+Step 1: Discord Developer Portalでアプリ作成 1-1. Developer Portalにアクセス ブラウザで以下を開きます：">
+  <meta itemprop="datePublished" content="2026-01-28T10:06:35+09:00">
+  <meta itemprop="dateModified" content="2026-01-28T10:06:35+09:00">
+  <meta itemprop="wordCount" content="759">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="【連載⑥】LM Studioで作る！完全無料ローカルLLMエージェント開発：Discord連携 - スマホからエージェントを操作する">
+  <meta name="twitter:description" content="** https://note.com/jazzy_dill8804/n/n562740e1fe1f
+はじめに 前回、エージェントに長期記憶を実装しました。名前を覚えて、好みを覚えて、次回も思い出してくれる。
+でも、使うには毎回PCの前に座って、ターミナルを開いて…ちょっと面倒ですよね。
+今回は、Discord Botを作って、スマホからいつでもエージェントと会話できるようにします。
+完成イメージ ┌─────────────────────────────────────────┐ │ 📱 スマホ（Discord） │ │ │ │ あなた: Spotifyを開いて │ │ Bot: 🎵 Spotifyを開きました！ │ │ │ │ あなた: 今日のニュース調べて │ │ Bot: 📰 最新ニュースは… │ │ │ └─────────────────────────────────────────┘ │ │ インターネット ▼ ┌─────────────────────────────────────────┐ │ 🖥️ 自宅PC（WSL2） │ │ エージェントが待機中 │ │ LM Studio でローカルLLM稼働 │ └─────────────────────────────────────────┘ 外出先からでも、自宅のPCを操作できます。
+なぜDiscordを選んだのか ** Discordは完全無料で、設定も簡単。既に使っている人も多いでしょう。 LINEは使いにくい設定しづらいというツイートを見たのもある。
+Step 1: Discord Developer Portalでアプリ作成 1-1. Developer Portalにアクセス ブラウザで以下を開きます：">
+
+      
+      
+    
+	
+  </head><body class="ma0 avenir bg-near-white production is-page is-page page-【連載⑥】lm-studioで作る！完全無料ローカルllmエージェント開発：discord連携---">
+    
+   
+  
+
+  <header>
+    <div class="bg-black">
+      <nav class="pv3 ph3 ph4-ns" role="navigation">
+  <div class="flex-l center items-center justify-between">
+    <a href="/my-blog/" class="f3 fw2 hover-white white-90 dib no-underline">
+      
+        AIと対話する愚者
+      
+    </a>
+    <div class="flex-l items-center">
+      
+
+      
+        <ul class="pl0 mr3">
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/" title="ホーム page">
+              ホーム
+            </a>
+          </li>
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/posts/" title="記事一覧 page">
+              記事一覧
+            </a>
+          </li>
+          
+        </ul>
+      
+      <div class="ananke-socials"></div>
+
+    </div>
+  </div>
+</nav>
+
+    </div>
+  </header>
+
+
+
+    <main class="pb7" role="main">
+      
+  
+
+  <article class="page-【連載⑥】lm-studioで作る！完全無料ローカルllmエージェント開発：discord連携--- flex-l mw7 center ph3 flex-wrap justify-between">
+    <header class="mt4 w-100">
+      <aside class="instapaper_ignoref b helvetica tracked ttu">
+          
+        Posts
+      </aside><div id="sharing" class="mt3 ananke-socials"></div>
+<h1 class="f1 athelas mt3 mb1">【連載⑥】LM Studioで作る！完全無料ローカルLLMエージェント開発：Discord連携 - スマホからエージェントを操作する</h1>
+      
+      
+      
+      <time class="f6 mv4 dib tracked" datetime="2026-01-28T10:06:35+09:00">January 28, 2026</time>
+      
+
+      
+      
+    </header>
+    <div class="nested-copy-line-height lh-copy serif f4 nested-links mid-gray pr4-l w-100-l"><p><img src="/assets/n9d284bbacf3d_63c91e4bb9e154963bd86dec130e8260.png" alt="">
+**
+<a href="https://note.com/jazzy_dill8804/n/n562740e1fe1f">https://note.com/jazzy_dill8804/n/n562740e1fe1f</a></p>
+<h2 id="はじめに">はじめに</h2>
+<p>前回、エージェントに長期記憶を実装しました。名前を覚えて、好みを覚えて、次回も思い出してくれる。</p>
+<p>でも、使うには毎回PCの前に座って、ターミナルを開いて&hellip;ちょっと面倒ですよね。</p>
+<p>今回は、<strong>Discord Bot</strong>を作って、スマホからいつでもエージェントと会話できるようにします。</p>
+<hr>
+<h2 id="完成イメージ">完成イメージ</h2>
+<p>┌─────────────────────────────────────────┐
+│  📱 スマホ（Discord）                   │
+│                                         │
+│  あなた: Spotifyを開いて                │
+│  Bot: 🎵 Spotifyを開きました！          │
+│                                         │
+│  あなた: 今日のニュース調べて            │
+│  Bot: 📰 最新ニュースは&hellip;              │
+│                                         │
+└─────────────────────────────────────────┘
+│
+│ インターネット
+▼
+┌─────────────────────────────────────────┐
+│  🖥️ 自宅PC（WSL2）                      │
+│     エージェントが待機中                │
+│     LM Studio でローカルLLM稼働         │
+└─────────────────────────────────────────┘
+外出先からでも、自宅のPCを操作できます。</p>
+<hr>
+<h2 id="なぜdiscordを選んだのか">なぜDiscordを選んだのか</h2>
+<p><img src="/assets/n9d284bbacf3d_1769561560-CTpeOaQtR64r0I9JUvVyKqgL.png" alt="">
+**
+Discordは完全無料で、設定も簡単。既に使っている人も多いでしょう。
+LINEは使いにくい設定しづらいというツイートを見たのもある。</p>
+<hr>
+<h2 id="step-1-discord-developer-portalでアプリ作成">Step 1: Discord Developer Portalでアプリ作成</h2>
+<h3 id="1-1-developer-portalにアクセス">1-1. Developer Portalにアクセス</h3>
+<p>ブラウザで以下を開きます：</p>
+<p><a href="https://discord.com/developers/applications">https://discord.com/developers/applications</a>
+Discordアカウントでログインしてください。</p>
+<h3 id="1-2-新しいアプリケーションを作成">1-2. 新しいアプリケーションを作成</h3>
+<ul>
+<li>
+<p>右上の「<strong>New Application</strong>」をクリック</p>
+</li>
+<li>
+<p>名前を入力（例：MyAgent）</p>
+</li>
+<li>
+<p>利用規約にチェックを入れて「<strong>Create</strong>」</p>
+</li>
+</ul>
+<hr>
+<h2 id="step-2-botを設定">Step 2: Botを設定</h2>
+<h3 id="2-1-botページを開く">2-1. Botページを開く</h3>
+<p>左メニューの「<strong>Bot</strong>」をクリック。</p>
+<h3 id="2-2-トークンを取得">2-2. トークンを取得</h3>
+<p>「<strong>Reset Token</strong>」をクリックしてトークンを表示し、<strong>コピーしてメモ帳などに保存</strong>。</p>
+<p>⚠️ <strong>このトークンは絶対に他人に見せないでください！</strong> パスワードと同じです。GitHubに公開したり、SNSに載せたりしないように。</p>
+<h3 id="2-3-message-content-intentを有効化">2-3. MESSAGE CONTENT INTENTを有効化</h3>
+<p>同じ画面を下にスクロールして、「<strong>Privileged Gateway Intents</strong>」セクションで：</p>
+<ul>
+<li><strong>MESSAGE CONTENT INTENT</strong> → <strong>ON</strong>にする</li>
+</ul>
+<p>これがOFFだとBotがメッセージを読めません。</p>
+<p>忘れずに「<strong>Save Changes</strong>」をクリック。</p>
+<hr>
+<h2 id="step-3-botをサーバーに招待">Step 3: Botをサーバーに招待</h2>
+<h3 id="3-1-oauth2-url-generatorを開く">3-1. OAuth2 URL Generatorを開く</h3>
+<p>左メニューの「<strong>OAuth2</strong>」→「<strong>URL Generator</strong>」</p>
+<h3 id="3-2-権限を設定">3-2. 権限を設定</h3>
+<p><strong>SCOPES</strong>で選択：</p>
+<ul>
+<li>✅ bot</li>
+</ul>
+<p><strong>BOT PERMISSIONS</strong>で選択：</p>
+<ul>
+<li>
+<p>✅ Send Messages</p>
+</li>
+<li>
+<p>✅ Read Message History</p>
+</li>
+</ul>
+<h3 id="3-3-招待urlを使用">3-3. 招待URLを使用</h3>
+<p>画面下に生成されたURLをコピーして、ブラウザで開く。</p>
+<p>自分のサーバーを選択して「認証」をクリック。</p>
+<p>サーバーに「○○がやってきました！」と表示されれば成功です。</p>
+<hr>
+<h2 id="step-4-pythonライブラリをインストール">Step 4: Pythonライブラリをインストール</h2>
+<p>cd ~/my-agent
+source venv/bin/activate
+pip install discord.py</p>
+<hr>
+<h2 id="step-5-discord-botのコードを作成">Step 5: Discord Botのコードを作成</h2>
+<p>discord_bot.py を作成します：</p>
+<h1 id="discord_botpy">discord_bot.py</h1>
+<p>import discord
+from discord.ext import commands
+import openai
+import subprocess
+import json
+from memory_system import MemorySystem
+from ddgs import DDGS</p>
+<h1 id="-設定-">=== 設定 ===</h1>
+<p>DISCORD_TOKEN = &ldquo;ここにトークンを貼る&rdquo;  # ← 取得したトークンに置き換え
+LM_STUDIO_URL = &ldquo;http://172.27.112.1:1234/v1&rdquo;  # あなたのIPに変更</p>
+<h1 id="-初期化-">=== 初期化 ===</h1>
+<p>client = openai.OpenAI(base_url=LM_STUDIO_URL, api_key=&ldquo;lm-studio&rdquo;)
+memory = MemorySystem()</p>
+<h1 id="discord-bot設定">Discord Bot設定</h1>
+<p>intents = discord.Intents.default()
+intents.message_content = True
+bot = commands.Bot(command_prefix=&quot;!&quot;, intents=intents)</p>
+<h1 id="-ツール定義-">=== ツール定義 ===</h1>
+<p>tools = [
+{&ldquo;type&rdquo;: &ldquo;function&rdquo;, &ldquo;function&rdquo;: {&ldquo;name&rdquo;: &ldquo;save_memory&rdquo;, &ldquo;description&rdquo;: &ldquo;重要な情報を記憶に保存&rdquo;, &ldquo;parameters&rdquo;: {&ldquo;type&rdquo;: &ldquo;object&rdquo;, &ldquo;properties&rdquo;: {&ldquo;content&rdquo;: {&ldquo;type&rdquo;: &ldquo;string&rdquo;}, &ldquo;category&rdquo;: {&ldquo;type&rdquo;: &ldquo;string&rdquo;}, &ldquo;importance&rdquo;: {&ldquo;type&rdquo;: &ldquo;integer&rdquo;}}, &ldquo;required&rdquo;: [&ldquo;content&rdquo;, &ldquo;category&rdquo;, &ldquo;importance&rdquo;]}}},
+{&ldquo;type&rdquo;: &ldquo;function&rdquo;, &ldquo;function&rdquo;: {&ldquo;name&rdquo;: &ldquo;search_memory&rdquo;, &ldquo;description&rdquo;: &ldquo;過去の記憶を検索&rdquo;, &ldquo;parameters&rdquo;: {&ldquo;type&rdquo;: &ldquo;object&rdquo;, &ldquo;properties&rdquo;: {&ldquo;query&rdquo;: {&ldquo;type&rdquo;: &ldquo;string&rdquo;}}, &ldquo;required&rdquo;: [&ldquo;query&rdquo;]}}},
+{&ldquo;type&rdquo;: &ldquo;function&rdquo;, &ldquo;function&rdquo;: {&ldquo;name&rdquo;: &ldquo;web_search&rdquo;, &ldquo;description&rdquo;: &ldquo;ネット検索&rdquo;, &ldquo;parameters&rdquo;: {&ldquo;type&rdquo;: &ldquo;object&rdquo;, &ldquo;properties&rdquo;: {&ldquo;query&rdquo;: {&ldquo;type&rdquo;: &ldquo;string&rdquo;}}, &ldquo;required&rdquo;: [&ldquo;query&rdquo;]}}},
+{&ldquo;type&rdquo;: &ldquo;function&rdquo;, &ldquo;function&rdquo;: {&ldquo;name&rdquo;: &ldquo;spotify_open&rdquo;, &ldquo;description&rdquo;: &ldquo;Spotifyを開く&rdquo;, &ldquo;parameters&rdquo;: {&ldquo;type&rdquo;: &ldquo;object&rdquo;, &ldquo;properties&rdquo;: {}}}},
+{&ldquo;type&rdquo;: &ldquo;function&rdquo;, &ldquo;function&rdquo;: {&ldquo;name&rdquo;: &ldquo;browser_open&rdquo;, &ldquo;description&rdquo;: &ldquo;URLを開く&rdquo;, &ldquo;parameters&rdquo;: {&ldquo;type&rdquo;: &ldquo;object&rdquo;, &ldquo;properties&rdquo;: {&ldquo;url&rdquo;: {&ldquo;type&rdquo;: &ldquo;string&rdquo;}}, &ldquo;required&rdquo;: [&ldquo;url&rdquo;]}}},
+]</p>
+<p>def execute_tool(name: str, args: dict, user_id: str) -&gt; str:
+if name == &ldquo;save_memory&rdquo;:
+return memory.save(args[&ldquo;content&rdquo;], args[&ldquo;category&rdquo;], args[&ldquo;importance&rdquo;], user_id)
+elif name == &ldquo;search_memory&rdquo;:
+results = memory.search(args[&ldquo;query&rdquo;], user_id)
+return &ldquo;記憶: &quot; + &quot; / &ldquo;.join([r[&ldquo;content&rdquo;] for r in results]) if results else &ldquo;記憶なし&rdquo;
+elif name == &ldquo;web_search&rdquo;:
+try:
+results = []
+with DDGS() as ddgs:
+for r in ddgs.text(args[&ldquo;query&rdquo;], max_results=5):
+results.append(f&rdquo;- {r[&rsquo;title&rsquo;]}: {r[&lsquo;body&rsquo;][:100]}&rdquo;)
+return &ldquo;\n&rdquo;.join(results) if results else &ldquo;検索結果なし&rdquo;
+except Exception as e:
+return f&quot;検索エラー: {e}&quot;
+elif name == &ldquo;spotify_open&rdquo;:
+subprocess.run([&ldquo;powershell.exe&rdquo;, &ldquo;Start-Process&rdquo;, &ldquo;spotify:&rdquo;])
+return &ldquo;Spotifyを開きました&rdquo;
+elif name == &ldquo;browser_open&rdquo;:
+subprocess.run([&ldquo;powershell.exe&rdquo;, &ldquo;Start-Process&rdquo;, args[&ldquo;url&rdquo;]])
+return f&quot;{args[&lsquo;url&rsquo;]}を開きました&quot;
+return &ldquo;不明なツール&rdquo;</p>
+<p>def sanitize(text: str) -&gt; str:
+return text.encode(&lsquo;utf-8&rsquo;, errors=&lsquo;ignore&rsquo;).decode(&lsquo;utf-8&rsquo;)</p>
+<p>def get_ai_response(user_message: str, user_id: str, user_name: str) -&gt; str:
+&ldquo;&ldquo;&ldquo;AIからの応答を取得&rdquo;&rdquo;&rdquo;
+recent = memory.get_recent(user_id, 5)
+memory_context = &ldquo;\n&rdquo;.join([f&quot;- {m[&lsquo;content&rsquo;]}&quot; for m in recent]) if recent else &ldquo;なし&rdquo;</p>
+<pre><code>system_prompt = f&quot;&quot;&quot;あなたは記憶を持つAIアシスタントです。日本語で回答してください。
+</code></pre>
+<p>現在話しているユーザー: {user_name}
+このユーザーの記憶: {memory_context}
+ツール: save_memory, search_memory, web_search, spotify_open, browser_open&quot;&quot;&quot;</p>
+<pre><code>messages = [
+    {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: system_prompt},
+    {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: sanitize(user_message)}
+]
+
+response = client.chat.completions.create(
+    model=&quot;qwen3-vl-8b&quot;,
+    messages=messages,
+    tools=tools,
+    tool_choice=&quot;auto&quot;,
+    temperature=0.7
+)
+
+assistant_message = response.choices[0].message
+
+# Tool Calls処理
+while assistant_message.tool_calls:
+    messages.append({
+        &quot;role&quot;: &quot;assistant&quot;,
+        &quot;content&quot;: assistant_message.content or &quot;&quot;,
+        &quot;tool_calls&quot;: [{&quot;id&quot;: tc.id, &quot;type&quot;: &quot;function&quot;, &quot;function&quot;: {&quot;name&quot;: tc.function.name, &quot;arguments&quot;: tc.function.arguments}} for tc in assistant_message.tool_calls]
+    })
+    
+    for tc in assistant_message.tool_calls:
+        args = json.loads(tc.function.arguments)
+        print(f&quot;[Tool] {tc.function.name}: {args}&quot;)
+        result = execute_tool(tc.function.name, args, user_id)
+        messages.append({&quot;role&quot;: &quot;tool&quot;, &quot;tool_call_id&quot;: tc.id, &quot;content&quot;: result})
+    
+    response = client.chat.completions.create(
+        model=&quot;qwen3-vl-8b&quot;,
+        messages=messages,
+        tools=tools,
+        tool_choice=&quot;auto&quot;,
+        temperature=0.7
+    )
+    assistant_message = response.choices[0].message
+
+return sanitize(assistant_message.content or &quot;応答なし&quot;)
+</code></pre>
+<h1 id="-discordイベント-">=== Discordイベント ===</h1>
+<p>@bot.event
+async def on_ready():
+print(f&quot;Bot起動: {bot.user}&quot;)
+print(f&quot;記憶数: {memory.count()}&quot;)</p>
+<p>@bot.event
+async def on_message(message):
+# 自分のメッセージは無視
+if message.author == bot.user:
+return</p>
+<pre><code># Botへのメンションか、DMの場合に応答
+if bot.user.mentioned_in(message) or isinstance(message.channel, discord.DMChannel):
+    # メンションを除去
+    user_input = message.content.replace(f&quot;&lt;@{bot.user.id}&gt;&quot;, &quot;&quot;).strip()
+    
+    if not user_input:
+        await message.channel.send(&quot;何かメッセージを送ってください！&quot;)
+        return
+    
+    # ユーザー情報を取得
+    user_id = str(message.author.id)
+    user_name = message.author.display_name
+    
+    # 「考え中」を表示
+    async with message.channel.typing():
+        response = get_ai_response(user_input, user_id, user_name)
+    
+    # 2000文字制限対応
+    if len(response) &gt; 2000:
+        response = response[:1997] + &quot;...&quot;
+    
+    await message.channel.send(response)
+</code></pre>
+<h1 id="-起動-">=== 起動 ===</h1>
+<p>if <strong>name</strong> == &ldquo;<strong>main</strong>&rdquo;:
+print(&ldquo;Discord Bot を起動中&hellip;&rdquo;)
+bot.run(DISCORD_TOKEN)</p>
+<hr>
+<h2 id="step-6-トークンを設定">Step 6: トークンを設定</h2>
+<p>コードの中のこの行を、取得したトークンに置き換えます：</p>
+<p>DISCORD_TOKEN = &ldquo;ここにトークンを貼る&rdquo;
+⚠️ <strong>トークンをGitHubなどに公開しないように注意！</strong></p>
+<hr>
+<h2 id="step-7-実行">Step 7: 実行</h2>
+<p>python discord_bot.py
+以下のように表示されたら成功：</p>
+<p>[Memory] 起動。現在の記憶数: 10
+Discord Bot を起動中&hellip;
+Bot起動: my_agent#2442
+記憶数: 10</p>
+<hr>
+<h2 id="step-8-動作確認">Step 8: 動作確認</h2>
+<p>Discordで試してみましょう。</p>
+<p>方法1: メンション</p>
+<p>サーバーの任意のチャンネルで：</p>
+<p>@MyAgent こんにちは
+方法2: DM</p>
+<p>BotにDM（ダイレクトメッセージ）を送る。</p>
+<p>テスト例</p>
+<p>あなた: 私の名前は田中です
+Bot: 田中さん、はじめまして！覚えておきますね。</p>
+<p>あなた: 私の名前覚えてる？
+Bot: はい、田中さんですね！</p>
+<p>あなた: 今日のニュースを調べて
+Bot: 最新ニュースは&hellip;（検索結果）</p>
+<p>あなた: Spotifyを開いて
+Bot: 🎵 Spotifyを開きました！</p>
+<hr>
+<h3 id="ユーザー別記憶の仕組み">ユーザー別記憶の仕組み</h3>
+<p>重要なポイントがあります。</p>
+<p>このBotは<strong>ユーザーごとに記憶を分離</strong>しています。</p>
+<p>ユーザーA（田中さん）→ Aさん専用の記憶
+ユーザーB（佐藤さん）→ Bさん専用の記憶
+ユーザーC（鈴木さん）→ Cさん専用の記憶
+サーバーに複数人がいても、記憶が混ざりません。</p>
+<h3 id="実装のポイント">実装のポイント</h3>
+<h1 id="discordのユーザーidを取得">DiscordのユーザーIDを取得</h1>
+<p>user_id = str(message.author.id)</p>
+<h1 id="ユーザーidを記憶の保存検索に渡す">ユーザーIDを記憶の保存・検索に渡す</h1>
+<p>memory.save(content, category, importance, user_id)
+memory.search(query, user_id)
+DiscordのユーザーIDは一意なので、これをキーにして記憶を分離しています。</p>
+<hr>
+<h3 id="スマホから使う">スマホから使う</h3>
+<ul>
+<li>
+<p>スマホに<strong>Discordアプリ</strong>をインストール</p>
+</li>
+<li>
+<p>同じアカウントでログイン</p>
+</li>
+<li>
+<p>BotにDMを送る</p>
+</li>
+</ul>
+<p>これで、外出先からでも自宅のエージェントと会話できます！</p>
+<hr>
+<h2 id="セキュリティについて">セキュリティについて</h2>
+<h3 id="discord-bot-を運用する際の注意点">Discord Bot を運用する際の注意点：</h3>
+<p><img src="/assets/n9d284bbacf3d_1769561806-DyuU80g9Az2bd1LVaxjrZwRB.png" alt="">
+**</p>
+<h3 id="より安全にするなら環境変数を使う方法">より安全にするなら、環境変数を使う方法：</h3>
+<p>import os
+DISCORD_TOKEN = os.environ.get(&ldquo;DISCORD_TOKEN&rdquo;)
+export DISCORD_TOKEN=&ldquo;あなたのトークン&rdquo;
+python discord_bot.py</p>
+<hr>
+<h3 id="現在のファイル構成">現在のファイル構成</h3>
+<p>~/my-agent/
+├── venv/
+├── agent.py           # ターミナル版エージェント
+├── discord_bot.py     # Discord Bot版
+├── memory_system.py   # 記憶システム（ユーザー別対応）
+├── memories/          # ChromaDBデータ
+└── test_memory.py</p>
+<hr>
+<h3 id="まとめ">まとめ</h3>
+<h3 id="今回学んだこと">今回学んだこと：</h3>
+<p><img src="/assets/n9d284bbacf3d_1769561840-aTd1DMfj6Awb0X3sFNVhSWpQ.png" alt="">
+**
+これで、スマホからいつでもエージェントを使えるようになりました！</p>
+<hr>
+<h2 id="付録トラブルシューティング">付録：トラブルシューティング</h2>
+<h3 id="botがオンラインにならない">Botがオンラインにならない</h3>
+<ul>
+<li>
+<p>トークンが正しいか確認</p>
+</li>
+<li>
+<p>MESSAGE CONTENT INTENT がONか確認</p>
+</li>
+<li>
+<p>ファイアウォールでブロックされていないか確認</p>
+</li>
+</ul>
+<h3 id="メッセージに反応しない">メッセージに反応しない</h3>
+<ul>
+<li>
+<p>メンションしているか確認（@BotName メッセージ）</p>
+</li>
+<li>
+<p>DMで試してみる</p>
+</li>
+<li>
+<p>ターミナルにエラーが出ていないか確認</p>
+</li>
+</ul>
+<h3 id="lm-studioに接続できない">LM Studioに接続できない</h3>
+<ul>
+<li>
+<p>LM Studioが起動しているか確認</p>
+</li>
+<li>
+<p>「Serve on Local Network」がONか確認</p>
+</li>
+<li>
+<p>IPアドレスが正しいか確認</p>
+</li>
+</ul>
+<hr>
+<p><a href="https://amzn.to/4ahrcoi">https://amzn.to/4ahrcoi</a></p>
+<p><a href="https://amzn.to/3ZDku5O">https://amzn.to/3ZDku5O</a></p>
+<ul class="pa0">
+  
+</ul>
+
+      
+    </div></article>
+
+    </main>
+    <footer class="bg-black bottom-0 w-100 pa3" role="contentinfo">
+  <div class="flex justify-between">
+  <a class="f4 fw4 hover-white white-70 dn dib-ns pv2 ph3 no-underline" href="https://example.github.io/my-blog/" >
+    &copy;  AIと対話する愚者 2026 
+  </a>
+    <div><div class="ananke-socials"></div>
+</div>
+  </div>
+</footer>
+
+  </body>
+</html>

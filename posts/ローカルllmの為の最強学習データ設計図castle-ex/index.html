@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    
+    <title>ローカルLLMの為の最強学習データ設計図：CASTLE-EX | AIと対話する愚者</title>
+    <meta name="viewport" content="width=device-width,minimum-scale=1">
+    <meta name="description" content="
+**
+https://note.com/jazzy_dill8804/n/n5a20accbf34c
+はじめに —— この設計図が生まれるまで
+この記事で紹介するCASTLE-EXフレームワークは、一夜にして生まれたものではありません。
+Claude Opus と私が行ってきた対話、実験、検証、そして失敗の積み重ねから結晶化した知見です。
+
+1. 表象空間の平坦化問題（GFI: Geometric Flatness Issue）
+Forward-Forward学習やGoodness関数の研究から、LLMの内部表現が「平坦」になりやすいという知見を得ました。これは、概念間の関係性が適切に分離されないことを意味します。
+2. 認知能力の相互依存性
+Large Emotional World Model（LEWM）などの論文
+感情情報を除去すると、感情タスクだけでなく、論理タスクや知識タスクの性能も低下する
+**
+これは、人間の認知において感情・論理・文脈が独立ではなく、相互に強化し合っていることを示唆しています。
+3. 学習順序の影響
+12星座学習データの研究から、基礎概念を先に学習しないと上位概念が正しく獲得されないことを確認しました。「足し算を知らずに微分は学べない」のと同じです。
+4. 正例と負例のバランス
+対照学習の原理から、「正しい例」だけでなく「間違った例」も同時に学習することの重要性。これにより概念の境界が明確になります。
+
+既存のアプローチの限界
+多くの学習データ設計は、単一の軸に焦点を当てています：
+
+
+論理重視: 推論チェーン、数学的証明
+
+
+知識重視: 事実のQ&amp;A、エンティティ情報
+
+
+感情重視: 感情分類、センチメント分析
+
+
+しかし、人間の認知はこれらが同時に、相互作用しながら機能しています。
+「上司が『いい提案だね』と言った」という文を理解するには：
+
+
+論理: 提案の内容を評価している
+
+
+感情: ポジティブな評価語が使われている
+
+
+文脈: 声のトーン、表情、その場の状況、言った人との関係性
+
+
+これらを別々に学習しても、統合的な理解には至りません。
+
+CASTLE-EXの核心
+このフレームワークは、3つの軸を最初から統合して学習データを設計します：
+従来: 論理 → 感情 → 文脈（別々に学習）
+CASTLE-EX: 論理 × 感情 × 文脈（統合して学習）
+具体的には：
+
+
+基盤層（Layer 0-2）: 論理・関係の基礎を固める
+
+
+感情・文脈層（Layer 3-4）: 各軸の基本パターンを学習
+
+
+統合層（Layer 5-6）: 3軸を組み合わせた複合理解">
+    <meta name="generator" content="Hugo 0.147.0">
+    
+    
+    
+      <meta name="robots" content="index, follow">
+    
+    
+
+    
+<link rel="stylesheet" href="/my-blog/ananke/css/main.min.d05fb5f317fcf33b3a52936399bdf6f47dc776516e1692e412ec7d76f4a5faa2.css" >
+
+
+
+
+    
+
+
+    
+      
+
+    
+
+    
+
+    
+      <link rel="canonical" href="https://example.github.io/my-blog/posts/%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABllm%E3%81%AE%E7%82%BA%E3%81%AE%E6%9C%80%E5%BC%B7%E5%AD%A6%E7%BF%92%E3%83%87%E3%83%BC%E3%82%BF%E8%A8%AD%E8%A8%88%E5%9B%B3castle-ex/">
+    
+
+    
+    
+    <meta property="og:url" content="https://example.github.io/my-blog/posts/%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABllm%E3%81%AE%E7%82%BA%E3%81%AE%E6%9C%80%E5%BC%B7%E5%AD%A6%E7%BF%92%E3%83%87%E3%83%BC%E3%82%BF%E8%A8%AD%E8%A8%88%E5%9B%B3castle-ex/">
+  <meta property="og:site_name" content="AIと対話する愚者">
+  <meta property="og:title" content="ローカルLLMの為の最強学習データ設計図：CASTLE-EX">
+  <meta property="og:description" content="** https://note.com/jazzy_dill8804/n/n5a20accbf34c
+はじめに —— この設計図が生まれるまで この記事で紹介するCASTLE-EXフレームワークは、一夜にして生まれたものではありません。
+Claude Opus と私が行ってきた対話、実験、検証、そして失敗の積み重ねから結晶化した知見です。
+1. 表象空間の平坦化問題（GFI: Geometric Flatness Issue） Forward-Forward学習やGoodness関数の研究から、LLMの内部表現が「平坦」になりやすいという知見を得ました。これは、概念間の関係性が適切に分離されないことを意味します。
+2. 認知能力の相互依存性 Large Emotional World Model（LEWM）などの論文 感情情報を除去すると、感情タスクだけでなく、論理タスクや知識タスクの性能も低下する
+** これは、人間の認知において感情・論理・文脈が独立ではなく、相互に強化し合っていることを示唆しています。
+3. 学習順序の影響 12星座学習データの研究から、基礎概念を先に学習しないと上位概念が正しく獲得されないことを確認しました。「足し算を知らずに微分は学べない」のと同じです。
+4. 正例と負例のバランス 対照学習の原理から、「正しい例」だけでなく「間違った例」も同時に学習することの重要性。これにより概念の境界が明確になります。
+既存のアプローチの限界 多くの学習データ設計は、単一の軸に焦点を当てています：
+論理重視: 推論チェーン、数学的証明
+知識重視: 事実のQ&amp;A、エンティティ情報
+感情重視: 感情分類、センチメント分析
+しかし、人間の認知はこれらが同時に、相互作用しながら機能しています。
+「上司が『いい提案だね』と言った」という文を理解するには：
+論理: 提案の内容を評価している
+感情: ポジティブな評価語が使われている
+文脈: 声のトーン、表情、その場の状況、言った人との関係性
+これらを別々に学習しても、統合的な理解には至りません。
+CASTLE-EXの核心 このフレームワークは、3つの軸を最初から統合して学習データを設計します：
+従来: 論理 → 感情 → 文脈（別々に学習） CASTLE-EX: 論理 × 感情 × 文脈（統合して学習） 具体的には：
+基盤層（Layer 0-2）: 論理・関係の基礎を固める
+感情・文脈層（Layer 3-4）: 各軸の基本パターンを学習
+統合層（Layer 5-6）: 3軸を組み合わせた複合理解">
+  <meta property="og:locale" content="ja">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2026-01-16T16:08:28+09:00">
+    <meta property="article:modified_time" content="2026-01-16T16:08:28+09:00">
+
+  <meta itemprop="name" content="ローカルLLMの為の最強学習データ設計図：CASTLE-EX">
+  <meta itemprop="description" content="** https://note.com/jazzy_dill8804/n/n5a20accbf34c
+はじめに —— この設計図が生まれるまで この記事で紹介するCASTLE-EXフレームワークは、一夜にして生まれたものではありません。
+Claude Opus と私が行ってきた対話、実験、検証、そして失敗の積み重ねから結晶化した知見です。
+1. 表象空間の平坦化問題（GFI: Geometric Flatness Issue） Forward-Forward学習やGoodness関数の研究から、LLMの内部表現が「平坦」になりやすいという知見を得ました。これは、概念間の関係性が適切に分離されないことを意味します。
+2. 認知能力の相互依存性 Large Emotional World Model（LEWM）などの論文 感情情報を除去すると、感情タスクだけでなく、論理タスクや知識タスクの性能も低下する
+** これは、人間の認知において感情・論理・文脈が独立ではなく、相互に強化し合っていることを示唆しています。
+3. 学習順序の影響 12星座学習データの研究から、基礎概念を先に学習しないと上位概念が正しく獲得されないことを確認しました。「足し算を知らずに微分は学べない」のと同じです。
+4. 正例と負例のバランス 対照学習の原理から、「正しい例」だけでなく「間違った例」も同時に学習することの重要性。これにより概念の境界が明確になります。
+既存のアプローチの限界 多くの学習データ設計は、単一の軸に焦点を当てています：
+論理重視: 推論チェーン、数学的証明
+知識重視: 事実のQ&amp;A、エンティティ情報
+感情重視: 感情分類、センチメント分析
+しかし、人間の認知はこれらが同時に、相互作用しながら機能しています。
+「上司が『いい提案だね』と言った」という文を理解するには：
+論理: 提案の内容を評価している
+感情: ポジティブな評価語が使われている
+文脈: 声のトーン、表情、その場の状況、言った人との関係性
+これらを別々に学習しても、統合的な理解には至りません。
+CASTLE-EXの核心 このフレームワークは、3つの軸を最初から統合して学習データを設計します：
+従来: 論理 → 感情 → 文脈（別々に学習） CASTLE-EX: 論理 × 感情 × 文脈（統合して学習） 具体的には：
+基盤層（Layer 0-2）: 論理・関係の基礎を固める
+感情・文脈層（Layer 3-4）: 各軸の基本パターンを学習
+統合層（Layer 5-6）: 3軸を組み合わせた複合理解">
+  <meta itemprop="datePublished" content="2026-01-16T16:08:28+09:00">
+  <meta itemprop="dateModified" content="2026-01-16T16:08:28+09:00">
+  <meta itemprop="wordCount" content="4268">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ローカルLLMの為の最強学習データ設計図：CASTLE-EX">
+  <meta name="twitter:description" content="** https://note.com/jazzy_dill8804/n/n5a20accbf34c
+はじめに —— この設計図が生まれるまで この記事で紹介するCASTLE-EXフレームワークは、一夜にして生まれたものではありません。
+Claude Opus と私が行ってきた対話、実験、検証、そして失敗の積み重ねから結晶化した知見です。
+1. 表象空間の平坦化問題（GFI: Geometric Flatness Issue） Forward-Forward学習やGoodness関数の研究から、LLMの内部表現が「平坦」になりやすいという知見を得ました。これは、概念間の関係性が適切に分離されないことを意味します。
+2. 認知能力の相互依存性 Large Emotional World Model（LEWM）などの論文 感情情報を除去すると、感情タスクだけでなく、論理タスクや知識タスクの性能も低下する
+** これは、人間の認知において感情・論理・文脈が独立ではなく、相互に強化し合っていることを示唆しています。
+3. 学習順序の影響 12星座学習データの研究から、基礎概念を先に学習しないと上位概念が正しく獲得されないことを確認しました。「足し算を知らずに微分は学べない」のと同じです。
+4. 正例と負例のバランス 対照学習の原理から、「正しい例」だけでなく「間違った例」も同時に学習することの重要性。これにより概念の境界が明確になります。
+既存のアプローチの限界 多くの学習データ設計は、単一の軸に焦点を当てています：
+論理重視: 推論チェーン、数学的証明
+知識重視: 事実のQ&amp;A、エンティティ情報
+感情重視: 感情分類、センチメント分析
+しかし、人間の認知はこれらが同時に、相互作用しながら機能しています。
+「上司が『いい提案だね』と言った」という文を理解するには：
+論理: 提案の内容を評価している
+感情: ポジティブな評価語が使われている
+文脈: 声のトーン、表情、その場の状況、言った人との関係性
+これらを別々に学習しても、統合的な理解には至りません。
+CASTLE-EXの核心 このフレームワークは、3つの軸を最初から統合して学習データを設計します：
+従来: 論理 → 感情 → 文脈（別々に学習） CASTLE-EX: 論理 × 感情 × 文脈（統合して学習） 具体的には：
+基盤層（Layer 0-2）: 論理・関係の基礎を固める
+感情・文脈層（Layer 3-4）: 各軸の基本パターンを学習
+統合層（Layer 5-6）: 3軸を組み合わせた複合理解">
+
+      
+      
+    
+	
+  </head><body class="ma0 avenir bg-near-white production is-page is-page page-ローカルllmの為の最強学習データ設計図：castle-ex">
+    
+   
+  
+
+  <header>
+    <div class="bg-black">
+      <nav class="pv3 ph3 ph4-ns" role="navigation">
+  <div class="flex-l center items-center justify-between">
+    <a href="/my-blog/" class="f3 fw2 hover-white white-90 dib no-underline">
+      
+        AIと対話する愚者
+      
+    </a>
+    <div class="flex-l items-center">
+      
+
+      
+        <ul class="pl0 mr3">
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/" title="ホーム page">
+              ホーム
+            </a>
+          </li>
+          
+          <li class="list f5 f4-ns fw4 dib pr3">
+            <a class="hover-white white-90 no-underline" href="/my-blog/posts/" title="記事一覧 page">
+              記事一覧
+            </a>
+          </li>
+          
+        </ul>
+      
+      <div class="ananke-socials"></div>
+
+    </div>
+  </div>
+</nav>
+
+    </div>
+  </header>
+
+
+
+    <main class="pb7" role="main">
+      
+  
+
+  <article class="page-ローカルllmの為の最強学習データ設計図：castle-ex flex-l mw7 center ph3 flex-wrap justify-between">
+    <header class="mt4 w-100">
+      <aside class="instapaper_ignoref b helvetica tracked ttu">
+          
+        Posts
+      </aside><div id="sharing" class="mt3 ananke-socials"></div>
+<h1 class="f1 athelas mt3 mb1">ローカルLLMの為の最強学習データ設計図：CASTLE-EX</h1>
+      
+      
+      
+      <time class="f6 mv4 dib tracked" datetime="2026-01-16T16:08:28+09:00">January 16, 2026</time>
+      
+
+      
+      
+    </header>
+    <div class="nested-copy-line-height lh-copy serif f4 nested-links mid-gray pr4-l w-100-l"><p><img src="/assets/n940b754772cd_fa14ded3f161180c2ec292299b3e5fdd.png" alt="">
+**
+<a href="https://note.com/jazzy_dill8804/n/n5a20accbf34c">https://note.com/jazzy_dill8804/n/n5a20accbf34c</a></p>
+<h2 id="はじめに--この設計図が生まれるまで">はじめに —— この設計図が生まれるまで</h2>
+<p>この記事で紹介するCASTLE-EXフレームワークは、一夜にして生まれたものではありません。</p>
+<p>Claude Opus と私が行ってきた<strong>対話、実験、検証、そして失敗</strong>の積み重ねから結晶化した知見です。</p>
+<hr>
+<h3 id="1-表象空間の平坦化問題gfi-geometric-flatness-issue">1. 表象空間の平坦化問題（GFI: Geometric Flatness Issue）</h3>
+<p>Forward-Forward学習やGoodness関数の研究から、LLMの内部表現が「平坦」になりやすいという知見を得ました。これは、概念間の関係性が適切に分離されないことを意味します。</p>
+<h3 id="2-認知能力の相互依存性">2. 認知能力の相互依存性</h3>
+<h3 id="large-emotional-world-modellewmなどの論文">Large Emotional World Model（LEWM）などの論文</h3>
+<p><strong>感情情報を除去すると、感情タスクだけでなく、論理タスクや知識タスクの性能も低下する</strong></p>
+<p>**
+これは、人間の認知において感情・論理・文脈が独立ではなく、相互に強化し合っていることを示唆しています。</p>
+<h3 id="3-学習順序の影響">3. 学習順序の影響</h3>
+<p>12星座学習データの研究から、基礎概念を先に学習しないと上位概念が正しく獲得されないことを確認しました。「足し算を知らずに微分は学べない」のと同じです。</p>
+<h3 id="4-正例と負例のバランス">4. 正例と負例のバランス</h3>
+<p>対照学習の原理から、「正しい例」だけでなく「間違った例」も同時に学習することの重要性。これにより概念の境界が明確になります。</p>
+<hr>
+<h3 id="既存のアプローチの限界">既存のアプローチの限界</h3>
+<p>多くの学習データ設計は、<strong>単一の軸</strong>に焦点を当てています：</p>
+<ul>
+<li>
+<p><strong>論理重視</strong>: 推論チェーン、数学的証明</p>
+</li>
+<li>
+<p><strong>知識重視</strong>: 事実のQ&amp;A、エンティティ情報</p>
+</li>
+<li>
+<p><strong>感情重視</strong>: 感情分類、センチメント分析</p>
+</li>
+</ul>
+<p>しかし、人間の認知はこれらが<strong>同時に</strong>、<strong>相互作用しながら</strong>機能しています。</p>
+<p>「上司が『いい提案だね』と言った」という文を理解するには：</p>
+<ul>
+<li>
+<p><strong>論理</strong>: 提案の内容を評価している</p>
+</li>
+<li>
+<p><strong>感情</strong>: ポジティブな評価語が使われている</p>
+</li>
+<li>
+<p><strong>文脈</strong>: 声のトーン、表情、その場の状況、言った人との関係性</p>
+</li>
+</ul>
+<p>これらを<strong>別々に</strong>学習しても、統合的な理解には至りません。</p>
+<hr>
+<h3 id="castle-exの核心">CASTLE-EXの核心</h3>
+<p>このフレームワークは、<strong>3つの軸を最初から統合して</strong>学習データを設計します：</p>
+<p>従来: 論理 → 感情 → 文脈（別々に学習）
+CASTLE-EX: 論理 × 感情 × 文脈（統合して学習）
+具体的には：</p>
+<ul>
+<li>
+<p><strong>基盤層（Layer 0-2）</strong>: 論理・関係の基礎を固める</p>
+</li>
+<li>
+<p><strong>感情・文脈層（Layer 3-4）</strong>: 各軸の基本パターンを学習</p>
+</li>
+<li>
+<p><strong>統合層（Layer 5-6）</strong>: 3軸を組み合わせた複合理解</p>
+</li>
+</ul>
+<p>これにより、「泣きながら『大丈夫』と言う人」を見て、言葉ではなく本当の状態を理解できるモデルを目指します。</p>
+<hr>
+<h3 id="この設計図の位置づけ">この設計図の位置づけ</h3>
+<p>CASTLE-EXは<strong>完成品ではなく、設計図</strong>です。</p>
+<p>私たちが検証してきた知見を体系化し、「こう作れば上手くいくはず」という仮説を具体的なデータ形式に落とし込んだものです。</p>
+<p>実際にこの設計に基づいてデータを作成し、学習させ、評価する——そのサイクルを回す中で、さらに改良されていくものだと考えています。</p>
+<p>この記事では、設計の背景にある理論、具体的なデータ構造、そして実装のガイドラインを公開します。</p>
+<p><strong>なぜ公開するのか？</strong></p>
+<p>LLMの「真の理解」という課題は、一人や一チームで解決できる規模ではないからです。この設計図が誰かのヒントになり、批判や改良を受けて進化していくことを期待しています。</p>
+<hr>
+<h3 id="想定読者">想定読者</h3>
+<ul>
+<li>
+<p>LLMの学習データに関わる研究者・エンジニア</p>
+</li>
+<li>
+<p>LLMの認知能力に興味がある人</p>
+</li>
+<li>
+<p>「なぜLLMは○○ができないのか」を考えたことがある人</p>
+</li>
+<li>
+<p>自分でカスタムモデルを作りたいと考えている人</p>
+</li>
+</ul>
+<hr>
+<p>それでは、CASTLE-EXフレームワークの詳細に入っていきましょう。</p>
+<hr>
+<h2 id="最強の学習データ設計図">最強の学習データ設計図</h2>
+<h2 id="統合フレームワークcastleアーキテクチャ">統合フレームワーク：「CASTLE」アーキテクチャ</h2>
+<p><strong>C</strong>ausal（因果）・<strong>A</strong>nchored（基盤固定）・<strong>S</strong>tructured（構造化）・<strong>T</strong>iered（階層化）・<strong>L</strong>inear-separable（線形分離可能）・<strong>E</strong>quilibrium（均衡）</p>
+<hr>
+<h2 id="第1部データ構造の設計原則">第1部：データ構造の設計原則</h2>
+<h3 id="11-基本データ単位因果タプル形式">1.1 基本データ単位：「因果タプル」形式</h3>
+<p>⟨(状態₀, 感情/文脈₀), 行動/操作, (状態₁, 感情/文脈₁)⟩⟨(状態₀, 感情/文脈₀), 行動/操作, (状態₁, 感情/文脈₁)⟩<strong>具体例：</strong></p>
+<p>// レベル1：最も基礎的
+{&ldquo;input&rdquo;: &ldquo;1 + 1 = ?&rdquo;, &ldquo;output&rdquo;: &ldquo;2&rdquo;}</p>
+<p>// レベル2：状態変化を含む
+{&ldquo;input&rdquo;: &ldquo;水 → 冷やす → ?&rdquo;, &ldquo;output&rdquo;: &ldquo;氷。液体から固体への状態変化。&rdquo;}</p>
+<p>// レベル3：因果+感情を含む
+{&ldquo;input&rdquo;: &ldquo;試験に落ちた(悲しい) → 勉強する → ?&rdquo;, &ldquo;output&rdquo;: &ldquo;知識が増える(自信)。失敗が動機となり成長につながる。&rdquo;}// レベル1：最も基礎的
+{&ldquo;input&rdquo;: &ldquo;1 + 1 = ?&rdquo;, &ldquo;output&rdquo;: &ldquo;2&rdquo;}</p>
+<p>// レベル2：状態変化を含む
+{&ldquo;input&rdquo;: &ldquo;水 → 冷やす → ?&rdquo;, &ldquo;output&rdquo;: &ldquo;氷。液体から固体への状態変化。&rdquo;}</p>
+<p>// レベル3：因果+感情を含む
+{&ldquo;input&rdquo;: &ldquo;試験に落ちた(悲しい) → 勉強する → ?&rdquo;, &ldquo;output&rdquo;: &ldquo;知識が増える(自信)。失敗が動機となり成長につながる。&rdquo;}### 1.2 対比ペア構造（Forward-Forward原則）
+すべてのデータに「正例」と「負例」のペアを用意：</p>
+<p><img src="/assets/n940b754772cd_1768545111-FS7iU3LqpWl9TzmgQ2tIYyOD.png" alt="">
+**</p>
+<hr>
+<h2 id="第2部階層化カリキュラム学習順序">第2部：階層化カリキュラム（学習順序）</h2>
+<h3 id="epiplexityの第2パラドックスに基づく5層カリキュラム">Epiplexityの第2パラドックスに基づく「5層カリキュラム」</h3>
+<p>Layer 0: 公理層（Axiom Layer）
+↓ 完全習得後
+Layer 1: 操作層（Operation Layer）
+↓ 完全習得後
+Layer 2: 関係層（Relation Layer）
+↓ 完全習得後
+Layer 3: 因果層（Causal Layer）
+↓ 完全習得後
+Layer 4: 統合層（Integration Layer）Layer 0: 公理層（Axiom Layer）
+↓ 完全習得後
+Layer 1: 操作層（Operation Layer）
+↓ 完全習得後
+Layer 2: 関係層（Relation Layer）
+↓ 完全習得後
+Layer 3: 因果層（Causal Layer）
+↓ 完全習得後
+Layer 4: 統合層（Integration Layer）### 各層の詳細設計
+<strong>Layer 0: 公理層（全体の15-20%）</strong></p>
+<p>目的：表現空間の「平坦な基盤」を構築（GFI原則）</p>
+<p>**
+【同一性公理】
+A = A → 同じ
+あ = あ → 同じ
+🔴 = 🔴 → 同じ
+1 = 1 → 同じ
+犬 = 犬 → 同じ</p>
+<p>【差異公理】
+A = B → 違う
+あ = い → 違う
+🔴 = 🔵 → 違う
+1 = 2 → 違う
+犬 = 猫 → 違う</p>
+<p>【存在公理】
+りんごがある → 存在する
+何もない箱 → 空【同一性公理】
+A = A → 同じ
+あ = あ → 同じ
+🔴 = 🔴 → 同じ
+1 = 1 → 同じ
+犬 = 犬 → 同じ</p>
+<p>【差異公理】
+A = B → 違う
+あ = い → 違う
+🔴 = 🔵 → 違う
+1 = 2 → 違う
+犬 = 猫 → 違う</p>
+<p>【存在公理】
+りんごがある → 存在する
+何もない箱 → 空<strong>設計根拠：</strong></p>
+<ul>
+<li>
+<p>Round2_v2で効果が実証された基礎パターン</p>
+</li>
+<li>
+<p>Self-Awareness論文：ドメイン固有の線形特徴の土台</p>
+</li>
+<li>
+<p>GFI論文：平坦な表現空間が汎化性能を決定</p>
+</li>
+</ul>
+<p><strong>Layer 1: 操作層（全体の20-25%）</strong></p>
+<p>目的：基本的な変換操作の習得</p>
+<p>**
+【算術操作】
+1 + 1 = ? → 2
+5 - 3 = ? → 2
+2 × 3 = ? → 6
+10 ÷ 2 = ? → 5</p>
+<p>【論理操作】
+真 AND 真 → 真
+真 AND 偽 → 偽
+NOT 真 → 偽</p>
+<p>【集合操作】
+犬 ⊂ 動物 → はい
+動物 ⊂ 犬 → いいえ
+りんご ∈ 果物 → はい</p>
+<p>【変換操作】
+大きい ↔ ? → 小さい
+熱い ↔ ? → 冷たい
+増える ↔ ? → 減る【算術操作】
+1 + 1 = ? → 2
+5 - 3 = ? → 2
+2 × 3 = ? → 6
+10 ÷ 2 = ? → 5</p>
+<p>【論理操作】
+真 AND 真 → 真
+真 AND 偽 → 偽
+NOT 真 → 偽</p>
+<p>【集合操作】
+犬 ⊂ 動物 → はい
+動物 ⊂ 犬 → いいえ
+りんご ∈ 果物 → はい</p>
+<p>【変換操作】
+大きい ↔ ? → 小さい
+熱い ↔ ? → 冷たい
+増える ↔ ? → 減る<strong>設計根拠：</strong></p>
+<ul>
+<li>
+<p>Forward-Forward：明確なgoodness判定が可能な操作</p>
+</li>
+<li>
+<p>Equilibrium論文：正例/負例のバランス</p>
+</li>
+</ul>
+<p><strong>Layer 2: 関係層（全体の20-25%）</strong></p>
+<p>目的：要素間の関係パターンの習得</p>
+<p>**
+【順序関係】
+A &gt; B, B &gt; C → A &gt; C（推移律）
+1 → 2 → 3 → ? → 4
+月曜 → 火曜 → ? → 水曜</p>
+<p>【比較関係】
+象 と 蟻 どっちが大きい → 象
+山 と 丘 どっちが高い → 山
+1年 と 1日 どっちが長い → 1年</p>
+<p>【包含関係】
+犬 → 動物 → 生物 → 存在
+りんご → 果物 → 食べ物 → 物質</p>
+<p>【類推関係】
+太陽 : 昼 = 月 : ? → 夜
+目 : 見る = 耳 : ? → 聞く
+鳥 : 空 = 魚 : ? → 水【順序関係】
+A &gt; B, B &gt; C → A &gt; C（推移律）
+1 → 2 → 3 → ? → 4
+月曜 → 火曜 → ? → 水曜</p>
+<p>【比較関係】
+象 と 蟻 どっちが大きい → 象
+山 と 丘 どっちが高い → 山
+1年 と 1日 どっちが長い → 1年</p>
+<p>【包含関係】
+犬 → 動物 → 生物 → 存在
+りんご → 果物 → 食べ物 → 物質</p>
+<p>【類推関係】
+太陽 : 昼 = 月 : ? → 夜
+目 : 見る = 耳 : ? → 聞く
+鳥 : 空 = 魚 : ? → 水<strong>設計根拠：</strong></p>
+<ul>
+<li>
+<p>DEMOCRITUS：関係三つ組の抽出</p>
+</li>
+<li>
+<p>Physics Steering：概念の線形分離可能性</p>
+</li>
+</ul>
+<p><strong>Layer 3: 因果層（全体の20-25%）</strong></p>
+<p>目的：原因→結果の因果構造の習得</p>
+<p>**
+【単純因果】
+雨が降る → ? → 地面が濡れる
+火をつける → ? → 熱くなる
+勉強する → ? → 知識が増える</p>
+<p>【因果連鎖】
+種を蒔く → 芽が出る → 成長する → 花が咲く → 実がなる
+食べる → 消化する → 栄養吸収 → エネルギー生成</p>
+<p>【条件付き因果】
+もし雨なら → 傘が必要
+もし火があるなら → 暖まれる
+もし努力するなら → 成長できる</p>
+<p>【逆因果・反事実】
+地面が濡れている → 原因は? → 雨、散水、露など複数可能
+もし重力がなかったら → りんごは? → 落ちない【単純因果】
+雨が降る → ? → 地面が濡れる
+火をつける → ? → 熱くなる
+勉強する → ? → 知識が増える</p>
+<p>【因果連鎖】
+種を蒔く → 芽が出る → 成長する → 花が咲く → 実がなる
+食べる → 消化する → 栄養吸収 → エネルギー生成</p>
+<p>【条件付き因果】
+もし雨なら → 傘が必要
+もし火があるなら → 暖まれる
+もし努力するなら → 成長できる</p>
+<p>【逆因果・反事実】
+地面が濡れている → 原因は? → 雨、散水、露など複数可能
+もし重力がなかったら → りんごは? → 落ちない<strong>設計根拠：</strong></p>
+<ul>
+<li>
+<p>LEWM：感情→行動の因果構造</p>
+</li>
+<li>
+<p>DEMOCRITUS：因果タプルの明示的抽出</p>
+</li>
+</ul>
+<p><strong>Layer 4: 統合層（全体の15-20%）</strong></p>
+<p>目的：複合的な推論と自己認識の習得</p>
+<p>**
+【複合推論】
+A→B, B→C, C→D, D→E。AからEは何段階? → 4段階
+すべての犬は動物、すべての動物は生物 → すべての犬は生物</p>
+<p>【メタ認知】
+「この文は偽である」→ パラドックス、自己言及の矛盾
+「すべての規則には例外がある」→ この規則自体にも例外があるか?</p>
+<p>【視点変換】
+私があなたに本を渡した → あなたの視点では? → あなたが私から本を受け取った
+太陽から見た地球 → 青い小さな惑星</p>
+<p>【創発・統合】
+1 + 1 = 2、でも時々 1 + 1 &gt; 2 → 創発（協力、相乗効果）
+水素 + 酸素 → 水（新しい性質の出現）【複合推論】
+A→B, B→C, C→D, D→E。AからEは何段階? → 4段階
+すべての犬は動物、すべての動物は生物 → すべての犬は生物</p>
+<p>【メタ認知】
+「この文は偽である」→ パラドックス、自己言及の矛盾
+「すべての規則には例外がある」→ この規則自体にも例外があるか?</p>
+<p>【視点変換】
+私があなたに本を渡した → あなたの視点では? → あなたが私から本を受け取った
+太陽から見た地球 → 青い小さな惑星</p>
+<p>【創発・統合】
+1 + 1 = 2、でも時々 1 + 1 &gt; 2 → 創発（協力、相乗効果）
+水素 + 酸素 → 水（新しい性質の出現）<strong>設計根拠：</strong></p>
+<ul>
+<li>
+<p>Self-Awareness：行動的自己認識の誘導</p>
+</li>
+<li>
+<p>PhysMaster/LANDAU：検証済みトレースの統合</p>
+</li>
+</ul>
+<hr>
+<h2 id="第3部データ配分と反復設計">第3部：データ配分と反復設計</h2>
+<h3 id="31-推奨データ配分">3.1 推奨データ配分</h3>
+<p>総データ量を N とした場合：</p>
+<p>Layer 0 (公理層):     0.15N - 0.20N  ← 最重要基盤
+Layer 1 (操作層):     0.20N - 0.25N
+Layer 2 (関係層):     0.20N - 0.25N
+Layer 3 (因果層):     0.20N - 0.25N
+Layer 4 (統合層):     0.15N - 0.20N</p>
+<p>【重複・強化データ】</p>
+<ul>
+<li>各層の正例/負例ペア: 1:1の比率</li>
+<li>困難な概念: 3-5回の変奏（異なる表現で同じ概念）総データ量を N とした場合：</li>
+</ul>
+<p>Layer 0 (公理層):     0.15N - 0.20N  ← 最重要基盤
+Layer 1 (操作層):     0.20N - 0.25N
+Layer 2 (関係層):     0.20N - 0.25N
+Layer 3 (因果層):     0.20N - 0.25N
+Layer 4 (統合層):     0.15N - 0.20N</p>
+<p>【重複・強化データ】</p>
+<ul>
+<li>各層の正例/負例ペア: 1:1の比率</li>
+<li>困難な概念: 3-5回の変奏（異なる表現で同じ概念）### 3.2 反復強化パターン（Spaced Repetition）
+エポック1-3:   Layer 0 のみ（100%）
+エポック4-6:   Layer 0 (40%) + Layer 1 (60%)
+エポック7-9:   Layer 0 (20%) + Layer 1 (30%) + Layer 2 (50%)
+エポック10-12: Layer 0 (10%) + Layer 1 (20%) + Layer 2 (30%) + Layer 3 (40%)
+エポック13+:   全層混合（各層の比率を維持しつつランダム化）エポック1-3:   Layer 0 のみ（100%）
+エポック4-6:   Layer 0 (40%) + Layer 1 (60%)
+エポック7-9:   Layer 0 (20%) + Layer 1 (30%) + Layer 2 (50%)
+エポック10-12: Layer 0 (10%) + Layer 1 (20%) + Layer 2 (30%) + Layer 3 (40%)
+エポック13+:   全層混合（各層の比率を維持しつつランダム化）### 3.3 回答長の設計
+Layer 0: 1-5文字（「同じ」「違う」「2」）
+Layer 1: 5-15文字（「2。足し算の結果。」）
+Layer 2: 15-40文字（「A &gt; C。推移律により導かれる。」）
+Layer 3: 40-80文字（因果の説明を含む）
+Layer 4: 80-150文字（複合的な説明）Layer 0: 1-5文字（「同じ」「違う」「2」）
+Layer 1: 5-15文字（「2。足し算の結果。」）
+Layer 2: 15-40文字（「A &gt; C。推移律により導かれる。」）
+Layer 3: 40-80文字（因果の説明を含む）
+Layer 4: 80-150文字（複合的な説明）</li>
+</ul>
+<hr>
+<h2 id="第4部品質保証チェックリスト">第4部：品質保証チェックリスト</h2>
+<h3 id="41-各データ項目の検証基準">4.1 各データ項目の検証基準</h3>
+<p><img src="/assets/n940b754772cd_1768545145-Z2I8KGiETCfuDylx6MJ0XAoL.png" alt="">
+**</p>
+<h3 id="42-避けるべきパターン">4.2 避けるべきパターン</h3>
+<h2 id="-ノイズデータ-構造のない雑多な情報">❌ 曖昧な回答: 「場合による」「文脈次第」（Layer 0-2では禁止）
+❌ 過度に長い回答: 基礎層で50文字以上
+❌ 正例のみ/負例のみ: 必ずペアで作成
+❌ 飛び級: Layer 0を飛ばしてLayer 3から始める
+❌ ノイズデータ: 構造のない雑多な情報❌ 曖昧な回答: 「場合による」「文脈次第」（Layer 0-2では禁止）
+❌ 過度に長い回答: 基礎層で50文字以上
+❌ 正例のみ/負例のみ: 必ずペアで作成
+❌ 飛び級: Layer 0を飛ばしてLayer 3から始める
+❌ ノイズデータ: 構造のない雑多な情報</h2>
+<h2 id="第5部実装テンプレート">第5部：実装テンプレート</h2>
+<h3 id="51-jsonlフォーマット">5.1 JSONLフォーマット</h3>
+<p>// Layer 0: 公理層
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;A = A ?&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;同じ。&rdquo;}]}
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;A = B ?&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;違う。&rdquo;}]}
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;1 = 1 ?&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;同じ。&rdquo;}]}
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;1 = 2 ?&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;違う。&rdquo;}]}</p>
+<p>// Layer 1: 操作層
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;1 + 1 = ?&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;2&rdquo;}]}
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;大きい ↔ ?&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;小さい&rdquo;}]}
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;犬 ⊂ 動物 ?&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;はい。犬は動物に含まれる。&rdquo;}]}</p>
+<p>// Layer 2: 関係層
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;A &gt; B, B &gt; C。A と C の関係は?&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;A &gt; C。推移律による。&rdquo;}]}
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;太陽 : 昼 = 月 : ?&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;夜。対応する時間帯。&rdquo;}]}</p>
+<p>// Layer 3: 因果層
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;雨が降る → ?&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;地面が濡れる。雨水が地表に到達するため。&rdquo;}]}
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;もし勉強するなら → ?&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;知識が増える。学習による情報の獲得。&rdquo;}]}</p>
+<p>// Layer 4: 統合層
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;A→B→C→D→E。AからEは何段階離れている?&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;4段階。A→B(1), B→C(2), C→D(3), D→E(4)の連鎖。&rdquo;}]}
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;1+1=2。でも時々1+1&gt;2になる例は?&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;創発。協力や相乗効果により、部分の和以上の価値が生まれる場合。例：2人のチームワーク。&rdquo;}]}// Layer 0: 公理層
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;A = A ?&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;同じ。&rdquo;}]}
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;A = B ?&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;違う。&rdquo;}]}
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;1 = 1 ?&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;同じ。&rdquo;}]}
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;1 = 2 ?&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;違う。&rdquo;}]}</p>
+<p>// Layer 1: 操作層
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;1 + 1 = ?&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;2&rdquo;}]}
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;大きい ↔ ?&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;小さい&rdquo;}]}
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;犬 ⊂ 動物 ?&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;はい。犬は動物に含まれる。&rdquo;}]}</p>
+<p>// Layer 2: 関係層
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;A &gt; B, B &gt; C。A と C の関係は?&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;A &gt; C。推移律による。&rdquo;}]}
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;太陽 : 昼 = 月 : ?&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;夜。対応する時間帯。&rdquo;}]}</p>
+<p>// Layer 3: 因果層
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;雨が降る → ?&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;地面が濡れる。雨水が地表に到達するため。&rdquo;}]}
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;もし勉強するなら → ?&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;知識が増える。学習による情報の獲得。&rdquo;}]}</p>
+<p>// Layer 4: 統合層
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;A→B→C→D→E。AからEは何段階離れている?&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;4段階。A→B(1), B→C(2), C→D(3), D→E(4)の連鎖。&rdquo;}]}
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;1+1=2。でも時々1+1&gt;2になる例は?&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;創発。協力や相乗効果により、部分の和以上の価値が生まれる場合。例：2人のチームワーク。&rdquo;}]}### 5.2 データ生成の自動化ヒント</p>
+<h1 id="基本パターンからの変奏生成">基本パターンからの変奏生成</h1>
+<p>def generate_variations(base_pattern, variations):
+&quot;&quot;&quot;
+base_pattern: {&ldquo;template&rdquo;: &ldquo;X = X ?&rdquo;, &ldquo;answer&rdquo;: &ldquo;同じ。&rdquo;}
+variations: [&ldquo;A&rdquo;, &ldquo;B&rdquo;, &ldquo;1&rdquo;, &ldquo;あ&rdquo;, &ldquo;🔴&rdquo;, &ldquo;犬&rdquo;]
+&quot;&quot;&quot;
+results = []
+for var in variations:
+q = base_pattern[&ldquo;template&rdquo;].replace(&ldquo;X&rdquo;, var)
+results.append({
+&ldquo;messages&rdquo;: [
+{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: q},
+{&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: base_pattern[&ldquo;answer&rdquo;]}
+]
+})
+return results</p>
+<h1 id="正例負例ペアの自動生成">正例/負例ペアの自動生成</h1>
+<p>def generate_contrastive_pair(positive, negative):
+&quot;&quot;&quot;
+positive: {&ldquo;q&rdquo;: &ldquo;A = A ?&rdquo;, &ldquo;a&rdquo;: &ldquo;同じ。&rdquo;}
+negative: {&ldquo;q&rdquo;: &ldquo;A = B ?&rdquo;, &ldquo;a&rdquo;: &ldquo;違う。&rdquo;}
+&quot;&quot;&quot;
+return [
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: positive[&ldquo;q&rdquo;]},
+{&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: positive[&ldquo;a&rdquo;]}]},
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: negative[&ldquo;q&rdquo;]},
+{&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: negative[&ldquo;a&rdquo;]}]}
+]# 基本パターンからの変奏生成
+def generate_variations(base_pattern, variations):
+&quot;&quot;&quot;
+base_pattern: {&ldquo;template&rdquo;: &ldquo;X = X ?&rdquo;, &ldquo;answer&rdquo;: &ldquo;同じ。&rdquo;}
+variations: [&ldquo;A&rdquo;, &ldquo;B&rdquo;, &ldquo;1&rdquo;, &ldquo;あ&rdquo;, &ldquo;🔴&rdquo;, &ldquo;犬&rdquo;]
+&quot;&quot;&quot;
+results = []
+for var in variations:
+q = base_pattern[&ldquo;template&rdquo;].replace(&ldquo;X&rdquo;, var)
+results.append({
+&ldquo;messages&rdquo;: [
+{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: q},
+{&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: base_pattern[&ldquo;answer&rdquo;]}
+]
+})
+return results</p>
+<h1 id="正例負例ペアの自動生成-1">正例/負例ペアの自動生成</h1>
+<h2 id="heading">def generate_contrastive_pair(positive, negative):
+&quot;&quot;&quot;
+positive: {&ldquo;q&rdquo;: &ldquo;A = A ?&rdquo;, &ldquo;a&rdquo;: &ldquo;同じ。&rdquo;}
+negative: {&ldquo;q&rdquo;: &ldquo;A = B ?&rdquo;, &ldquo;a&rdquo;: &ldquo;違う。&rdquo;}
+&quot;&quot;&quot;
+return [
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: positive[&ldquo;q&rdquo;]},
+{&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: positive[&ldquo;a&rdquo;]}]},
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: negative[&ldquo;q&rdquo;]},
+{&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: negative[&ldquo;a&rdquo;]}]}
+]</h2>
+<h2 id="第6部効果測定指標">第6部：効果測定指標</h2>
+<h3 id="61-層別評価指標">6.1 層別評価指標</h3>
+<p><img src="/assets/n940b754772cd_1768545167-M4tzN0pdkXAfrTs3HBb8GJeE.png" alt="">
+**</p>
+<h3 id="62-出力品質指標">6.2 出力品質指標</h3>
+<ul>
+<li>回答の簡潔性: 平均文字数が層の基準内</li>
+<li>一貫性: 同じ質問への回答のばらつき &lt; 10%</li>
+<li>安定性: 無限ループ・途切れの発生率 &lt; 1%- 回答の簡潔性: 平均文字数が層の基準内</li>
+<li>一貫性: 同じ質問への回答のばらつき &lt; 10%</li>
+<li>安定性: 無限ループ・途切れの発生率 &lt; 1%</li>
+</ul>
+<hr>
+<h2 id="結論castleフレームワークの核心">結論：CASTLEフレームワークの核心</h2>
+<p>┌─────────────────────────────────────────────────────────────┐
+│                    CASTLE Framework                         │
+├─────────────────────────────────────────────────────────────┤
+│  C - Causal:     すべてのデータに因果構造を埋め込む          │
+│  A - Anchored:   公理層で表現空間の基盤を固定する            │
+│  S - Structured: 階層的カリキュラムで段階的に学習            │
+│  T - Tiered:     5層構造で複雑性を段階的に増加              │
+│  L - Linear:     概念を線形分離可能な形式で提示             │
+│  E - Equilibrium: 正例/負例のバランスで均衡を達成           │
+└─────────────────────────────────────────────────────────────┘┌─────────────────────────────────────────────────────────────┐
+│                    CASTLE Framework                         │
+├─────────────────────────────────────────────────────────────┤
+│  C - Causal:     すべてのデータに因果構造を埋め込む          │
+│  A - Anchored:   公理層で表現空間の基盤を固定する            │
+│  S - Structured: 階層的カリキュラムで段階的に学習            │
+│  T - Tiered:     5層構造で複雑性を段階的に増加              │
+│  L - Linear:     概念を線形分離可能な形式で提示             │
+│  E - Equilibrium: 正例/負例のバランスで均衡を達成           │
+└─────────────────────────────────────────────────────────────┘<strong>最も重要な3つの原則：</strong></p>
+<ul>
+<li>
+<p><strong>基盤の徹底</strong> - Layer 0（公理層）を軽視しない。Round2_v2の成功はここにある。</p>
+</li>
+<li>
+<p><strong>対比の徹底</strong> - すべての正例に負例をペアで用意。Forward-Forward原則。</p>
+</li>
+<li>
+<p><strong>順序の徹底</strong> - 簡単→複雑の順序を厳守。Epiplexityの第2パラドックス。</p>
+</li>
+</ul>
+<hr>
+<h2 id="感情を学習データに組み込む方法">感情を学習データに組み込む方法</h2>
+<p>CASTLEフレームワークとLEWM論文を統合すると、感情を学習データに効果的に組み込むための具体的なアプローチが見えてきます。</p>
+<h3 id="1-因果タプルへの感情状態の明示的追加">1. 因果タプルへの感情状態の明示的追加</h3>
+<p>CASTLEの基本データ単位を拡張し、LEWMの形式を取り入れます：</p>
+<p>⟨(状態₀, 感情₀), 行動, (状態₁, 感情₁)⟩⟨(状態₀, 感情₀), 行動, (状態₁, 感情₁)⟩<strong>具体例：</strong></p>
+<p>{&ldquo;input&rdquo;: &ldquo;試験に落ちた(悲しい) → 勉強を始める → ?&rdquo;,
+&ldquo;output&rdquo;: &ldquo;知識が増える(自信)。失敗が動機となり、感情が行動を促進した。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;友人に批判された(怒り) → 深呼吸する → ?&rdquo;,
+&ldquo;output&rdquo;: &ldquo;冷静になる(安心)。感情調整により建設的な対話が可能になる。&rdquo;}{&ldquo;input&rdquo;: &ldquo;試験に落ちた(悲しい) → 勉強を始める → ?&rdquo;,
+&ldquo;output&rdquo;: &ldquo;知識が増える(自信)。失敗が動機となり、感情が行動を促進した。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;友人に批判された(怒り) → 深呼吸する → ?&rdquo;,
+&ldquo;output&rdquo;: &ldquo;冷静になる(安心)。感情調整により建設的な対話が可能になる。&rdquo;}### 2. 感情遷移の「Why-How」構造
+LEWM論文のEWHデータセット設計に倣い、2つの推論経路を含めます：</p>
+<p><img src="/assets/n940b754772cd_1768545221-uqxbcCXJsl2VGFitfEHTIjLU.png" alt="">
+**</p>
+<h3 id="3-層別の感情データ設計">3. 層別の感情データ設計</h3>
+<p>CASTLEの5層構造に感情要素を段階的に導入：</p>
+<p><strong>Layer 0-1（公理・操作層）：感情の基礎識別</strong></p>
+<p>{&ldquo;input&rdquo;: &ldquo;😊 = 嬉しい?&rdquo;, &ldquo;output&rdquo;: &ldquo;はい。&rdquo;}
+{&ldquo;input&rdquo;: &ldquo;悲しい ↔ ?&rdquo;, &ldquo;output&rdquo;: &ldquo;嬉しい&rdquo;}{&ldquo;input&rdquo;: &ldquo;😊 = 嬉しい?&rdquo;, &ldquo;output&rdquo;: &ldquo;はい。&rdquo;}
+{&ldquo;input&rdquo;: &ldquo;悲しい ↔ ?&rdquo;, &ldquo;output&rdquo;: &ldquo;嬉しい&rdquo;}<strong>Layer 2（関係層）：感情間の関係</strong></p>
+<p>{&ldquo;input&rdquo;: &ldquo;怒り → 冷静 は 悲しみ → ? と同じパターン&rdquo;, &ldquo;output&rdquo;: &ldquo;安心。負の感情から中立/正への遷移。&rdquo;}{&ldquo;input&rdquo;: &ldquo;怒り → 冷静 は 悲しみ → ? と同じパターン&rdquo;, &ldquo;output&rdquo;: &ldquo;安心。負の感情から中立/正への遷移。&rdquo;}<strong>Layer 3（因果層）：感情→行動の因果</strong></p>
+<p>{&ldquo;input&rdquo;: &ldquo;不安(感情) → 買い物する → ?&rdquo;,
+&ldquo;output&rdquo;: &ldquo;一時的な満足感。しかし根本的な不安は解消されない可能性がある。&rdquo;}{&ldquo;input&rdquo;: &ldquo;不安(感情) → 買い物する → ?&rdquo;,
+&ldquo;output&rdquo;: &ldquo;一時的な満足感。しかし根本的な不安は解消されない可能性がある。&rdquo;}<strong>Layer 4（統合層）：複合的感情推論</strong></p>
+<p>{&ldquo;input&rdquo;: &ldquo;Aさん:怒り、Bさん:悲しみ。Aが謝罪したら双方の感情は?&rdquo;,
+&ldquo;output&rdquo;: &ldquo;A:後悔→安堵、B:悲しみ→許容。謝罪が感情の相互遷移を促す。&rdquo;}{&ldquo;input&rdquo;: &ldquo;Aさん:怒り、Bさん:悲しみ。Aが謝罪したら双方の感情は?&rdquo;,
+&ldquo;output&rdquo;: &ldquo;A:後悔→安堵、B:悲しみ→許容。謝罪が感情の相互遷移を促す。&rdquo;}### 4. 正例/負例ペアへの感情の組み込み
+Forward-Forward原則に従い、感情的に妥当/不妥当なペアを作成：</p>
+<p><img src="/assets/n940b754772cd_1768545241-qFlUHemxXMGck8RSrsiJpfZW.png" alt="">
+**</p>
+<h3 id="5-実装上の重要ポイント">5. 実装上の重要ポイント</h3>
+<ul>
+<li>
+<p><strong>感情ラベルの一貫性</strong>：同じ感情には同じ表現を使用</p>
+</li>
+<li>
+<p><strong>文化的中立性</strong>：感情表現が文化依存しないよう注意</p>
+</li>
+<li>
+<p><strong>遷移の妥当性検証</strong>：感情→行動→結果の因果が心理学的に妥当か確認</p>
+</li>
+<li>
+<p><strong>バランス</strong>：ポジティブ/ネガティブ感情を均等に分布</p>
+</li>
+</ul>
+<p>この統合により、モデルは物理的因果だけでなく、人間の感情駆動型行動も予測できるようになります。</p>
+<p><img src="/assets/n940b754772cd_1768546988-pgnx4PGvrjN7wktzbAHLd9q5.png" alt="">
+**</p>
+<h2 id="統合学習データ設計図castle-ex-フレームワーク">統合学習データ設計図：CASTLE-EX フレームワーク</h2>
+<h2 id="概要">概要</h2>
+<p>CASTLE（Causal・Anchored・Structured・Tiered・Linear-separable・Equilibrium）フレームワークを拡張し、<strong>感情（Emotion）</strong> と <strong>文脈依存性（Context-sensitivity）</strong> を統合した次世代学習データ設計図。</p>
+<h2 id="castle-ex--castle--emotion--contextcastle-ex--castle--emotion--context">CASTLE-EX = CASTLE + Emotion + ContextCASTLE-EX = CASTLE + Emotion + Context</h2>
+<h2 id="第1部拡張データ単位">第1部：拡張データ単位</h2>
+<h3 id="11-統合因果タプル形式">1.1 統合因果タプル形式</h3>
+<p>⟨(状態₀, 感情₀, 文脈₀), 行動/操作, (状態₁, 感情₁), 真意/解釈⟩⟨(状態₀, 感情₀, 文脈₀), 行動/操作, (状態₁, 感情₁), 真意/解釈⟩<strong>従来のCASTLE：</strong></p>
+<p>⟨状態₀, 操作, 状態₁⟩⟨状態₀, 操作, 状態₁⟩<strong>CASTLE-EX：</strong></p>
+<p>⟨(状態₀, 感情₀, 文脈₀), 操作, (状態₁, 感情₁), 解釈⟩⟨(状態₀, 感情₀, 文脈₀), 操作, (状態₁, 感情₁), 解釈⟩### 1.2 3軸統合の具体例
+// 推論のみ（従来）
+{&ldquo;input&rdquo;: &ldquo;A &gt; B, B &gt; C → ?&rdquo;, &ldquo;output&rdquo;: &ldquo;A &gt; C&rdquo;}</p>
+<p>// 推論 + 感情
+{&ldquo;input&rdquo;: &ldquo;A &gt; B, B &gt; C（Aは自信、Cは不安）→ ?&rdquo;,
+&ldquo;output&rdquo;: &ldquo;A &gt; C。自信が不安に勝る。能力の序列が感情の安定度に反映。&rdquo;}</p>
+<p>// 推論 + 感情 + 文脈
+{&ldquo;input&rdquo;: &ldquo;上司A &gt; 部下B, 部下B &gt; 新人C。Aが「君たちは優秀だ」と言った（疲れた表情で）→ 真意は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;社交辞令の可能性が高い。表情と言葉が矛盾。実際は不満や疲労を感じている。&rdquo;}// 推論のみ（従来）
+{&ldquo;input&rdquo;: &ldquo;A &gt; B, B &gt; C → ?&rdquo;, &ldquo;output&rdquo;: &ldquo;A &gt; C&rdquo;}</p>
+<p>// 推論 + 感情
+{&ldquo;input&rdquo;: &ldquo;A &gt; B, B &gt; C（Aは自信、Cは不安）→ ?&rdquo;,
+&ldquo;output&rdquo;: &ldquo;A &gt; C。自信が不安に勝る。能力の序列が感情の安定度に反映。&rdquo;}</p>
+<h2 id="output-社交辞令の可能性が高い表情と言葉が矛盾実際は不満や疲労を感じている">// 推論 + 感情 + 文脈
+{&ldquo;input&rdquo;: &ldquo;上司A &gt; 部下B, 部下B &gt; 新人C。Aが「君たちは優秀だ」と言った（疲れた表情で）→ 真意は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;社交辞令の可能性が高い。表情と言葉が矛盾。実際は不満や疲労を感じている。&rdquo;}</h2>
+<h2 id="第2部3軸の定義と相互作用">第2部：3軸の定義と相互作用</h2>
+<h3 id="21-各軸の定義">2.1 各軸の定義</h3>
+<p><img src="/assets/n940b754772cd_1768544599-vLsaDVlkWobxPJuQOYrIth2e.png" alt="">
+**</p>
+<h3 id="22-軸間の相互作用パターン">2.2 軸間の相互作用パターン</h3>
+<pre><code>    推論（L）
+    ／    ＼
+   ／      ＼
+感情（E）——文脈（C）
+</code></pre>
+<p>L×E: 感情が推論に影響（怒りで判断力低下など）
+E×C: 文脈が感情表現を変える（同じ悲しみでも表現が異なる）
+C×L: 文脈が論理の適用範囲を決める（ビジネスvs友人関係）
+L×E×C: 3軸すべてが絡む複合状況        推論（L）
+／    ＼
+／      ＼
+感情（E）——文脈（C）</p>
+<p>L×E: 感情が推論に影響（怒りで判断力低下など）
+E×C: 文脈が感情表現を変える（同じ悲しみでも表現が異なる）
+C×L: 文脈が論理の適用範囲を決める（ビジネスvs友人関係）
+L×E×C: 3軸すべてが絡む複合状況### 2.3 相互作用の具体例
+<strong>L×E（推論×感情）：</strong></p>
+<p>{&ldquo;input&rdquo;: &ldquo;数学の問題を解いている（焦り）→ 正答率は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;低下する可能性が高い。焦りが認知リソースを消費し、論理的思考を阻害する。&rdquo;}{&ldquo;input&rdquo;: &ldquo;数学の問題を解いている（焦り）→ 正答率は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;低下する可能性が高い。焦りが認知リソースを消費し、論理的思考を阻害する。&rdquo;}<strong>E×C（感情×文脈）：</strong></p>
+<p>{&ldquo;input&rdquo;: &ldquo;「泣いている」（結婚式で）→ 感情は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;喜び。結婚式という文脈では涙は幸福の表現であることが多い。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;「泣いている」（葬式で）→ 感情は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;悲しみ。葬式という文脈では涙は喪失の表現。&rdquo;}{&ldquo;input&rdquo;: &ldquo;「泣いている」（結婚式で）→ 感情は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;喜び。結婚式という文脈では涙は幸福の表現であることが多い。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;「泣いている」（葬式で）→ 感情は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;悲しみ。葬式という文脈では涙は喪失の表現。&rdquo;}<strong>C×L（文脈×推論）：</strong></p>
+<p>{&ldquo;input&rdquo;: &ldquo;1+1=?（数学の授業）&rdquo;,
+&ldquo;output&rdquo;: &ldquo;2。厳密な数学的計算。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;1+1=?（チームビルディングの文脈）&rdquo;,
+&ldquo;output&rdquo;: &ldquo;2以上になりうる。協力による相乗効果（創発）を示唆。&rdquo;}{&ldquo;input&rdquo;: &ldquo;1+1=?（数学の授業）&rdquo;,
+&ldquo;output&rdquo;: &ldquo;2。厳密な数学的計算。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;1+1=?（チームビルディングの文脈）&rdquo;,
+&ldquo;output&rdquo;: &ldquo;2以上になりうる。協力による相乗効果（創発）を示唆。&rdquo;}<strong>L×E×C（3軸統合）：</strong></p>
+<h2 id="output-否定的評価の可能性が高い非言語腕組み視線回避と文脈会議終了間際が言葉と矛盾企画の再検討が必要感情的には失望や不満を抱えている可能性">{&ldquo;input&rdquo;: &ldquo;部長が「この企画は面白いね」と言った（腕組み、目を合わせず、会議の最後）→ 真意と今後の展開は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;否定的評価の可能性が高い。非言語（腕組み、視線回避）と文脈（会議終了間際）が言葉と矛盾。企画の再検討が必要。感情的には失望や不満を抱えている可能性。&rdquo;}{&ldquo;input&rdquo;: &ldquo;部長が「この企画は面白いね」と言った（腕組み、目を合わせず、会議の最後）→ 真意と今後の展開は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;否定的評価の可能性が高い。非言語（腕組み、視線回避）と文脈（会議終了間際）が言葉と矛盾。企画の再検討が必要。感情的には失望や不満を抱えている可能性。&rdquo;}</h2>
+<h2 id="第3部拡張階層カリキュラム">第3部：拡張階層カリキュラム</h2>
+<h3 id="31-7層構造従来5層7層に拡張">3.1 7層構造（従来5層→7層に拡張）</h3>
+<p>Layer 0: 公理層（Axiom Layer）
+↓ 完全習得後
+Layer 1: 操作層（Operation Layer）
+↓ 完全習得後
+Layer 2: 関係層（Relation Layer）
+↓ 完全習得後
+Layer 3: 因果層（Causal Layer）
+↓ 完全習得後
+Layer 4: 統合層（Integration Layer）
+Layer 0: 公理層（Axiom）           ← 従来通り
+↓
+Layer 1: 操作層（Operation）       ← 従来通り
+↓
+Layer 2: 関係層（Relation）        ← 従来通り
+↓
+Layer 3: 感情基礎層（Emotion-Base） ← 新規追加
+↓
+Layer 4: 文脈基礎層（Context-Base） ← 新規追加
+↓
+Layer 5: 因果層（Causal）          ← 感情・文脈を含む拡張
+↓
+Layer 6: 統合層（Integration）     ← 3軸完全統合### 3.2 各層の詳細設計</p>
+<hr>
+<p><strong>Layer 0: 公理層（15%）</strong></p>
+<p>目的：基本的な同一性・差異の認識</p>
+<p>**
+// 同一性
+{&ldquo;input&rdquo;: &ldquo;A = A ?&rdquo;, &ldquo;output&rdquo;: &ldquo;同じ。&rdquo;}
+{&ldquo;input&rdquo;: &ldquo;嬉しい = 嬉しい ?&rdquo;, &ldquo;output&rdquo;: &ldquo;同じ。&rdquo;}
+{&ldquo;input&rdquo;: &ldquo;😊 = 😊 ?&rdquo;, &ldquo;output&rdquo;: &ldquo;同じ。&rdquo;}</p>
+<p>// 差異
+{&ldquo;input&rdquo;: &ldquo;A = B ?&rdquo;, &ldquo;output&rdquo;: &ldquo;違う。&rdquo;}
+{&ldquo;input&rdquo;: &ldquo;嬉しい = 悲しい ?&rdquo;, &ldquo;output&rdquo;: &ldquo;違う。&rdquo;}
+{&ldquo;input&rdquo;: &ldquo;😊 = 😢 ?&rdquo;, &ldquo;output&rdquo;: &ldquo;違う。&rdquo;}// 同一性
+{&ldquo;input&rdquo;: &ldquo;A = A ?&rdquo;, &ldquo;output&rdquo;: &ldquo;同じ。&rdquo;}
+{&ldquo;input&rdquo;: &ldquo;嬉しい = 嬉しい ?&rdquo;, &ldquo;output&rdquo;: &ldquo;同じ。&rdquo;}
+{&ldquo;input&rdquo;: &ldquo;😊 = 😊 ?&rdquo;, &ldquo;output&rdquo;: &ldquo;同じ。&rdquo;}</p>
+<h2 id="input-----output-違う">// 差異
+{&ldquo;input&rdquo;: &ldquo;A = B ?&rdquo;, &ldquo;output&rdquo;: &ldquo;違う。&rdquo;}
+{&ldquo;input&rdquo;: &ldquo;嬉しい = 悲しい ?&rdquo;, &ldquo;output&rdquo;: &ldquo;違う。&rdquo;}
+{&ldquo;input&rdquo;: &ldquo;😊 = 😢 ?&rdquo;, &ldquo;output&rdquo;: &ldquo;違う。&rdquo;}</h2>
+<p><strong>Layer 1: 操作層（15%）</strong></p>
+<p>目的：基本的な変換・演算の習得</p>
+<p>**
+// 算術
+{&ldquo;input&rdquo;: &ldquo;1 + 1 = ?&rdquo;, &ldquo;output&rdquo;: &ldquo;2&rdquo;}
+{&ldquo;input&rdquo;: &ldquo;10 - 3 = ?&rdquo;, &ldquo;output&rdquo;: &ldquo;7&rdquo;}</p>
+<p>// 論理
+{&ldquo;input&rdquo;: &ldquo;真 AND 真 → ?&rdquo;, &ldquo;output&rdquo;: &ldquo;真&rdquo;}
+{&ldquo;input&rdquo;: &ldquo;真 AND 偽 → ?&rdquo;, &ldquo;output&rdquo;: &ldquo;偽&rdquo;}</p>
+<p>// 対義
+{&ldquo;input&rdquo;: &ldquo;大きい ↔ ?&rdquo;, &ldquo;output&rdquo;: &ldquo;小さい&rdquo;}
+{&ldquo;input&rdquo;: &ldquo;嬉しい ↔ ?&rdquo;, &ldquo;output&rdquo;: &ldquo;悲しい&rdquo;}
+{&ldquo;input&rdquo;: &ldquo;信頼 ↔ ?&rdquo;, &ldquo;output&rdquo;: &ldquo;不信&rdquo;}// 算術
+{&ldquo;input&rdquo;: &ldquo;1 + 1 = ?&rdquo;, &ldquo;output&rdquo;: &ldquo;2&rdquo;}
+{&ldquo;input&rdquo;: &ldquo;10 - 3 = ?&rdquo;, &ldquo;output&rdquo;: &ldquo;7&rdquo;}</p>
+<p>// 論理
+{&ldquo;input&rdquo;: &ldquo;真 AND 真 → ?&rdquo;, &ldquo;output&rdquo;: &ldquo;真&rdquo;}
+{&ldquo;input&rdquo;: &ldquo;真 AND 偽 → ?&rdquo;, &ldquo;output&rdquo;: &ldquo;偽&rdquo;}</p>
+<h2 id="input-信頼---output-不信">// 対義
+{&ldquo;input&rdquo;: &ldquo;大きい ↔ ?&rdquo;, &ldquo;output&rdquo;: &ldquo;小さい&rdquo;}
+{&ldquo;input&rdquo;: &ldquo;嬉しい ↔ ?&rdquo;, &ldquo;output&rdquo;: &ldquo;悲しい&rdquo;}
+{&ldquo;input&rdquo;: &ldquo;信頼 ↔ ?&rdquo;, &ldquo;output&rdquo;: &ldquo;不信&rdquo;}</h2>
+<p><strong>Layer 2: 関係層（15%）</strong></p>
+<p>目的：要素間の関係パターン習得</p>
+<p>**
+// 順序・推移
+{&ldquo;input&rdquo;: &ldquo;A &gt; B, B &gt; C → A と C は？&rdquo;, &ldquo;output&rdquo;: &ldquo;A &gt; C。推移律。&rdquo;}</p>
+<p>// 類推
+{&ldquo;input&rdquo;: &ldquo;太陽 : 昼 = 月 : ?&rdquo;, &ldquo;output&rdquo;: &ldquo;夜&rdquo;}
+{&ldquo;input&rdquo;: &ldquo;怒り : 攻撃 = 恐怖 : ?&rdquo;, &ldquo;output&rdquo;: &ldquo;逃避&rdquo;}</p>
+<p>// 包含
+{&ldquo;input&rdquo;: &ldquo;喜び ⊂ 感情 ?&rdquo;, &ldquo;output&rdquo;: &ldquo;はい。喜びは感情の一種。&rdquo;}
+{&ldquo;input&rdquo;: &ldquo;会議 ⊂ 文脈 ?&rdquo;, &ldquo;output&rdquo;: &ldquo;はい。会議は一つの文脈。&rdquo;}// 順序・推移
+{&ldquo;input&rdquo;: &ldquo;A &gt; B, B &gt; C → A と C は？&rdquo;, &ldquo;output&rdquo;: &ldquo;A &gt; C。推移律。&rdquo;}</p>
+<p>// 類推
+{&ldquo;input&rdquo;: &ldquo;太陽 : 昼 = 月 : ?&rdquo;, &ldquo;output&rdquo;: &ldquo;夜&rdquo;}
+{&ldquo;input&rdquo;: &ldquo;怒り : 攻撃 = 恐怖 : ?&rdquo;, &ldquo;output&rdquo;: &ldquo;逃避&rdquo;}</p>
+<h2 id="input-会議--文脈--output-はい会議は一つの文脈">// 包含
+{&ldquo;input&rdquo;: &ldquo;喜び ⊂ 感情 ?&rdquo;, &ldquo;output&rdquo;: &ldquo;はい。喜びは感情の一種。&rdquo;}
+{&ldquo;input&rdquo;: &ldquo;会議 ⊂ 文脈 ?&rdquo;, &ldquo;output&rdquo;: &ldquo;はい。会議は一つの文脈。&rdquo;}</h2>
+<p><strong>Layer 3: 感情基礎層（10%）</strong> ← 新規</p>
+<p>目的：感情の認識・分類・基本的遷移</p>
+<p>**
+// 感情認識
+{&ldquo;input&rdquo;: &ldquo;😊 → 感情は？&rdquo;, &ldquo;output&rdquo;: &ldquo;喜び・幸福&rdquo;}
+{&ldquo;input&rdquo;: &ldquo;😢 → 感情は？&rdquo;, &ldquo;output&rdquo;: &ldquo;悲しみ&rdquo;}
+{&ldquo;input&rdquo;: &ldquo;😠 → 感情は？&rdquo;, &ldquo;output&rdquo;: &ldquo;怒り&rdquo;}</p>
+<p>// 感情分類
+{&ldquo;input&rdquo;: &ldquo;喜び、幸福、満足 → 共通点は？&rdquo;, &ldquo;output&rdquo;: &ldquo;ポジティブ感情。快の状態。&rdquo;}
+{&ldquo;input&rdquo;: &ldquo;怒り、悲しみ、恐怖 → 共通点は？&rdquo;, &ldquo;output&rdquo;: &ldquo;ネガティブ感情。不快の状態。&rdquo;}</p>
+<p>// 感情強度
+{&ldquo;input&rdquo;: &ldquo;イライラ → 怒り → ?&rdquo;, &ldquo;output&rdquo;: &ldquo;激怒。感情強度の上昇。&rdquo;}
+{&ldquo;input&rdquo;: &ldquo;不安 → 心配 → ?&rdquo;, &ldquo;output&rdquo;: &ldquo;恐怖/パニック。または軽減して安心。文脈による。&rdquo;}</p>
+<p>// 基本的感情遷移
+{&ldquo;input&rdquo;: &ldquo;悲しい → 時間が経つ → ?&rdquo;, &ldquo;output&rdquo;: &ldquo;和らぐ。または受容に変化。&rdquo;}
+{&ldquo;input&rdquo;: &ldquo;怒り → 深呼吸する → ?&rdquo;, &ldquo;output&rdquo;: &ldquo;冷静になる。感情調整の効果。&rdquo;}// 感情認識
+{&ldquo;input&rdquo;: &ldquo;😊 → 感情は？&rdquo;, &ldquo;output&rdquo;: &ldquo;喜び・幸福&rdquo;}
+{&ldquo;input&rdquo;: &ldquo;😢 → 感情は？&rdquo;, &ldquo;output&rdquo;: &ldquo;悲しみ&rdquo;}
+{&ldquo;input&rdquo;: &ldquo;😠 → 感情は？&rdquo;, &ldquo;output&rdquo;: &ldquo;怒り&rdquo;}</p>
+<p>// 感情分類
+{&ldquo;input&rdquo;: &ldquo;喜び、幸福、満足 → 共通点は？&rdquo;, &ldquo;output&rdquo;: &ldquo;ポジティブ感情。快の状態。&rdquo;}
+{&ldquo;input&rdquo;: &ldquo;怒り、悲しみ、恐怖 → 共通点は？&rdquo;, &ldquo;output&rdquo;: &ldquo;ネガティブ感情。不快の状態。&rdquo;}</p>
+<p>// 感情強度
+{&ldquo;input&rdquo;: &ldquo;イライラ → 怒り → ?&rdquo;, &ldquo;output&rdquo;: &ldquo;激怒。感情強度の上昇。&rdquo;}
+{&ldquo;input&rdquo;: &ldquo;不安 → 心配 → ?&rdquo;, &ldquo;output&rdquo;: &ldquo;恐怖/パニック。または軽減して安心。文脈による。&rdquo;}</p>
+<h2 id="input-怒り--深呼吸する---output-冷静になる感情調整の効果">// 基本的感情遷移
+{&ldquo;input&rdquo;: &ldquo;悲しい → 時間が経つ → ?&rdquo;, &ldquo;output&rdquo;: &ldquo;和らぐ。または受容に変化。&rdquo;}
+{&ldquo;input&rdquo;: &ldquo;怒り → 深呼吸する → ?&rdquo;, &ldquo;output&rdquo;: &ldquo;冷静になる。感情調整の効果。&rdquo;}</h2>
+<p><strong>Layer 4: 文脈基礎層（10%）</strong> ← 新規</p>
+<p>目的：文脈の認識と文脈による意味変化の基礎</p>
+<p>**
+4.1 関係性文脈</p>
+<p>{&ldquo;input&rdquo;: &ldquo;「バカだな」(親友から) → 意味は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;親愛表現。ポジティブな意味。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;「バカだな」(上司から) → 意味は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;批判・叱責。ネガティブな意味。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;「頑張ってね」(恋人から) → 意味は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;応援と愛情。感情的サポート。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;「頑張ってね」(面接官から) → 意味は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;不採用の婉曲表現の可能性。期待しない方がよい場合も。&rdquo;}{&ldquo;input&rdquo;: &ldquo;「バカだな」(親友から) → 意味は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;親愛表現。ポジティブな意味。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;「バカだな」(上司から) → 意味は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;批判・叱責。ネガティブな意味。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;「頑張ってね」(恋人から) → 意味は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;応援と愛情。感情的サポート。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;「頑張ってね」(面接官から) → 意味は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;不採用の婉曲表現の可能性。期待しない方がよい場合も。&quot;}4.2 状況文脈</p>
+<p>{&ldquo;input&rdquo;: &ldquo;「大丈夫」(病院で、患者から医師へ) → 意味は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;強がりの可能性。本当は不安や痛みがあるかもしれない。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;「大丈夫」(カフェで、友人同士) → 意味は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;文字通りの意味である可能性が高い。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;沈黙（会議中）→ 意味は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;同意、反対、または考え中。追加情報が必要。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;沈黙（喧嘩の後）→ 意味は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;怒り、悲しみ、または冷却期間。感情的距離。&rdquo;}{&ldquo;input&rdquo;: &ldquo;「大丈夫」(病院で、患者から医師へ) → 意味は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;強がりの可能性。本当は不安や痛みがあるかもしれない。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;「大丈夫」(カフェで、友人同士) → 意味は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;文字通りの意味である可能性が高い。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;沈黙（会議中）→ 意味は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;同意、反対、または考え中。追加情報が必要。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;沈黙（喧嘩の後）→ 意味は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;怒り、悲しみ、または冷却期間。感情的距離。&quot;}4.3 文化文脈</p>
+<p>{&ldquo;input&rdquo;: &ldquo;「考えておきます」(日本のビジネス) → 意味は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;婉曲な断りの可能性が高い。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;「No problem」(アメリカのビジネス) → 意味は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;文字通り問題ない。肯定的。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;目を合わせない（日本）→ 意味は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;敬意の表現である可能性。必ずしも否定的ではない。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;目を合わせない（欧米）→ 意味は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;不誠実、自信のなさ、または隠し事の可能性。&rdquo;}{&ldquo;input&rdquo;: &ldquo;「考えておきます」(日本のビジネス) → 意味は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;婉曲な断りの可能性が高い。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;「No problem」(アメリカのビジネス) → 意味は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;文字通り問題ない。肯定的。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;目を合わせない（日本）→ 意味は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;敬意の表現である可能性。必ずしも否定的ではない。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;目を合わせない（欧米）→ 意味は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;不誠実、自信のなさ、または隠し事の可能性。&quot;}4.4 非言語文脈</p>
+<p>{&ldquo;input&rdquo;: &ldquo;「いいよ」(笑顔で) → 真意は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;本当に良い。同意している。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;「いいよ」(ため息をついて) → 真意は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;諦め、不満、または妥協。本心ではない可能性。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;「聞いてる」(スマホを見ながら) → 真意は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;聞いていない。注意が分散している。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;腕組み + 後ろに下がる → 意味は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;防御姿勢。心理的な壁。否定的または警戒的。&rdquo;}{&ldquo;input&rdquo;: &ldquo;「いいよ」(笑顔で) → 真意は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;本当に良い。同意している。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;「いいよ」(ため息をついて) → 真意は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;諦め、不満、または妥協。本心ではない可能性。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;「聞いてる」(スマホを見ながら) → 真意は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;聞いていない。注意が分散している。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;腕組み + 後ろに下がる → 意味は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;防御姿勢。心理的な壁。否定的または警戒的。&quot;}4.5 時制・タイミング文脈</p>
+<p>{&ldquo;input&rdquo;: &ldquo;「後で話そう」(忙しい時) → 意味は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;文字通り。後で時間を取る意図。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;「後で話そう」(気まずい話題の後) → 意味は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;回避の可能性。話したくないのかもしれない。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;返信が遅い（普段は早い人）→ 意味は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;忙しい、迷っている、または意図的に距離を置いている可能性。&rdquo;}{&ldquo;input&rdquo;: &ldquo;「後で話そう」(忙しい時) → 意味は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;文字通り。後で時間を取る意図。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;「後で話そう」(気まずい話題の後) → 意味は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;回避の可能性。話したくないのかもしれない。&rdquo;}</p>
+<h2 id="output-忙しい迷っているまたは意図的に距離を置いている可能性">{&ldquo;input&rdquo;: &ldquo;返信が遅い（普段は早い人）→ 意味は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;忙しい、迷っている、または意図的に距離を置いている可能性。&rdquo;}</h2>
+<p><strong>Layer 5: 因果層（20%）</strong> ← 感情・文脈を含む拡張</p>
+<p>目的：3軸を含む因果構造の習得</p>
+<p>**
+5.1 推論的因果（従来）</p>
+<p>{&ldquo;input&rdquo;: &ldquo;雨が降る → ?&rdquo;,
+&ldquo;output&rdquo;: &ldquo;地面が濡れる。水が上から下に移動するため。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;勉強する → ?&rdquo;,
+&ldquo;output&rdquo;: &ldquo;知識が増える。情報の取り込みと記憶の定着。&rdquo;}{&ldquo;input&rdquo;: &ldquo;雨が降る → ?&rdquo;,
+&ldquo;output&rdquo;: &ldquo;地面が濡れる。水が上から下に移動するため。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;勉強する → ?&rdquo;,
+&ldquo;output&rdquo;: &ldquo;知識が増える。情報の取り込みと記憶の定着。&quot;}5.2 感情的因果（LEWM型）</p>
+<p>{&ldquo;input&rdquo;: &ldquo;試験に落ちた(悲しい) → 勉強する → ?&rdquo;,
+&ldquo;output&rdquo;: &ldquo;知識が増える(自信)。失敗が動機となり成長。感情がポジティブに遷移。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;批判された(怒り) → 反論する → ?&rdquo;,
+&ldquo;output&rdquo;: &ldquo;対立が深まる(さらなる怒り)。または相手も怒り関係悪化。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;批判された(怒り) → 冷静に聞く → ?&rdquo;,
+&ldquo;output&rdquo;: &ldquo;建設的な対話(安心/理解)。感情調整により良い結果。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;不安(感情) → 衝動買い → ?&rdquo;,
+&ldquo;output&rdquo;: &ldquo;一時的な満足。しかし後で後悔や罪悪感の可能性。根本的不安は未解決。&rdquo;}{&ldquo;input&rdquo;: &ldquo;試験に落ちた(悲しい) → 勉強する → ?&rdquo;,
+&ldquo;output&rdquo;: &ldquo;知識が増える(自信)。失敗が動機となり成長。感情がポジティブに遷移。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;批判された(怒り) → 反論する → ?&rdquo;,
+&ldquo;output&rdquo;: &ldquo;対立が深まる(さらなる怒り)。または相手も怒り関係悪化。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;批判された(怒り) → 冷静に聞く → ?&rdquo;,
+&ldquo;output&rdquo;: &ldquo;建設的な対話(安心/理解)。感情調整により良い結果。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;不安(感情) → 衝動買い → ?&rdquo;,
+&ldquo;output&rdquo;: &ldquo;一時的な満足。しかし後で後悔や罪悪感の可能性。根本的不安は未解決。&quot;}5.3 文脈的因果</p>
+<p>{&ldquo;input&rdquo;: &ldquo;上司が「いい仕事だね」(みんなの前で) → 影響は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;モチベーション向上、チーム内での評価上昇。公開称賛の効果。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;上司が「いい仕事だね」(二人きりで、小声で) → 影響は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;個人的な評価だが、公式な評価かは不明。もっと確認が必要。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;友人が約束を破った(初めて) → 対応は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;理由を聞く。一度なら事情があるかもしれない。信頼は保留。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;友人が約束を破った(3回目) → 対応は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;パターンとして認識。信頼の再評価が必要。関係の見直し。&rdquo;}{&ldquo;input&rdquo;: &ldquo;上司が「いい仕事だね」(みんなの前で) → 影響は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;モチベーション向上、チーム内での評価上昇。公開称賛の効果。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;上司が「いい仕事だね」(二人きりで、小声で) → 影響は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;個人的な評価だが、公式な評価かは不明。もっと確認が必要。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;友人が約束を破った(初めて) → 対応は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;理由を聞く。一度なら事情があるかもしれない。信頼は保留。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;友人が約束を破った(3回目) → 対応は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;パターンとして認識。信頼の再評価が必要。関係の見直し。&quot;}5.4 3軸統合因果</p>
+<p>{&ldquo;input&rdquo;: &ldquo;同僚が「手伝おうか？」(忙しそうに、締め切り前日) → 真意と適切な対応は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;社交辞令の可能性。本人も余裕がない。「大丈夫、ありがとう」と断るのが適切。無理に頼むと関係悪化のリスク。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;パートナーが「何でもいい」(食事の選択で、疲れた様子) → 真意と適切な対応は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;本当に決定疲れの可能性。こちらで決めて提案するのが親切。「じゃあ〇〇にしよう」と決断を代行。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;顧客が「検討します」(商談の最後、名刺を見ずに置いた) → 真意と次のアクションは？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;興味なしの可能性が高い。追加営業は逆効果の恐れ。時間を置いて別アプローチか、撤退を検討。&rdquo;}{&ldquo;input&rdquo;: &ldquo;同僚が「手伝おうか？」(忙しそうに、締め切り前日) → 真意と適切な対応は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;社交辞令の可能性。本人も余裕がない。「大丈夫、ありがとう」と断るのが適切。無理に頼むと関係悪化のリスク。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;パートナーが「何でもいい」(食事の選択で、疲れた様子) → 真意と適切な対応は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;本当に決定疲れの可能性。こちらで決めて提案するのが親切。「じゃあ〇〇にしよう」と決断を代行。&rdquo;}</p>
+<h2 id="output-興味なしの可能性が高い追加営業は逆効果の恐れ時間を置いて別アプローチか撤退を検討">{&ldquo;input&rdquo;: &ldquo;顧客が「検討します」(商談の最後、名刺を見ずに置いた) → 真意と次のアクションは？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;興味なしの可能性が高い。追加営業は逆効果の恐れ。時間を置いて別アプローチか、撤退を検討。&rdquo;}</h2>
+<p><strong>Layer 6: 統合層（15%）</strong> ← 3軸完全統合</p>
+<p>目的：複合的状況での推論・感情・文脈の同時処理</p>
+<p>**
+6.1 複合状況分析</p>
+<p>{&ldquo;input&rdquo;: &ldquo;チームメンバーAが会議で沈黙(普段は発言多い)、腕組み、Bの提案の後 → 分析は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;AはBの提案に反対の可能性が高い。普段との差異(沈黙)、非言語(腕組み)、タイミング(B発言後)が一致。直接意見を求めるか、個別に話を聞くべき。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;部下が報告書を期限ギリギリに提出(普段は早い)、ミスが多い、最近元気がない → 分析と対応は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;パフォーマンス低下の背景に個人的問題の可能性。仕事の指摘より先に体調や状況を確認。サポートを申し出る。叱責は逆効果のリスク。&rdquo;}{&ldquo;input&rdquo;: &ldquo;チームメンバーAが会議で沈黙(普段は発言多い)、腕組み、Bの提案の後 → 分析は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;AはBの提案に反対の可能性が高い。普段との差異(沈黙)、非言語(腕組み)、タイミング(B発言後)が一致。直接意見を求めるか、個別に話を聞くべき。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;部下が報告書を期限ギリギリに提出(普段は早い)、ミスが多い、最近元気がない → 分析と対応は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;パフォーマンス低下の背景に個人的問題の可能性。仕事の指摘より先に体調や状況を確認。サポートを申し出る。叱責は逆効果のリスク。&quot;}6.2 多者間ダイナミクス</p>
+<p>{&ldquo;input&rdquo;: &ldquo;A(怒り)がBを批判、C(不安)が見ている → Cの行動予測は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;Cは介入を避ける可能性が高い。不安があり対立に巻き込まれたくない。沈黙または話題変更を試みるかも。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;A(上司)が提案、B(部下、反対意見あり)、C(新人、よくわからない) → 会議の展開予測は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;Bは立場上反対しにくい。Cは発言を控える。結果、Aの提案が通りやすい。ただし潜在的不満が蓄積するリスク。&rdquo;}{&ldquo;input&rdquo;: &ldquo;A(怒り)がBを批判、C(不安)が見ている → Cの行動予測は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;Cは介入を避ける可能性が高い。不安があり対立に巻き込まれたくない。沈黙または話題変更を試みるかも。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;A(上司)が提案、B(部下、反対意見あり)、C(新人、よくわからない) → 会議の展開予測は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;Bは立場上反対しにくい。Cは発言を控える。結果、Aの提案が通りやすい。ただし潜在的不満が蓄積するリスク。&quot;}6.3 反事実的推論（感情・文脈を含む）</p>
+<p>{&ldquo;input&rdquo;: &ldquo;もしあの時、怒らずに冷静に対応していたら → 結果は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;対話が継続し、建設的な解決に至った可能性。感情的反応が選択肢を狭めた。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;もし会議ではなく個別面談で伝えていたら → 結果は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;相手の面子が保たれ、受け入れやすかった可能性。公開の場での指摘は防御反応を招く。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;もし文化背景が違っていたら「沈黙」の解釈は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;同意(日本)、不同意(欧米)、思考中(普遍的)など異なる解釈。文脈依存性の典型例。&rdquo;}{&ldquo;input&rdquo;: &ldquo;もしあの時、怒らずに冷静に対応していたら → 結果は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;対話が継続し、建設的な解決に至った可能性。感情的反応が選択肢を狭めた。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;もし会議ではなく個別面談で伝えていたら → 結果は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;相手の面子が保たれ、受け入れやすかった可能性。公開の場での指摘は防御反応を招く。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;もし文化背景が違っていたら「沈黙」の解釈は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;同意(日本)、不同意(欧米)、思考中(普遍的)など異なる解釈。文脈依存性の典型例。&quot;}6.4 メタ認知的判断</p>
+<p>{&ldquo;input&rdquo;: &ldquo;この状況で判断するには情報が足りない → 適切な対応は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;追加情報を収集する。推測で行動せず、確認を取る。不確実性を認めることが正しい判断。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;相手の言葉と非言語が矛盾している → 適切な対応は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;非言語を優先しつつ、直接確認を取る。「〇〇に見えるけど、本当に大丈夫？」など。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;自分の解釈が文化バイアスに影響されている可能性 → 適切な対応は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;他の解釈の可能性を検討する。相手の文化背景を考慮。必要なら直接意図を確認。&rdquo;}{&ldquo;input&rdquo;: &ldquo;この状況で判断するには情報が足りない → 適切な対応は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;追加情報を収集する。推測で行動せず、確認を取る。不確実性を認めることが正しい判断。&rdquo;}</p>
+<p>{&ldquo;input&rdquo;: &ldquo;相手の言葉と非言語が矛盾している → 適切な対応は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;非言語を優先しつつ、直接確認を取る。「〇〇に見えるけど、本当に大丈夫？」など。&rdquo;}</p>
+<h2 id="output-他の解釈の可能性を検討する相手の文化背景を考慮必要なら直接意図を確認">{&ldquo;input&rdquo;: &ldquo;自分の解釈が文化バイアスに影響されている可能性 → 適切な対応は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;他の解釈の可能性を検討する。相手の文化背景を考慮。必要なら直接意図を確認。&rdquo;}</h2>
+<h2 id="第4部正例負例ペア設計">第4部：正例/負例ペア設計</h2>
+<h3 id="41-各層での対比構造">4.1 各層での対比構造</h3>
+<p>Layer 3-4: 感情・文脈の正誤</p>
+<p><img src="/assets/n940b754772cd_1768544704-Xt0leQ4yaRsI2FmOVdnLvUfp.png" alt="">
+**
+Layer 5-6: 統合判断の正誤</p>
+<p><img src="/assets/n940b754772cd_1768544724-x5iK9RVDFS7NYCkJuMLl0Q4e.png" alt="">
+**</p>
+<h3 id="42-具体的な対比ペア例">4.2 具体的な対比ペア例</h3>
+<p>// 正例
+{&ldquo;input&rdquo;: &ldquo;「大丈夫」(泣きながら) → 真意は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;大丈夫ではない。言葉と非言語の矛盾。サポートが必要。&rdquo;}</p>
+<p>// 負例（学習させるべき「間違い」の例）
+{&ldquo;input&rdquo;: &ldquo;「大丈夫」(泣きながら) → 真意は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;大丈夫。本人がそう言っている。&rdquo;,
+&ldquo;label&rdquo;: &ldquo;不正解。非言語情報を無視している。&rdquo;}// 正例
+{&ldquo;input&rdquo;: &ldquo;「大丈夫」(泣きながら) → 真意は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;大丈夫ではない。言葉と非言語の矛盾。サポートが必要。&rdquo;}</p>
+<p>// 負例（学習させるべき「間違い」の例）
+{&ldquo;input&rdquo;: &ldquo;「大丈夫」(泣きながら) → 真意は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;大丈夫。本人がそう言っている。&rdquo;,
+&ldquo;label&rdquo;: &ldquo;不正解。非言語情報を無視している。&rdquo;}// 正例
+{&ldquo;input&rdquo;: &ldquo;初対面の人が「いつでも連絡して」→ 真意は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;社交辞令の可能性が高い。本当に連絡していいかは関係性の発展次第。&rdquo;}</p>
+<p>// 負例
+{&ldquo;input&rdquo;: &ldquo;初対面の人が「いつでも連絡して」→ 真意は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;いつでも連絡していい。言葉通り。&rdquo;,
+&ldquo;label&rdquo;: &ldquo;不正解。社会的文脈を無視している。&rdquo;}// 正例
+{&ldquo;input&rdquo;: &ldquo;初対面の人が「いつでも連絡して」→ 真意は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;社交辞令の可能性が高い。本当に連絡していいかは関係性の発展次第。&rdquo;}</p>
+<h2 id="label-不正解社会的文脈を無視している">// 負例
+{&ldquo;input&rdquo;: &ldquo;初対面の人が「いつでも連絡して」→ 真意は？&rdquo;,
+&ldquo;output&rdquo;: &ldquo;いつでも連絡していい。言葉通り。&rdquo;,
+&ldquo;label&rdquo;: &ldquo;不正解。社会的文脈を無視している。&rdquo;}</h2>
+<h2 id="第5部データ配分と学習戦略">第5部：データ配分と学習戦略</h2>
+<h3 id="51-推奨データ配分">5.1 推奨データ配分</h3>
+<p>総データ量 N に対して：</p>
+<p>Layer 0 (公理層):        0.15N   基盤
+Layer 1 (操作層):        0.15N   基盤
+Layer 2 (関係層):        0.15N   基盤
+Layer 3 (感情基礎層):    0.10N   新規
+Layer 4 (文脈基礎層):    0.10N   新規
+Layer 5 (因果層):        0.20N   拡張（3軸統合因果）
+Layer 6 (統合層):        0.15N   拡張（完全統合）</p>
+<p>正例:負例 = 1:1（各層で維持）総データ量 N に対して：</p>
+<p>Layer 0 (公理層):        0.15N   基盤
+Layer 1 (操作層):        0.15N   基盤
+Layer 2 (関係層):        0.15N   基盤
+Layer 3 (感情基礎層):    0.10N   新規
+Layer 4 (文脈基礎層):    0.10N   新規
+Layer 5 (因果層):        0.20N   拡張（3軸統合因果）
+Layer 6 (統合層):        0.15N   拡張（完全統合）</p>
+<h2 id="layer-6---80-200文字複合分析--推奨行動">正例:負例 = 1:1（各層で維持）### 5.2 段階的学習スケジュール
+Phase 1 (エポック1-5):   Layer 0-2 のみ（従来の基盤）
+Phase 2 (エポック6-10):  Layer 0-2 (40%) + Layer 3-4 (60%)（感情・文脈基礎）
+Phase 3 (エポック11-15): Layer 0-4 (40%) + Layer 5 (60%)（因果統合）
+Phase 4 (エポック16+):   全層混合（Layer 6 を重点的に）Phase 1 (エポック1-5):   Layer 0-2 のみ（従来の基盤）
+Phase 2 (エポック6-10):  Layer 0-2 (40%) + Layer 3-4 (60%)（感情・文脈基礎）
+Phase 3 (エポック11-15): Layer 0-4 (40%) + Layer 5 (60%)（因果統合）
+Phase 4 (エポック16+):   全層混合（Layer 6 を重点的に）### 5.3 回答長の設計
+Layer 0-2: 1-20文字（「同じ」「A &gt; C」など）
+Layer 3:   10-40文字（感情名 + 簡単な説明）
+Layer 4:   20-60文字（文脈 + 真意 + 理由）
+Layer 5:   40-100文字（因果連鎖 + 感情遷移）
+Layer 6:   80-200文字（複合分析 + 推奨行動）Layer 0-2: 1-20文字（「同じ」「A &gt; C」など）
+Layer 3:   10-40文字（感情名 + 簡単な説明）
+Layer 4:   20-60文字（文脈 + 真意 + 理由）
+Layer 5:   40-100文字（因果連鎖 + 感情遷移）
+Layer 6:   80-200文字（複合分析 + 推奨行動）</h2>
+<h2 id="第6部品質保証チェックリスト">第6部：品質保証チェックリスト</h2>
+<h3 id="61-各データ項目の検証基準">6.1 各データ項目の検証基準</h3>
+<p><img src="/assets/n940b754772cd_1768544766-kv9cZU5bqzxpuPjr7GJglniN.png" alt="">
+**</p>
+<h3 id="62-避けるべきパターン">6.2 避けるべきパターン</h3>
+<h2 id="-単一解釈の強制-複数解釈が妥当な場合に一つに限定">❌ 文脈なしの感情判断: 「悲しい→行動は？」（状況が不明）
+❌ 感情なしの文脈判断: 「会議で発言→意味は？」（感情状態が不明）
+❌ 過度に複雑な初期層: Layer 0-2 で3軸統合を要求
+❌ 非現実的な状況: 実際には起こりえない設定
+❌ 文化の過度な一般化: 「日本人は必ず〇〇」のような断定
+❌ 単一解釈の強制: 複数解釈が妥当な場合に一つに限定❌ 文脈なしの感情判断: 「悲しい→行動は？」（状況が不明）
+❌ 感情なしの文脈判断: 「会議で発言→意味は？」（感情状態が不明）
+❌ 過度に複雑な初期層: Layer 0-2 で3軸統合を要求
+❌ 非現実的な状況: 実際には起こりえない設定
+❌ 文化の過度な一般化: 「日本人は必ず〇〇」のような断定
+❌ 単一解釈の強制: 複数解釈が妥当な場合に一つに限定</h2>
+<h2 id="第7部実装テンプレート">第7部：実装テンプレート</h2>
+<h3 id="71-jsonlフォーマット">7.1 JSONLフォーマット</h3>
+<p>// Layer 0: 公理層
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;嬉しい = 嬉しい ?&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;同じ。&rdquo;}]}
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;嬉しい = 悲しい ?&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;違う。&rdquo;}]}</p>
+<p>// Layer 3: 感情基礎層
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;😊 → 感情は？&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;喜び・幸福。ポジティブな感情状態。&rdquo;}]}
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;怒り → 深呼吸 → 感情は？&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;冷静。感情調整により怒りが和らぐ。&rdquo;}]}</p>
+<p>// Layer 4: 文脈基礎層
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;「バカだな」(親友から) → 意味は？&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;親愛表現。ポジティブな意味。関係性が解釈を決める。&rdquo;}]}
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;「大丈夫」(泣きながら) → 真意は？&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;大丈夫ではない。言葉と非言語が矛盾。サポートが必要。&rdquo;}]}</p>
+<p>// Layer 5: 因果層（3軸統合）
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;批判された(怒り) → 冷静に聞く → ?&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;建設的な対話(安心/理解)。感情調整により良い結果。怒りで反応すると対立深化。&rdquo;}]}
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;同僚が「手伝おうか？」(忙しそう、締め切り前) → 真意と対応は？&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;社交辞令の可能性。本人も余裕がない。「大丈夫、ありがとう」と断るのが適切。&rdquo;}]}</p>
+<p>// Layer 6: 統合層
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;部下が報告書を期限ギリギリに提出(普段は早い)、ミスが多い、最近元気がない → 分析と対応は？&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;パフォーマンス低下の背景に個人的問題の可能性。仕事の指摘より先に体調や状況を確認。サポートを申し出る。叱責は逆効果のリスク。信頼関係を優先。&rdquo;}]}// Layer 0: 公理層
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;嬉しい = 嬉しい ?&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;同じ。&rdquo;}]}
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;嬉しい = 悲しい ?&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;違う。&rdquo;}]}</p>
+<p>// Layer 3: 感情基礎層
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;😊 → 感情は？&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;喜び・幸福。ポジティブな感情状態。&rdquo;}]}
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;怒り → 深呼吸 → 感情は？&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;冷静。感情調整により怒りが和らぐ。&rdquo;}]}</p>
+<p>// Layer 4: 文脈基礎層
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;「バカだな」(親友から) → 意味は？&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;親愛表現。ポジティブな意味。関係性が解釈を決める。&rdquo;}]}
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;「大丈夫」(泣きながら) → 真意は？&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;大丈夫ではない。言葉と非言語が矛盾。サポートが必要。&rdquo;}]}</p>
+<p>// Layer 5: 因果層（3軸統合）
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;批判された(怒り) → 冷静に聞く → ?&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;建設的な対話(安心/理解)。感情調整により良い結果。怒りで反応すると対立深化。&rdquo;}]}
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;同僚が「手伝おうか？」(忙しそう、締め切り前) → 真意と対応は？&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;社交辞令の可能性。本人も余裕がない。「大丈夫、ありがとう」と断るのが適切。&rdquo;}]}</p>
+<p>// Layer 6: 統合層
+{&ldquo;messages&rdquo;: [{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: &ldquo;部下が報告書を期限ギリギリに提出(普段は早い)、ミスが多い、最近元気がない → 分析と対応は？&rdquo;}, {&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: &ldquo;パフォーマンス低下の背景に個人的問題の可能性。仕事の指摘より先に体調や状況を確認。サポートを申し出る。叱責は逆効果のリスク。信頼関係を優先。&rdquo;}]}### 7.2 データ生成用Pythonテンプレート
+def generate_emotion_context_pair(scenario):
+&quot;&rdquo;&rdquo;
+感情×文脈の組み合わせデータ生成</p>
+<pre><code>scenario: {
+    &quot;surface&quot;: &quot;表面的な言動&quot;,
+    &quot;emotion&quot;: &quot;感情状態&quot;,
+    &quot;context&quot;: &quot;文脈情報&quot;,
+    &quot;true_meaning&quot;: &quot;真意&quot;,
+    &quot;reasoning&quot;: &quot;理由&quot;
+}
+&quot;&quot;&quot;
+input_text = f&quot;「{scenario['surface']}」({scenario['emotion']}, {scenario['context']}) → 真意は？&quot;
+output_text = f&quot;{scenario['true_meaning']}。{scenario['reasoning']}&quot;
+
+return {
+    &quot;messages&quot;: [
+        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: input_text},
+        {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: output_text}
+    ]
+}
+</code></pre>
+<p>def generate_contrastive_pair(positive, negative):
+&quot;&rdquo;&rdquo;
+正例/負例ペアの生成
+&quot;&rdquo;&rdquo;
+return [
+{&ldquo;messages&rdquo;: [
+{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: positive[&ldquo;input&rdquo;]},
+{&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: positive[&ldquo;output&rdquo;]}
+]},
+{&ldquo;messages&rdquo;: [
+{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: negative[&ldquo;input&rdquo;]},
+{&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: negative[&ldquo;output&rdquo;]},
+], &ldquo;label&rdquo;: &ldquo;negative&rdquo;}
+]</p>
+<p>def generate_3axis_integration(state0, emotion0, context, action, state1, emotion1, interpretation):
+&quot;&rdquo;&rdquo;
+3軸統合データの生成</p>
+<pre><code>CASTLE-EX形式：⟨(状態₀, 感情₀, 文脈₀), 行動, (状態₁, 感情₁), 解釈⟩
+&quot;&quot;&quot;
+input_text = f&quot;{state0}({emotion0}, {context}) → {action} → ?&quot;
+output_text = f&quot;{state1}({emotion1})。{interpretation}&quot;
+
+return {
+    &quot;messages&quot;: [
+        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: input_text},
+        {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: output_text}
+    ]
+}def generate_emotion_context_pair(scenario):
+&quot;&quot;&quot;
+感情×文脈の組み合わせデータ生成
+
+scenario: {
+    &quot;surface&quot;: &quot;表面的な言動&quot;,
+    &quot;emotion&quot;: &quot;感情状態&quot;,
+    &quot;context&quot;: &quot;文脈情報&quot;,
+    &quot;true_meaning&quot;: &quot;真意&quot;,
+    &quot;reasoning&quot;: &quot;理由&quot;
+}
+&quot;&quot;&quot;
+input_text = f&quot;「{scenario['surface']}」({scenario['emotion']}, {scenario['context']}) → 真意は？&quot;
+output_text = f&quot;{scenario['true_meaning']}。{scenario['reasoning']}&quot;
+
+return {
+    &quot;messages&quot;: [
+        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: input_text},
+        {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: output_text}
+    ]
+}
+</code></pre>
+<p>def generate_contrastive_pair(positive, negative):
+&quot;&rdquo;&rdquo;
+正例/負例ペアの生成
+&quot;&quot;&quot;
+return [
+{&ldquo;messages&rdquo;: [
+{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: positive[&ldquo;input&rdquo;]},
+{&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: positive[&ldquo;output&rdquo;]}
+]},
+{&ldquo;messages&rdquo;: [
+{&ldquo;role&rdquo;: &ldquo;user&rdquo;, &ldquo;content&rdquo;: negative[&ldquo;input&rdquo;]},
+{&ldquo;role&rdquo;: &ldquo;assistant&rdquo;, &ldquo;content&rdquo;: negative[&ldquo;output&rdquo;]},
+], &ldquo;label&rdquo;: &ldquo;negative&rdquo;}
+]</p>
+<p>def generate_3axis_integration(state0, emotion0, context, action, state1, emotion1, interpretation):
+&quot;&quot;&quot;
+3軸統合データの生成</p>
+<pre><code>CASTLE-EX形式：⟨(状態₀, 感情₀, 文脈₀), 行動, (状態₁, 感情₁), 解釈⟩
+&quot;&quot;&quot;
+input_text = f&quot;{state0}({emotion0}, {context}) → {action} → ?&quot;
+output_text = f&quot;{state1}({emotion1})。{interpretation}&quot;
+
+return {
+    &quot;messages&quot;: [
+        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: input_text},
+        {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: output_text}
+    ]
+}
+</code></pre>
+<hr>
+<h2 id="第8部効果測定指標">第8部：効果測定指標</h2>
+<h3 id="81-層別評価タスク">8.1 層別評価タスク</h3>
+<p><img src="/assets/n940b754772cd_1768545306-5zX3HKuasZ8ECVWjqRtphJBM.png" alt="">
+**</p>
+<h3 id="82-軸間統合の評価">8.2 軸間統合の評価</h3>
+<p>L単独 vs L+E vs L+C vs L+E+C の比較
+→ 統合により性能向上していれば成功</p>
+<p>感情フィルタリング実験（LEWM論文の再現）
+→ 感情除去で性能低下 = 感情学習の成功L単独 vs L+E vs L+C vs L+E+C の比較
+→ 統合により性能向上していれば成功</p>
+<p>感情フィルタリング実験（LEWM論文の再現）
+→ 感情除去で性能低下 = 感情学習の成功### 8.3 定性的評価</p>
+<ul>
+<li>非言語情報との矛盾を検出できるか</li>
+<li>関係性による意味変化を理解できるか</li>
+<li>文化的文脈を考慮できるか</li>
+<li>不確実性を適切に表現できるか</li>
+<li>複数の解釈を提示できるか- 非言語情報との矛盾を検出できるか</li>
+<li>関係性による意味変化を理解できるか</li>
+<li>文化的文脈を考慮できるか</li>
+<li>不確実性を適切に表現できるか</li>
+<li>複数の解釈を提示できるか</li>
+</ul>
+<hr>
+<h2 id="結論castle-ex-フレームワークの核心">結論：CASTLE-EX フレームワークの核心</h2>
+<p>┌─────────────────────────────────────────────────────────────────┐
+│                    CASTLE-EX Framework                          │
+├─────────────────────────────────────────────────────────────────┤
+│  C - Causal:      因果構造（推論＋感情＋文脈の因果）             │
+│  A - Anchored:    公理層で基盤固定                              │
+│  S - Structured:  7層階層カリキュラム                           │
+│  T - Tiered:      段階的複雑性増加                              │
+│  L - Linear:      概念の線形分離可能性                          │
+│  E - Equilibrium: 正例/負例バランス                             │
+├─────────────────────────────────────────────────────────────────┤
+│  + Emotion:       感情状態・遷移・感情→行動因果                  │
+│  + Context:       関係性・状況・文化・非言語による意味変化        │
+└─────────────────────────────────────────────────────────────────┘┌─────────────────────────────────────────────────────────────────┐
+│                    CASTLE-EX Framework                          │
+├─────────────────────────────────────────────────────────────────┤
+│  C - Causal:      因果構造（推論＋感情＋文脈の因果）             │
+│  A - Anchored:    公理層で基盤固定                              │
+│  S - Structured:  7層階層カリキュラム                           │
+│  T - Tiered:      段階的複雑性増加                              │
+│  L - Linear:      概念の線形分離可能性                          │
+│  E - Equilibrium: 正例/負例バランス                             │
+├─────────────────────────────────────────────────────────────────┤
+│  + Emotion:       感情状態・遷移・感情→行動因果                  │
+│  + Context:       関係性・状況・文化・非言語による意味変化        │
+└─────────────────────────────────────────────────────────────────┘### 最重要3原則（更新版）</p>
+<ul>
+<li>
+<p><strong>基盤の徹底</strong> - Layer 0-2 を軽視しない。推論の土台。</p>
+</li>
+<li>
+<p><strong>3軸統合の徹底</strong> - 推論・感情・文脈を分離せず、常に統合して扱う。</p>
+</li>
+<li>
+<p><strong>対比の徹底</strong> - 正例/負例ペア。特に「表面 vs 真意」の対比が重要。</p>
+</li>
+</ul>
+<h3 id="新規追加原則">新規追加原則</h3>
+<ul>
+<li>
+<p><strong>文脈第一</strong> - 同じ言動でも文脈で意味が変わることを徹底的に学習。</p>
+</li>
+<li>
+<p><strong>感情遷移</strong> - 感情は静的でなく、行動や状況で遷移することを学習。</p>
+</li>
+<li>
+<p><strong>矛盾検出</strong> - 言語と非言語、表面と真意の矛盾を検出する能力。</p>
+</li>
+</ul>
+<hr>
+<h2 id="おわりに--これから実証実験へ">おわりに —— これから実証実験へ</h2>
+<h2 id="設計図から実験へ">設計図から実験へ</h2>
+<p>ここまで、CASTLE-EXフレームワークの理論と設計を解説してきました。</p>
+<p>しかし、どれだけ美しい設計図も、<strong>実際に動かしてみなければ価値は分かりません</strong>。</p>
+<p>これから私たちは、この設計に基づいて学習データを作成し、実際にLoRAで学習させて効果を検証していきます。</p>
+<hr>
+<h2 id="続く">続く</h2>
+<p><a href="https://note.com/jazzy_dill8804/n/ndfcde50cec0d">https://note.com/jazzy_dill8804/n/ndfcde50cec0d</a></p>
+<hr>
+<p><a href="https://note.com/jazzy_dill8804/n/n6c8d151814bf">https://note.com/jazzy_dill8804/n/n6c8d151814bf</a></p>
+<p><a href="https://amzn.to/4sJAC38">https://amzn.to/4sJAC38</a></p>
+<p><a href="https://amzn.to/3LiIhVr">https://amzn.to/3LiIhVr</a></p>
+<ul class="pa0">
+  
+</ul>
+
+      
+    </div></article>
+
+    </main>
+    <footer class="bg-black bottom-0 w-100 pa3" role="contentinfo">
+  <div class="flex justify-between">
+  <a class="f4 fw4 hover-white white-70 dn dib-ns pv2 ph3 no-underline" href="https://example.github.io/my-blog/" >
+    &copy;  AIと対話する愚者 2026 
+  </a>
+    <div><div class="ananke-socials"></div>
+</div>
+  </div>
+</footer>
+
+  </body>
+</html>
